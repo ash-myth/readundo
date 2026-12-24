@@ -12,8 +12,8 @@ Let $\mathcal{D} = \{1, \dots, N\}$ be a fixed corpus and let $\mathcal{H} = (e_
 At event $t$, given a state vector $\sigma_t \in \mathbb{R}^N$, each candidate $i \in C_t$ receives the comparison key:
 $$K_t(i; \sigma_t) = \bigl(s_t(i) + \phi(\sigma_t[i], \tau_t),\; -\mathrm{pos}_t(i)\bigr)$$
 ordered lexicographically descending (ties broken by lower $\mathrm{pos}_t(i)$). The retriever returns the top-$k$ set $W_t(\sigma_t) \subseteq C_t$ (taking all of $C_t$ if $|C_t| \le k$), and updates $\sigma_{t+1}$ solely on $W_t$:
-- **Overwrite-reset family (`ReadUndo`, e.g., LangChain `TimeWeightedVectorStoreRetriever`, Generative Agents with static importance):** $\sigma_t[i] = \text{last\_access}(i)$, $\phi(\ell, \tau) = w_{\mathrm{rec}} \cdot b^{(\tau - \ell)}$ with $w_{\mathrm{rec}} \ge 0$, $b \in (0, 1]$ (monotone non-decreasing in $\ell$), and update $\sigma_{t+1}[i] = \tau_t$ for $i \in W_t$ (unchanged otherwise). Static per-document importance $\beta \cdot \mathrm{imp}(i)$ folds identically into $s_t(i)$.
-- **Cumulative-frequency family (`FreqUndo`):** $\sigma_t[i] = \mathrm{count}(i) \in \mathbb{Z}_{\ge 0}$, $\phi(c, \tau) = f(c)$ with $f$ monotone non-decreasing (e.g., $w_{\mathrm{freq}}\log(1+c)$), and update $\sigma_{t+1}[i] = \sigma_t[i] + 1$ for $i \in W_t$ (unchanged otherwise).
+- **Overwrite-reset family (`ReadUndo`, e.g., LangChain `TimeWeightedVectorStoreRetriever`, Generative Agents with static importance):** $\sigma_t[i]$ stores the **event index** of item $i$'s most recent access (`-1` for initial timestamps $\tau_{\mathrm{init}}(i) < \tau_0$, which strictly predate the first event), $\phi(\ell, \tau) = w_{\mathrm{rec}} \cdot b^{(\tau - \tau_{\ell})}$ with $w_{\mathrm{rec}} \ge 0$, $b \in (0, 1]$ (monotone non-decreasing in $\tau_{\ell}$), and update $\sigma_{t+1}[i] = t$ for $i \in W_t$ (unchanged otherwise). Static per-document importance $\beta \cdot \mathrm{imp}(i)$ folds identically into $s_t(i)$. (An event index need not equal a real timestamp.)
+- **Cumulative-frequency family (`FreqUndo`):** $\sigma_t[i] = \mathrm{count}(i) \in \mathbb{Z}_{\ge 0}$, $\phi(c, \tau) = f(c)$ with $f$ monotone non-decreasing (e.g., $w_{\mathrm{freq}}\log(1+c)$), and update $\sigma_{t+1}[i] = \sigma_t[i] + 1$ for $i \in W_t$ (unchanged otherwise). For Theorems 4–7 we use 0-based dense document IDs in $[0, N)$ (with ID remapping stated explicitly where applicable) and define decremented key $D_t(i) = K_t(i;\, \max(0, \sigma_t[i] - 1))$ everywhere so $f(-1)$ never arises (a zero-count item cannot belong to any earlier omission).
 
 For a deleted read index $d \in \{0, \dots, T-2\}$, let $\sigma^{(d)}$ denote the counterfactual state sequence obtained by omitting event $d$ (leaving $\sigma^{(d)}_{d+1} = \sigma_d$) and replaying all $t > d$. Define the **first-change event**:
 $$t^*(d) = \min\bigl\{\, t \in \{d+1, \dots, T-1\} : W_t(\sigma^{(d)}_t) \neq W_t(\sigma_t) \,\bigr\}$$
@@ -47,7 +47,7 @@ Fix $d$ and suppose no event $t' \in (d, t)$ changed winner sets: $W_{t'}(\sigma
 
 *Invariant (State difference):* Both runs executed the exact same overwrite $\sigma[i] \leftarrow \tau_{t'}$ on the exact same sets $W_{t'}$ for every $t' \in (d, t)$. Therefore, for every $i \in \mathcal{D}$:
 $$\sigma^{(d)}_t[i] = \begin{cases} \sigma_d[i] < \tau_d = \sigma_t[i] & \text{if } o(i) = d,\\ \sigma_t[i] & \text{if } o(i) \neq d. \end{cases}$$
-(Note: if $o(i) < d$ or $o(i) > d$, the latest access either preceded $d$ or overwrote $d$'s write in both runs.) Since $|W_d| = k$, at most $k$ items satisfy $o(i) = d$, so Lemma 1 applies.
+(Note: if $o(i) < d$ or $o(i) > d$, the latest access either preceded $d$ or overwrote $d$'s write in both runs.) Since $|W_d| \le k$ (allowing short pools with $|C_d| < k$), at most $k$ items satisfy $o(i) = d$, so Lemma 1 applies.
 
 *Exact set-change criterion at $t$:* Because $W_t(\sigma^{(d)}_t) \subseteq S_t$ and $|W_t(\sigma^{(d)}_t)| = |W_t| = k$, the set changes iff some winner $w \in W_t$ is beaten by some loser $\ell \in L_t$ under $\sigma^{(d)}_t$. Since non-owner items retain their exact keys and owner items can only decrease:
 - No winner with $o(w) \neq d$ can fall below any loser (its key is unchanged and every loser's key is non-increasing).
@@ -70,7 +70,7 @@ Therefore $W_t(\sigma^{(d)}_t) \neq W_t(\sigma_t)$ iff $w_{\min}(d) < \max(r(d),
 **Proof.** On any prefix with identical winner sets, both runs increment $\sigma[i]$ by $+1$ whenever $i \in W_{t'}$. Thus the difference $\sigma_t[i] - \sigma^{(d)}_t[i] = \mathbb{I}[i \in W_d]$ is invariant across all subsequent accesses until $t^*(d)$. (Confirmed empirically: `src/eval_architectures_and_embeddings.py` observes `184 / 6,048` silently missed flips across 6 BEIR/embedding configurations.) $\square$
 
 **Theorem 2 (`FreqUndo` Exact First-Change Indexing).**  
-*For any monotone non-decreasing $\phi(c)$ with single-read updates $\sigma_{t+1}[i] = \sigma_t[i] + \mathbb{I}[i \in W_t]$, maintain inverted posting lists $\mathrm{owners}[i] = \{d < t : i \in W_d,\; d \text{ not yet finalized}\}$. At event $t$ with $|C_t| > k$, shortlist $S_t = W_t \cup L_t$, and leading loser $\ell_0 \in L_t$, define the cooled key $K_t^{\downarrow}(i) = K_t(i;\, \sigma_t[i] - 1)$ and the **vulnerable winner set**:*
+*For any monotone non-decreasing $\phi(c)$ with single-read updates $\sigma_{t+1}[i] = \sigma_t[i] + \mathbb{I}[i \in W_t]$, maintain inverted posting lists $\mathrm{owners}[i] = \{d < t : i \in W_d,\; d \text{ not yet finalized}\}$. At event $t$ with $|C_t| > k$, shortlist $S_t = W_t \cup L_t$, and leading loser $\ell_0 \in L_t$, define the cooled key $K_t^{\downarrow}(i) = K_t(i;\, \max(0, \sigma_t[i] - 1))$ and the **vulnerable winner set**:*
 $$V_t = \bigl\{\, w \in W_t : K_t^{\downarrow}(w) < K_t(\ell_0; \sigma_t) \,\bigr\}.$$
 *Then:*
 1. *A single past read $d < t$ with $t^*(d) > t-1$ satisfies $t^*(d) = t$ **only if** $d \in \bigcup_{w \in V_t} \mathrm{owners}[w]$.*
@@ -79,7 +79,7 @@ $$V_t = \bigl\{\, w \in W_t : K_t^{\downarrow}(w) < K_t(\ell_0; \sigma_t) \,\big
 3. *Finalizing and removing $d$ from all $\mathrm{owners}[i]$ ($i \in W_d$) upon its first trigger guarantees $t^*(d)$ is exact for every $d$, with $O(k)$ work on every event where $V_t = \emptyset$ and amortized $O(Tk)$ total posting-list **insertion and deletion (cleanup)** across the entire history. (Note: total **candidate-check** work during indexing can be quadratic in the worst case; see Proposition 2b below.)*
 
 **Proof.**  
-By Proposition 2a, prior to $t^*(d)$ exactly $|W_d| = k$ items have state lowered by $1$ and no item rises, so Lemma 1 holds ($W_t(\sigma^{(d)}_t) \subseteq S_t$). For any winner $w \in W_t$:
+By Proposition 2a, prior to $t^*(d)$ exactly $|W_d| \le k$ items have state lowered by $1$ and no item rises, so Lemma 1 holds ($W_t(\sigma^{(d)}_t) \subseteq S_t$). For any winner $w \in W_t$:
 - If $w \notin W_d$, its key is unchanged and no loser's key increases, so $w$ cannot be displaced.
 - If $w \in W_d \setminus V_t$, then $K_t^{\downarrow}(w) \ge K_t(\ell_0; \sigma_t) \ge \max_{\ell \in L_t} K_t(\ell; \sigma^{(d)}_t)$ because lowering any loser in $L_t \cap W_d$ can only decrease (never raise) the maximum loser key. Thus $w$ cannot be displaced.
 Hence a flip at $t$ requires $V_t \cap W_d \neq \emptyset$, establishing (1). Equivalence (2) follows directly from Lemma 1 and the invariant $\sigma^{(d)}_t[i] = \sigma_t[i] - \mathbb{I}[i \in W_d]$. For (3), since each read $d$ enters $|W_d| = k$ posting lists once and is deleted from those $k$ lists at most once upon finalization, total insertion and deletion work is $O(Tk)$. $\square$
@@ -92,12 +92,12 @@ Hence a flip at $t$ requires $V_t \cap W_d \neq \emptyset$, establishing (1). Eq
 
 *Lower bound (explicit $k=2$, $N=4$ construction, verified in `src/eval_frequndo_worstcase.py`):* Let $\mathcal{D} = \{w^*, L, a, u\}$, $f(c) = w_{\mathrm{freq}}\log(1+c)$ with $w_{\mathrm{freq}} > 0$, and $r = \lfloor T/3 \rfloor \ge 1$.
 1. **Phase 1 ($r$ reads, $t = 0, \dots, r-1$):** Present $C_t = \{w^*, L, a\}$ with similarities $(1, 1, -10)$. Every read returns $W_t = \{w^*, L\}$. Hence $\mathrm{count}(w^*) = \mathrm{count}(L) = r$, and every $d \in \{0, \dots, r-1\}$ is recorded in both $\mathrm{owners}[w^*]$ and $\mathrm{owners}[L]$.
-2. **Phase 2 ($r$ pairs of reads, indexed $j = 0, \dots, r-1$):**
-   - *Probe read $t_j$:* Let $c = r + j$, $\Delta_j = f(c) - f(c-1) > 0$, and $\varepsilon_j = \Delta_j / 2$. Present $C_{t_j} = \{u, w^*, L, a\}$ with similarities $(100,\, 1 + \varepsilon_j,\, 1,\, -10)$. Because $\mathrm{count}(w^*) = \mathrm{count}(L) = c$, we have $s(w^*) + f(c) > s(L) + f(c)$, so $W_{t_j} = \{u, w^*\}$ and leading loser $\ell_0 = L$. However, $s(w^*) + f(c-1) = 1 + f(c) - \Delta_j/2 < 1 + f(c) = s(L) + f(c)$, so $w^* \in V_{t_j}$. Therefore `FreqUndo` visits **all** unfinalized reads in $\mathrm{owners}[w^*]$. For every Phase-1 read $d \in \{0, \dots, r-1\}$, both $w^*$ and $L$ belong to $W_d$, so removing $d$ cools both by $1$; their margin remains $(1 + \varepsilon_j + f(c-1)) - (1 + f(c-1)) = \varepsilon_j > 0$, and both exceed $s(a) = -10$. Thus **no Phase-1 read flips or finalizes**. Meanwhile, any prior probe read $t_{j'}$ ($j' < j$) owns $\{u, w^*\}$ without $L$, so $t_{j'}$ is visited once and immediately finalized at $t_j$.
-   - *Sync-refresh read $t_j + 1$:* Present $C = \{u, L, a\}$ with similarities $(100, 1, -10)$. Winners are $\{u, L\}$, restoring $\mathrm{count}(L) = \mathrm{count}(w^*) = c + 1$ for probe $j+1$ without inserting into $\mathrm{owners}[w^*]$.
-3. **Sentinel:** One trailing dummy read ensures the final probe $t_{r-1}$ is indexed.
+2. **Phase 2 ($r$ pairs of reads, indexed $j = 0, \dots, r-1$, consuming all $3r$ slots with Phase 1):** Set $s(u) = 2 + f(2r)$ (uniform in $r$ and $w_{\mathrm{freq}}$: since $\mathrm{count}(u) \le 2r - 1$, even cooled $u$ stays strictly above $L$ and $w^*$).
+   - *Probe read $t_j = r + 2j$:* Let $c = r + j$, $\Delta_j = f(c) - f(c-1) > 0$, and $\varepsilon_j = \Delta_j / 2$. Present $C_{t_j} = \{u, w^*, L, a\}$ with similarities $(s(u),\, 1 + \varepsilon_j,\, 1,\, -10)$. Because $\mathrm{count}(w^*) = \mathrm{count}(L) = c$, we have $s(w^*) + f(c) > s(L) + f(c)$, so $W_{t_j} = \{u, w^*\}$ and leading loser $\ell_0 = L$. However, $s(w^*) + f(c-1) = 1 + f(c) - \Delta_j/2 < 1 + f(c) = s(L) + f(c)$, so $w^* \in V_{t_j}$. Therefore `FreqUndo` visits **all** unfinalized reads in $\mathrm{owners}[w^*]$. For every Phase-1 read $d \in \{0, \dots, r-1\}$, both $w^*$ and $L$ belong to $W_d$, so removing $d$ cools both by $1$; their margin remains $(1 + \varepsilon_j + f(c-1)) - (1 + f(c-1)) = \varepsilon_j > 0$, and both exceed $s(a) = -10$. Thus **no Phase-1 read flips or finalizes**. Meanwhile, any prior probe read $t_{j'}$ ($j' < j$) owns $\{u, w^*\}$ without $L$, so $t_{j'}$ is visited once and immediately finalized at $t_j$.
+   - *Sync-refresh read $t_j + 1$:* Present $C = \{u, L, a\}$ with similarities $(s(u), 1, -10)$. Winners are $\{u, L\}$, restoring $\mathrm{count}(L) = \mathrm{count}(w^*) = c + 1$ for probe $j+1$ without inserting into $\mathrm{owners}[w^*]$.
+3. **Padding (only when $T > 3r$):** Append $T - 3r$ inert reads with pool size at most $k$ (no losers, so zero additional candidate checks). Note that the last probe $t_{r-1} = 3r - 2$ already has its refresh at $3r - 1 < 3r$.
 
-Summing over $j = 0, \dots, r-1$, probe $0$ performs $r$ checks and each probe $j \ge 1$ performs $r + 1$ checks ($r$ unfinalized Phase-1 reads plus prior probe $t_{j-1}$), giving **exactly** $r^2 + r - 1 = \lfloor T/3 \rfloor^2 + \lfloor T/3 \rfloor - 1 = \Theta(T^2)$ candidate visits with $r - 1$ finalized reads and $r$ permanently unresolved Phase-1 reads. (Verified identically in `src/eval_frequndo_worstcase.py`: $T=9 \to 11$, $T=30 \to 109$, $T=120 \to 1{,}639$, $T=300 \to 10{,}099$, $T=600 \to 40{,}199$.) $\square$
+Summing over $j = 0, \dots, r-1$, probe $0$ performs $r$ checks and each probe $j \ge 1$ performs $r + 1$ checks ($r$ unfinalized Phase-1 reads plus prior probe $t_{j-1}$), giving **exactly** $r^2 + r - 1 = \lfloor T/3 \rfloor^2 + \lfloor T/3 \rfloor - 1 = \Theta(T^2)$ candidate visits with $r - 1$ finalized reads and $r$ permanently unresolved Phase-1 reads. *(Finite traces in `src/eval_frequndo_worstcase.py` used fixed $s(u) = 100$ and an extra trailing dummy when $T \equiv 0 \pmod 3$, which suffices for $w_{\mathrm{freq}}=0.5, T \le 2{,}400$ and matches the same $r^2+r-1$ count: $T=9 \to 11$, $T=30 \to 109$, $T=120 \to 1{,}639$, $T=300 \to 10{,}099$, $T=600 \to 40{,}199$.)* $\square$
 
 *Takeaway:* `FreqUndo` is exact and fast empirically (`0.22-0.59` checks/event on BEIR), and its posting-list cleanup is strictly $O(Tk)$, **but** unlike overwrite-reset `ReadUndo` (strictly $O(Tk)$ total indexing given top-$2k$ shortlists), `FreqUndo` admits a $\Theta(T^2)$ worst case when co-retrieved pairs repeatedly stay near a decision boundary.
 
@@ -150,7 +150,7 @@ When document identifiers are arbitrary or sparse ($N \gg Tk$), `first_changes_c
 
 **Remark (Algorithmic boundaries).** `FreqUndo-Reverse` is **offline**: it requires a completed trace (or reverse pass over stored shortlist rows). Bounds exclude original retrieval, shortlist extraction (`O(T \cdot |C_t| \log |C_t|)` if not already cached), suffix replay after the cut, and online maintenance after live deletions. Unlike forward `FreqUndo` (Proposition 2b), it eliminates the $\Theta(T^2)$ worst case for fixed $k$; unlike `ReadUndo` (Theorem 1), it handles arbitrary non-decreasing cumulative frequency rules without overwrite-reset semantics.
 
-### 5-Way Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
+### 6-Way Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
 
 | Algorithm | Family | Mode | Build / Append Time | Query `first(d)` | Auxiliary Space | Practical Role |
 |---|---|---|---|---|---|---|
@@ -159,7 +159,8 @@ When document identifiers are arbitrary or sparse ($N \gg Tk$), `first_changes_c
 | `FreqUndo-Reverse` dense (Thm 4) | Cumulative $f(c)$ | Offline | $O(N + Tk^2)$ worst case | $O(1)$ | $O(Nk + T)$ | Fastest on worst-case traces & `k=1..2` |
 | `FreqUndo-Reverse` compact (Thm 4) | Cumulative $f(c)$ | Offline | $O(Tk^2)$ expected (incl. remap) | $O(1)$ | $O(Tk^2)$ | Cuts memory `2.7x–3.9x` when $N \gg Tk$ |
 | `FreqUndo-Online` (Thm 5, Prop 5b) | Cumulative $f(c)$ | Online eager | $O(Tk^2)$ expected amort. (tight $\Theta(Tk^2)$ tests; $\Omega(T)$ spike) | $O(1)$ | $O(Tk + Uk) \le O(Tk^2)$ | Online eager without quadratic total |
-| `FreqUndo-Lazy` (Thm 6) | Cumulative $f(c)$ | Online lazy | **$O(k^2)$ deterministic worst case / append** | **$O(k^2)$ deterministic** | $O(N + H + Tk^2)$ (tight $\Theta(Tk^2)$) | Strict per-append & per-query worst-case bound; high dense memory |
+| `FreqUndo-Lazy` (Thm 6) | Cumulative $f(c)$ | Online lazy | **$O(k^2)$ deterministic worst case / append** | **$O(k^2)$ deterministic** | $O(N + H + Tk^2)$ (tight $\Theta(Tk^2)$) | Strict per-append & per-query bound; high dense memory |
+| `FreqUndo-Archive` (Thm 7) | Cumulative $f(c)$ | Online lazy + compaction | **$O(k^2)$ deterministic** (default $L \le 2$) | **$O(k^2)$ deterministic** | $O(N + H + M + \min(Mk, Uk^{3/2}))$ | Preserves both $O(k^2)$ bounds while cutting dense repeated-winner memory up to `9.65x` |
 
 ---
 
@@ -219,9 +220,33 @@ After $k$ distinct labels have occurred post-$S_0$, all $k$ captured cells are p
 
 *Worst-case bounds:* Each `append` marks at most $k$ labels, scans at most $k$ losers, partitions $k$ slots, and saves $k$ snapshot references per winner ($O(k)$ per winner, **$O(k^2)$ deterministic worst case**). Each `first(d)` marks $A_d$, reads at most $k^2$ cells, and unmarks $A_d$ (**$O(k^2)$ deterministic worst case**). No operation scans past events, chases update chains, or clears an $N$-element array.
 
-*Tight $\Theta(Tk^2)$ space:* With $2k$ documents ($k$ winners, $k$ rivals) and linear bonus where every winner emits all $k$ rivals on every event, every append replaces and retains $k^2$ new cells ($\Theta(Tk^2)$ words). Empirically confirmed in `results/frequndo_4way_results.json` ($T=400, k=16$: `19,166.54 KB` vs `36.30 KB` forward and `26.91 KB` reverse; `191.67–267.19 B/Tk^2`). Conversely, sparse events with no emitted labels reuse existing `slots` lists with zero cell allocation. $\square$
+*Tight $\Theta(Tk^2)$ history space (excluding separate $O(N + H)$ directories):* First **seed** the $k$ rival documents and $k$ winner documents once so every document has positive count (at count $0$, a rival would emit sentinel `-1` instead of $k$ conditional labels). On every subsequent event with linear bonus where every winner scores $1$ and every rival scores $0.5$ (via count offsets), every winner emits all $k$ conditional rivals and replaces and retains $k^2$ new cells ($\Theta(Tk^2)$ words). Empirically confirmed in `results/frequndo_4way_results.json` ($T=400, k=16$: `19,166.54 KB` vs `36.30 KB` forward and `26.91 KB` reverse; `191.67–267.19 B/Tk^2`). Conversely, after a winner's first appearance, zero-label events reuse existing `slots` lists with zero cell allocation. Also note the **no-hit case**: when fewer than $k$ distinct labels occur strictly after $S_0$, the snapshot simply retains all of them (and leaves remaining captured cells as `[None]`, contributing no candidate timestamp). $\square$
 
 *Scope:* Shared cells eliminate the eager $\Omega(T)$ single-append output write (e.g., `r=100,000` simultaneous flips fill **one** shared cell), though enumerating all affected $d$ still costs $\Omega(T)$ output time. Replay from `first(d)` and live committed deletions remain outside the bound.
+
+---
+
+## 6e. Theorem 7 (`FreqUndo-Archive`: Progressive Compaction with $O(Tk + Uk^{3/2})$ History Space)
+
+*Provenance:* Integrated verbatim from the independent prototype preserved in `docs/FREQUNDO_ARCHIVE_NOTE.md` (`FreqUndoArchive.zip`, 24 December 2026) and implemented in `src/freq_undo_archive.py`.
+
+**Theorem 7 (`FreqUndo-Archive`, online lazy with progressive compaction).** *Let $M = \sum_{t=0}^{T-1} |W_t| \le Tk$ be the total number of winner occurrences and $U \le \min(N, M)$ be the number of distinct documents that have ever won. Under the dense-ID word model of Theorem 6 with preallocated capacity $H$, choosing integer radix $a \ge 2$ and block periods $a, a^2, \dots$ capped at $k$ ($L$ periods total; default $a = \max(2, \lceil\sqrt{k}\rceil)$ gives $L \le 2$) supports deterministic worst-case $O(Lk^2)$ `append` ($O(k^2)$ for the default) and $O(k^2)$ `first(d)` with live space:*
+$$O\bigl(N + H + M + \min(Mk,\, U k a L)\bigr) \;\overset{\text{default}}{=}\; O\bigl(N + H + M + \min(Mk,\, U k^{3/2})\bigr) \;\le\; O\bigl(N + H + Tk + U k^{3/2}\bigr).$$
+
+**Proof.**  
+*Construction:* Each winner $w$ maintains a local 0-based occurrence clock $i$, a fixed $k$-entry ring of `(d, entry)` pointers (referencing the mutable `[w, slots]` entry stored in `history[d]`), and $L$ boundary snapshots `boundaries[j]` storing the latest snapshot taken immediately after local occurrence $e = \lfloor i / b_j \rfloor b_j - 1$ (a completed block of length $b_j$). A scalar `known[d]` tracks the minimum resolved hit time across retired entries of omission $d$.
+
+Just before processing occurrence $i$ of $w$, for each period $b_j \le i$, fold entry $p = i - b_j$ (safe from ring overwrite since $b_j \le k$): inspect the entry's current $k$-cell snapshot against $A_d$ (`history[d]`).
+- If a label outside $A_d$ is already visible at time $t_{\text{hit}}$, update `known[d] = min(known[d], t_hit)` and retire `entry[1] = ()`.
+- If no such label is visible, redirect `entry[1]` to `boundaries[j]` (skipping if already retired or equal).
+
+Then advance $w$'s lazy slots via Theorem 6, store the new `[w, slots]` entry in `history[d]` and `ring[i % k]`, and update `boundaries[j]` whenever $(i + 1) \bmod b_j = 0$. `first(d)` returns the minimum of `known[d]` and all remaining live entries in `history[d]`.
+
+*Correctness:* Note $p = i - b_j \le \lfloor i / b_j \rfloor b_j - 1 = e < i$ always (even when periods do not divide one another or $k$). If folding finds a hit, later appends cannot improve that winner's earliest time, so folding into `known[d]` and retiring `entry[1]` is exact. If folding finds no hit, every label emitted for $w$ strictly after $p$ through the current prefix lies inside $A_d$; restarting at block end $e \ge p$ (even if a later non-dividing fold lands on an earlier boundary $e_2 < e_1$, since no hit occurred in $(p, i)$) yields the identical earliest future label outside $A_d$ for every continuation. Induction across completed prefixes proves exactness.
+
+*Time and space:* Each fold marks/unmarks at most $k$ IDs and reads at most $k$ cells ($O(k)$ per fold, at most $L$ folds per winner, $O(Lk^2)$ per append; $O(k^2)$ for default $L \le 2$). `first(d)` checks `known[d]` plus at most $k$ live entries of $k$ cells ($O(k^2)$ regardless of $L$). For space, after $m$ occurrences of winner $w$: at most $a$ recent entries ($m - 1 - p < b_0$) retain private snapshots; between consecutive periods $b_j, b_{j+1}$, entries span at most $b_{j+1}$ local indices and land on at most $\lceil b_{j+1}/b_j \rceil + 1 \le a + 1$ block boundaries; entries past the final period $k$ land on at most $\lfloor m/k \rfloor$ completed $k$-block boundaries ($O(k) \cdot \lfloor m/k \rfloor = O(m)$ words total!). Including $L$ held boundaries, current `slots`, and the $k$-entry ring, summing over $U$ winners gives $O(M + UkaL)$ words (capped by $O(Mk)$ since at most $M$ original snapshots exist), plus $O(N + H)$ directories. $\square$
+
+*Scope:* On repeated-winner workloads ($U \ll T$, e.g., dense witness $U = 2k$ with $T \ge k^{3/2}$), history space drops from $\Theta(Tk^2)$ to $O(Tk)$. When many winners are unique ($U = \Theta(Tk)$), worst-case history space remains $O(Tk^2)$, and ring/fold overhead can slightly increase memory (`+9%` when winner groups churn every `2` reads).
 
 ---
 
@@ -284,3 +309,16 @@ After $k$ distinct labels have occurred post-$S_0$, all $k$ captured cells are p
 | 4-way benchmark (`block`, `BEIR` x 3, `LoCoMo`/`LongMemEval`, `k` sweep) | `src/eval_freq_undo_4way.py` | 16,826 | 0 |
 
 **Phase 4 totals (verified by script):** `684,679` standalone/slot/prefix/tightness checks + `16,826` 4-way brute-force checks = **`701,505`** checks, `0` mismatches (plus `r=100,000` simultaneous-flip spike: `4` pending cells, `1` filled, `100,000` answers updated). (Original preserved captures: `results/frequndo_lazy_astra_results.txt`, `results/frequndo_lazy_astra_visits.txt`.)
+
+### Phase 5 Addendum: Online `FreqUndo-Archive` & Controlled 5-Way Benchmark (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Theorem 7 tied prefix queries | `src/verify_freq_undo_archive.py` | 116,640 | 0 |
+| Theorem 7 random prefix queries | `src/verify_freq_undo_archive.py` | 270,000 | 0 |
+| Theorem 7 long prefix queries | `src/verify_freq_undo_archive.py` | 118,834 | 0 |
+| Theorem 7 tightness final queries (`linear` + `log1p`) | `src/verify_freq_undo_archive.py` | 7,130 | 0 |
+| Direct one-step reranking prefix stress test | `src/stress_freq_undo_archive.py` | 214,944 | 0 |
+| 5-way real-corpus brute-force checks (`BEIR` x 3 + `LoCoMo`/`LongMemEval` + `k` sweep) | `src/eval_freq_undo_5way.py` | 3,502 | 0 |
+
+**Phase 5 totals (verified by script):** `512,604` full-replay checks + `214,944` reranking stress checks + `3,502` real-corpus brute-force spot checks = **`731,050`** checks, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `4` pending cells, `1` filled, and exact 5-way agreement across `churn_sweep` and `block_worstcase`). (Original preserved captures: `results/frequndo_archive_astra_results.txt`, `results/frequndo_archive_astra_stress.txt`, `results/frequndo_archive_astra_bench.txt`.)

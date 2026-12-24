@@ -357,4 +357,82 @@ Benchmarks all four cumulative-frequency exact indexers on identical precomputed
 
 - **Practical default on typical real corpora (`k=4..16`):** original forward `FreqUndo` wins **8/8** `k=4` rows and both `k=8, 16` rows in both build time and peak memory.
 - **Offline worst-case winner:** `FreqUndo-Reverse` (`168.14x` vs forward at `T=2,400`, `42.00 KB` peak).
-- **Online strict per-call SLA winner:** `FreqUndo-Lazy` eliminates the $\Omega(T)$ eager single-append spike (`max=51.9-55.0 us` at `r=500..2,000` vs eager `182.0-926.4 us`, `419.0 us` vs `3,965.9 us` at `r=10,000`, `qry_p50=0.6-0.8 us`), beating `eager` on the block worst case (`4.42` vs `5.44 ms`), at the real cost of **`2.69x–4.04x`** memory at `k=4`, `8.9x–10.1x` at `k=16`, and **`528x–712x`** on the dense $\Theta(Tk^2)$ space witness (`19.2 MB` at `T=400, k=16`).
+- **Online strict per-call SLA winner:** `FreqUndo-Lazy` eliminates the $\Omega(T)$ eager single-append spike (`max=51.9-55.0 us` at `r=500..2,000` vs eager `182.0-926.4 us`, `419.0 us` vs `3,965.9 us` at `r=10,000`, `qry_p50=0.6-0.8 us`; note `max` over all appends can occur away from the flip event, reported separately in Priority 12 below). On the block worst case (`T=2,400`), `Fwd / Lazy_b = 120.54x` (build-only) and `Fwd / Lazy_q100 = 86.18x` (with all `2,400` lookups, before charging forward for its own lookups). On `k=1..2` real rows, `lazy_b < eager` in **`2/4`** rows (`nfcorpus k=1, 2`; also lower on `nfcorpus k=4`). Cost: **`2.69x–4.04x`** memory vs forward at `k=4`, `8.9x–10.1x` at `k=16`, and **`528x–712x`** on the dense $\Theta(Tk^2)$ space witness (`19.2 MB` at `T=400, k=16`).
+
+---
+
+## Priority 12 (Phase 5 Addendum): `FreqUndo-Archive` & Controlled 5-Way Benchmark (`src/eval_freq_undo_5way.py` -> `results/frequndo_5way_results.json`)
+
+Evaluates all five cumulative-frequency exact indexers (`forward`, `reverse_dense`, `online_eager`, `online_lazy`, `online_archive` with default radix $\lceil\sqrt{k}\rceil$, $L \le 2$) on identical precomputed top-$2k$ shortlist rows (`7` repeats), keeping all Phases 1-4 result files unchanged. Verification totals: **`512,604`** full-replay checks (`src/verify_freq_undo_archive.py`) + **`214,944`** direct one-step reranking checks (`src/stress_freq_undo_archive.py`) + **`3,502`** real-corpus brute-force spot checks (`src/eval_freq_undo_5way.py`: `762` BEIR + `190` conversational + `2,550` $k$-sweep) = **`731,050`** checks, `0` mismatches.
+
+*Provenance:* Core `ArchiveFreqUndo` preserved verbatim from `FreqUndoArchive.zip` (`docs/FREQUNDO_ARCHIVE_NOTE.md`, `docs/FREQUNDO_ARCHIVE_PROOF_REVIEW.md`, `results/frequndo_archive_astra_results.txt`, `results/frequndo_archive_astra_stress.txt`, `results/frequndo_archive_astra_bench.txt`).
+
+### 1. Synthetic Reuse & Churn Sweep (`T=400`, linear bonus, `Lazy` vs `Archive`)
+
+| k | Run | `U` | `M` | Mean Reuse | Retired Ptr | Known Resolved | Lazy Peak (KiB) | Archive Peak (KiB) | Lazy/Arch | Lazy Bld (ms) | Arch Bld (ms) | Lazy Lkp (ms) | Arch Lkp (ms) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 399 | 4 | 800 | 200.00 | 49.8% | 49.8% | 417.33 | 269.74 | **1.55x** | 1.2600 | 1.9727 | 0.3492 | 0.3135 |
+| 4 | 399 | 8 | 1,600 | 200.00 | 74.5% | 74.5% | 1,365.63 | 475.25 | **2.87x** | 3.8927 | 8.0483 | 0.8964 | 0.4798 |
+| 8 | 399 | 16 | 3,200 | 200.00 | 94.5% | 94.5% | 4,998.11 | 559.48 | **8.93x** | 14.8674 | 25.2656 | 4.3018 | 0.8170 |
+| 16 | 399 | 32 | 6,400 | 200.00 | 92.3% | 92.3% | 19,152.54 | 1,984.77 | **9.65x** | 51.3169 | 80.2782 | 13.0443 | **2.7219** |
+| 16 | 2 | 3,216 | 6,400 | 1.99 | 0.0% | 0.0% | 16,414.23 | 17,899.68 | **0.92x (+9.0%)** | 41.3512 | 48.1363 | 9.2402 | 11.6075 |
+| 16 | 8 | 816 | 6,400 | 7.84 | 37.5% | 37.5% | 18,478.30 | 12,162.43 | 1.52x | 52.7751 | 65.6798 | 13.5377 | 8.8854 |
+| 16 | 32 | 224 | 6,400 | 28.57 | 74.3% | 74.3% | 18,987.41 | 5,422.82 | 3.50x | 52.2637 | 74.3690 | 13.9795 | 6.2789 |
+
+*(At `k=16, run=399`, `Archive` cuts `lookup_all` by **`4.79x`**, while build time rises from `51.32 ms` to `80.28 ms`. On extreme churn `run=2`, `0.0%` of pointers retire and ring/fold overhead costs `+9.0%` peak memory.)*
+
+### 2. Simultaneous-Flip Event Latency (`flip_event_us` Separated from `max_us`)
+
+| r | Eager `p50` (us) | Eager `flip_event` (us) | Eager `max` (us) | Lazy `p50` (us) | Lazy `flip_event` (us) | Lazy `max` (us) | Lazy `qry_p50` (us) | Arch `p50` (us) | Arch `flip_event` (us) | Arch `max` (us) | Arch `qry_p50` (us) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 500 | 1.3 | 215.9 | 215.9 | 1.2 | **7.9** | 14.9 | 0.9 | 3.2 | **10.7** | 12.8 | 1.1 |
+| 2,000 | 1.4 | 1,120.1 | 1,120.1 | 1.3 | **19.0** | 60.2 | 0.9 | 3.2 | **14.1** | 140.8 | 1.0 |
+| 10,000 | 1.1 | 3,903.4 | 3,903.4 | 0.9 | **15.1** | 73.1 | 0.8 | 3.2 | **20.2** | 156.1 | 1.1 |
+
+*(The flip event itself stays flat at `7.9-19.0 us` for `Lazy` and `10.7-20.2 us` for `Archive`, vs `3,903.4 us` for `Eager` at `r=10,000`. Separate `max_us` reflects unrelated non-flip overhead spikes, e.g., allocation/GC.)*
+
+### 3. Synthetic Block Worst Case (`k=2`, `5`-way)
+
+| T | Fwd (ms) | Rev (ms) | Eager (ms) | Lazy Bld+Lkp (ms) | Arch Bld+Lkp (ms) | Peak KiB (Fwd / Rev / Eager / Lazy / Arch) |
+|---:|---:|---:|---:|---:|---:|---|
+| 300 | 10.0709 | 0.2690 | 0.4614 | 0.3502 + 0.1773 | 1.0942 + 0.2363 | 86.55 / 4.69 / 105.17 / 93.38 / 91.95 |
+| 600 | 38.3541 | 0.6786 | 1.2850 | 0.9419 + 0.5488 | 2.3456 + 0.6738 | 192.89 / 10.74 / 214.86 / 187.70 / 183.24 |
+| 1,200 | 129.7680 | 1.2894 | 2.0643 | 1.5155 + 0.9077 | 3.6878 + 1.2937 | 357.14 / 21.69 / 432.60 / 375.21 / 364.50 |
+| 2,400 | 539.1077 | 2.5006 | 4.0550 | 3.0264 + 1.9278 | 7.1780 + 2.4007 | 782.98 / 42.00 / 870.71 / 748.64 / 725.44 |
+
+*(At `T=2,400`: `Fwd/Rev = 215.59x`, `Fwd/Lazy_b = 178.13x` (`108.82x` w/ 100% queries), `Fwd/Eager = 132.95x`, `Fwd/Arch_b = 75.11x` (`56.28x` w/ 100% queries).)*
+
+### 4. Real Corpora (`BEIR` x 3 embeddings `T=128`, `LoCoMo`/`LongMemEval` `T=96`, `k=4`)
+
+| Dataset / Embedding | `avg_U` | `M/U` | Ret% | Known% | Fwd (ms) | Rev (ms) | Eager (ms) | Lazy Bld (ms) | Arch Bld (ms) | Lazy Peak (KiB) | Arch Peak (KiB) | Lazy/Arch |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `scifact/bge-small-en-v1.5` | 311.8 | 1.64 | 8.0% | 24.6% | **0.4533** | 0.5523 | 1.1206 | 0.9916 | 1.8971 | 352.55 | 473.16 | 0.75x |
+| `scifact/multilingual-e5-small` | 172.9 | 2.96 | 13.2% | 34.4% | **0.3957** | 0.5039 | 1.1214 | 0.8980 | 1.7174 | 295.36 | 361.27 | 0.82x |
+| `scifact/all-MiniLM-L6-v2` | 417.5 | 1.23 | 1.4% | 5.5% | **0.3282** | 0.3725 | 0.7820 | 1.0026 | 1.7366 | 373.72 | 538.47 | 0.69x |
+| `nfcorpus/bge-small-en-v1.5` | 251.2 | 2.04 | 11.0% | 32.0% | **0.4228** | 0.4899 | 1.1201 | 1.0580 | 1.9552 | 293.77 | 381.71 | 0.77x |
+| `nfcorpus/multilingual-e5-small` | 147.1 | 3.48 | 13.6% | 35.2% | **0.3796** | 0.4169 | 0.9375 | 0.8065 | 1.5398 | 248.05 | 294.24 | 0.84x |
+| `nfcorpus/all-MiniLM-L6-v2` | 378.4 | 1.35 | 3.3% | 11.7% | **0.3691** | 0.4113 | 0.8135 | 0.9251 | 1.5736 | 336.01 | 477.34 | 0.70x |
+| `locomo` (`N=5,879, T=96`) | 277.2 | 1.39 | 3.8% | 13.5% | **0.3449** | 0.4613 | 0.8430 | 0.8479 | 1.3731 | 306.67 | 433.72 | 0.71x |
+| `longmemeval` (`N=10,864, T=96`) | 306.6 | 1.25 | 2.9% | 9.9% | **0.2969** | 0.5437 | 0.9049 | 1.0306 | 1.7664 | 393.70 | 567.17 | 0.69x |
+
+### 5. Real-Corpus `k` Sweep (`T=256`, `bge-small-en-v1.5`)
+
+| Dataset | k | `avg_U` | `M/U` | Ret% | Fwd (ms) | Rev (ms) | Eager (ms) | Lazy Bld (ms) | Arch Bld (ms) | Lazy Peak (KiB) | Arch Peak (KiB) | Lazy/Arch |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `scifact` | 1 | 179.0 | 1.43 | 0.0% | 0.3954 | **0.3209** | 0.5340 | 0.4963 | 0.8551 | 161.05 | 250.41 | 0.64x |
+| `scifact` | 2 | 292.0 | 1.75 | 7.0% | 0.4899 | **0.4089** | 0.8012 | 0.7480 | 1.4787 | 253.28 | 370.27 | 0.68x |
+| `scifact` | 4 | 445.7 | 2.30 | 12.7% | **0.9853** | 1.0426 | 2.2432 | 1.9214 | 3.5314 | 528.66 | 664.34 | 0.80x |
+| `scifact` | 8 | 659.7 | 3.10 | 12.0% | **1.5155** | 1.8121 | 4.2235 | 5.1858 | 7.8220 | 1,321.21 | 1,470.23 | 0.90x |
+| `scifact` | 16 | 1,025.3 | 3.99 | 10.0% | **2.6588** | 4.0470 | 10.4043 | 13.7121 | 20.6162 | 3,559.88 | 3,662.46 | 0.97x |
+| `nfcorpus` | 1 | 133.0 | 1.92 | 0.0% | 0.3145 | **0.2843** | 0.5304 | 0.4676 | 0.6437 | 130.77 | 198.48 | 0.66x |
+| `nfcorpus` | 2 | 206.0 | 2.49 | 8.6% | 0.5189 | **0.4348** | 0.8282 | 0.6356 | 1.1296 | 207.25 | 287.77 | 0.72x |
+| `nfcorpus` | 4 | 336.0 | 3.05 | 13.0% | **0.8111** | 0.8220 | 1.6114 | 1.7471 | 3.2616 | 439.46 | 520.95 | 0.84x |
+| `nfcorpus` | 8 | 491.3 | 4.17 | 12.5% | **1.4224** | 1.5185 | 4.7266 | 3.5254 | 8.6190 | 1,050.93 | 1,145.52 | 0.92x |
+| `nfcorpus` | 16 | 754.7 | 5.43 | 9.6% | **2.6506** | 3.5701 | 8.1400 | 9.4536 | 19.1278 | 2,834.83 | 2,821.12 | **1.00x** |
+
+### 5-Way Synthesis (Honest Negative Results Preserved)
+
+- **High-reuse online SLA + memory winner:** `FreqUndo-Archive` preserves deterministic $O(k^2)$ worst-case `append` and `first(d)` (flip event stays **`10.7-20.2 us`** vs `215.9-3,903.4 us` eager at `r=500..10,000`) while cutting `Lazy` peak memory **`1.55x / 2.87x / 8.93x / 9.65x`** at `k=2/4/8/16` (`19,152.54 -> 1,984.77 KiB` at `k=16`) and `lookup_all` **`4.79x`** (`13.04 -> 2.72 ms`) on the repeated-winner synthetic workload (`U=2k, T=400`).
+- **Low-reuse real corpora (negative result):** Across all 8 `k=4` real-corpus rows (`M/U = 1.23-3.48`, median retired pointers `1.4%-13.6%`), `Archive` uses **`18.6%-44.1%` MORE peak memory** than `Lazy` (`Lazy/Arch = 0.69x-0.84x`) and builds **`1.62x-1.91x` slower**. It only breaks even in peak memory at **`M/U = 5.43`** (`nfcorpus T=256, k=16`: `2,834.83 -> 2,821.12 KiB`, `13.71 KiB` saved, `1.0049x`), matching the theorem's $O(Tk + Uk^{3/2})$ regime.
+- **Practical default on real corpora (`k=4..16`):** original forward `FreqUndo` still wins **all 8/8** `k=4` rows in build time (`0.297-0.453 ms`) and memory (`67.43-136.06 KiB`), and all `k=4..16` sweep rows.
+- **Proof-review corrections applied (Phase 5):** all 6 issues documented in `docs/FREQUNDO_ARCHIVE_PROOF_REVIEW.md` were fixed in `PROOFS.md` and `docs/RESULTS.md` (Prop 2b sentinel & uniform `s(u)`, short-pool & `tau_0` notation, `max(0, c-1)` & 0-based dense IDs, Thm 6 seed/reuse/directory accounting, and the Phase 4 `2/4` `k=1..2` reporting fix + separate `flip_event_us`).

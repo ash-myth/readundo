@@ -1,0 +1,12 @@
+# Review notes for PROOFS(3).md
+
+Theorem 6's suffix lemma and the hits-before-misses implementation agree. Equal-time order is immaterial. Make the no-hit case explicit when fewer than k distinct labels occur. The Phase 4 arithmetic is 290,909 slot suffixes plus 393,770 prefix or final queries plus 16,826 reported benchmark checks, totaling 701,505. These are heterogeneous checks. The benchmark JSON and local commit were not part of this review.
+
+## Corrections before submission
+
+1. In Proposition 2b, r seeds plus r probe/refresh pairs already use 3r slots. For T=3r there is no room for an additional dummy. The last probe already has a refresh after it. Remove the sentinel and use T-3r inert reads with pool size at most k if needed. The probe count remains r²+r-1.
+2. The fixed dummy relevance 100 in Proposition 2b is not uniform in r and the bonus weight. For example r=1 and weight 200 give the leading rival score 1+200 log 2>100 at the first probe, displacing u. For the stated log bonus and arbitrary r>=1, set s(u)=2+f(2r) throughout the probes and refreshes. Since c<=2r-1, even the cooled u stays strictly above L. This repairs the proof for unbounded r while leaving the measured finite traces separate.
+3. Section 1 and Theorems 1 and 2 allow short pools. Replace |W_d|=k by |W_d|<=k where d is arbitrary. State that initial last-access times predate the first event. In Theorem 1 define owner as the event index, with timestamp tau_owner stored in the state. An event index need not equal a real timestamp.
+4. In Theorem 2 and the shared notation for Theorems 4 to 6 define D using max(0,c-1) everywhere. A new zero-count rival can never be a member of an earlier omission, and f(-1) is undefined for log1p. Use one convention for 0-based vs 1-based IDs or state the remapping.
+5. In Theorem 6 seed rivals and winners once before claiming all k conditional labels every round. At count zero the rival would emit an unconditional sentinel. State that zero-label events reuse slots after a winner's first appearance. The tight history term is Theta(Tk²) for Lazy. Directory costs N+H are separate.
+6. The supplied k-sweep summary lists NF k=1,2 and k=4 to support 3/4 wins for k=1,2. Only two listed rows qualify. Recompute from the JSON. The 120.54x figure uses build only. If all answers are looked up, 533.11/6.19 is about 86.1x before charging the forward side for its lookups. Compare matched boundaries. A maximum over all appends might occur away from the simultaneous-flip event. Report latency at that event separately.
