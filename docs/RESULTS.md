@@ -144,4 +144,67 @@ Updated: 2026-12-24. All experiments below ran locally on an RTX 3050 (zero Kagg
 - **Unfiltered random nuance:** both non-identical rows in `beir_random_unfiltered` (`1` set-change + `1` rank-order permutation) produced wording differences only (`0/80` abstention flips across all 3 models). Single-read displacement is rare on unfiltered random queries (`~1-2.5%`), grows sharply under multi-read conversation deletion (up to `46-75%` wrong top-4 sets at `m=16`), and when it occurs, substantially alters answers and abstentions across model families (especially `Mistral-7B` and `Phi-3.5-mini`, while `Qwen2.5-7B` is notably more concise/consistent with lower wording drift `8/56` vs `39-42/56`).
 - **Terminology note:** `"novel-token cases"` count extra content tokens attributable to displaced public corpus/session documents (`displaced-context novel tokens`), not privacy leakage.
 
-**Scope freeze:** All planned experiments, formal proofs, worst-case analysis, vector-DB benchmarks, real multi-session conversational benchmarks, and multi-family LLM evaluations are complete. No further scope expansion.
+---
+
+## Priority 9 (Phase 2 Addendum): Offline `FreqUndo-Reverse` Validation (`src/eval_freq_undo_reverse.py` -> `results/frequndo_reverse_results.json`)
+
+Compares the **actual** forward `FreqUndo` implementation (`src/eval_freq_undo.py:build_freq_undo_index`) against offline `FreqUndo-Reverse` (`dense` and `compact-ID` variants separately) on identical precomputed shortlist rows, verifying both first-change indices **and** reconstructed final counts against independent brute-force replay (`0` mismatches across all **`74,880`** exhaustive/random checks and **`17,073`** real/synthetic brute-force checks). Earlier Phase 1 result files and check totals remain unchanged.
+
+*Provenance:* Core dense-ID reverse scan adapted from the independent addendum preserved verbatim in `docs/FREQUNDO_REVERSE_NOTE.md`; its original synthetic baseline CSV and verification output are preserved in `results/frequndo_reverse_astra_baseline.csv` and `results/frequndo_reverse_astra_verification.txt`.
+
+### 1. Synthetic Block Worst Case (`k=2`, exact `r^2 + r - 1` forward visits)
+
+Repeated timing medians over `7` runs (`5` for `T >= 1,200`). Both index-only and end-to-end (including NumPy shortlist extraction) costs are shown; `peak_kb` measured via `tracemalloc`.
+
+| T | Forward Checks | Fwd Idx (ms) | Rev Dense Idx (ms) | Rev Compact Idx (ms) | Idx Speedup (D / C) | Fwd E2E (ms) | Rev Dense E2E (ms) | E2E Speedup (D) | Peak KB (Fwd / D / C) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 9 | 11 | 0.0549 | 0.0214 | 0.0353 | 2.57x / 1.56x | 0.2591 | 0.2264 | 1.14x | 3.62 / 0.88 / 1.43 |
+| 30 | 109 | 0.3337 | 0.0650 | 0.0904 | 5.13x / 3.69x | 1.0306 | 0.9171 | 1.12x | 7.16 / 0.64 / 1.92 |
+| 60 | 419 | 1.1523 | 0.1267 | 0.1792 | 9.09x / 6.43x | 2.4010 | 1.4594 | 1.65x | 10.39 / 0.88 / 3.34 |
+| 120 | 1,639 | 4.4968 | 0.2464 | 0.3541 | 18.25x / 12.70x | 6.1443 | 2.9743 | 2.07x | 22.79 / 1.34 / 8.86 |
+| 300 | 10,099 | 31.9617 | 0.5996 | 0.9284 | 53.31x / 34.43x | 212.6920* | 8.3256 | 25.55x | 38.19 / 3.42 / 27.87 |
+| 600 | 40,199 | 129.4262 | 1.2425 | 2.0001 | 104.17x / 64.71x | 99.2446 | 18.8895 | 5.25x | 88.14 / 9.86 / 62.88 |
+| 1,200 | 160,399 | 442.2219 | 2.5675 | 4.1308 | 172.24x / 107.05x | 313.3462 | 31.9692 | 9.80x | 149.21 / 20.81 / 254.86 |
+| 2,400 | 640,799 | 4531.0309* | 122.4953* | 117.5233* | 36.99x / 38.55x | 2542.0286* | 181.8350* | 13.98x | 367.39 / 41.12 / 638.58 |
+
+*\*Host CPU contention spikes occurred during `T=300` E2E (`fwd` min `32.49 ms`, median `212.69 ms`, max `360.54 ms`) and `T=2,400` (`rev_d` min `5.46 ms`, median `122.50 ms`, max `267.32 ms`; `fwd` min `3421.82 ms`, max `8497.32 ms`). Full min/median/p95/max distributions are stored in `results/frequndo_reverse_results.json`.*
+
+### 2. Real Corpora (`BEIR` x 3 embeddings, `LoCoMo`, `LongMemEval`, `k=4`, `w_freq=0.10`)
+
+| Dataset / Embedding | N | T | chk/ev | Fwd Idx (ms) | Rev D Idx (ms) | Rev C Idx (ms) | Idx Speedup (D / C) | E2E Speedup (D) | Peak KB (Fwd / D / C) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `scifact/bge-small-en-v1.5` | 5,183 | 128 | 0.55 | 0.8224 | 0.6755 | 0.9831 | 1.22x / 0.84x | 1.14x | 84.54 / 140.50 / 77.55 |
+| `scifact/multilingual-e5-small` | 5,183 | 128 | 0.59 | 1.1393 | 1.0859 | 1.3622 | 1.05x / 0.84x | 0.98x | 60.59 / 134.00 / 63.34 |
+| `scifact/all-MiniLM-L6-v2` | 5,183 | 128 | 0.22 | 0.8226 | 0.8697 | 1.2521 | **0.95x / 0.66x** | **0.90x** | 111.09 / 138.74 / 102.03 |
+| `nfcorpus/bge-small-en-v1.5` | 3,633 | 128 | 0.57 | 0.6175 | 0.5154 | 0.6998 | 1.20x / 0.88x | **0.95x** | 72.28 / 100.90 / 68.03 |
+| `nfcorpus/multilingual-e5-small` | 3,633 | 128 | 0.58 | 0.5794 | 0.5421 | 0.7268 | 1.07x / 0.80x | 1.21x | 51.17 / 95.53 / 58.27 |
+| `nfcorpus/all-MiniLM-L6-v2` | 3,633 | 128 | 0.38 | 0.6876 | 0.5067 | 0.7236 | 1.36x / 0.95x | 1.20x | 103.13 / 103.19 / 79.73 |
+| `locomo` (real sessions) | 5,879 | 96 | 0.41 | 0.3910 | 0.4335 | 0.5349 | **0.90x / 0.73x** | **0.76x** | 74.25 / 153.58 / 65.87 |
+| `longmemeval` (real sessions) | 10,864 | 96 | 0.32 | 0.4829 | 0.6691 | 0.6541 | **0.72x / 0.74x** | **0.79x** | 79.61 / 270.99 / 70.10 |
+
+### 3. Sparse High-$N$ (`N=100,000`, `N_obs=3,280`, `T=1,000`, `k=4`)
+
+- `forward_idx`: `6.1774 ms`, peak **`504.89 KB`**
+- `reverse_dense`: `4.3148 ms`, peak `2,424.37 KB` (allocates `100k`-element arrays)
+- `reverse_compact`: `6.1707 ms` (`remap=2.0479 ms`, `scan=2.8404 ms`), peak `886.23 KB` (**`2.74x` lower peak memory than dense**, while paying remapping overhead that matches forward time).
+
+### 4. Real-Corpus `k` Sweep (`T=256`, `bge-small-en-v1.5`, `3` streams/cell)
+
+| Dataset | k | chk/ev | Idx Speedup (D / C) | E2E Speedup (D) | Peak KB (Fwd / D / C) |
+|---|---:|---:|---:|---:|---|
+| `scifact` | 1 | 0.15 | 1.31x / 1.12x | 1.14x | 53.55 / 130.50 / 62.48 |
+| `scifact` | 2 | 0.36 | 1.37x / 0.68x | 1.14x | 80.06 / 140.94 / 83.82 |
+| `scifact` | 4 | 0.63 | 1.00x / 0.84x | **0.92x** | 130.14 / 154.27 / 141.01 |
+| `scifact` | 8 | 0.75 | **0.94x / 0.67x** | **0.80x** | 197.20 / 222.48 / 385.12 |
+| `scifact` | 16 | 0.83 | **0.72x / 0.39x** | **0.78x** | 316.97 / 577.86 / 1094.60 |
+| `nfcorpus` | 1 | 0.23 | 1.50x / 1.24x | 1.10x | 39.44 / 92.70 / 47.85 |
+| `nfcorpus` | 2 | 0.51 | 1.65x / 1.24x | 1.01x | 67.70 / 99.38 / 72.34 |
+| `nfcorpus` | 4 | 0.63 | 1.00x / 0.74x | **0.86x** | 106.51 / 110.79 / 124.89 |
+| `nfcorpus` | 8 | 0.74 | 1.12x / 0.68x | 1.03x | 160.52 / 137.92 / 314.67 |
+| `nfcorpus` | 16 | 0.82 | 1.05x / 0.65x | **0.81x** | 277.69 / 415.26 / 945.91 |
+
+### Honest Crossover & Limitation Summary
+
+1. **Where `FreqUndo-Reverse` wins clearly:** offline batch indexing on worst-case or high-contention traces (`104x–172x` index-only speedup at `T=600–1,200`, `min_ms` `5.46 ms` vs `3,421.82 ms` at `T=2,400`), and small `k` (`k=1..2`: `1.31x–1.65x` index-only on real BEIR).
+2. **Where forward `FreqUndo` wins (negative results preserved):** online/streaming mode (reverse requires a completed trace), low-check real traces (`scifact/all-MiniLM-L6-v2`, `LoCoMo`, `LongMemEval`: `0.72x–0.95x` index-only, `0.76x–0.90x` E2E), and larger `k` (`scifact k=8, 16`: `0.72x–0.94x` index-only, `0.78x–0.80x` E2E).
+3. **Compact-ID space & copy trade-off:** `first_changes_compact` uses $O(Tk^2)$ auxiliary space (corrected from $O(Tk)$). It cuts peak memory `2.7x–3.9x` when $N \gg Tk$ (`LongMemEval`: `270.99 -> 70.10 KB`; `N=100k`: `2,424.37 -> 886.23 KB`), but materializing `compact_trace` inflates peak memory `3x–12x` when $N$ is small or $k$ is large (`BLOCK T=1,200`: `254.86` vs `20.81 KB`; `scifact k=16`: `1,094.60` vs `577.86 KB`) and adds `~33%` remapping overhead.

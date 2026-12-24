@@ -1,0 +1,2 @@
+Exhaustive 3-document tied base scores, k=2, T=5: 38880
+Random sparse traces, six bonus functions, five k values: 36000

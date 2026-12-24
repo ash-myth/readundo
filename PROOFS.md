@@ -114,15 +114,48 @@ Summing over $j = 0, \dots, r-1$, probe $0$ performs $r$ checks and each probe $
 
 ---
 
-## 6. Corollary 1 (Sequential Deletions)
+## 6b. Theorem 4 (`FreqUndo-Reverse`: Offline Exact Indexing in $O(N + Tk^2)$)
 
-**Corollary 1.** *After applying deletion $d_1$ using Theorem 1 and replaying the suffix from $t^*(d_1)$ until convergence (producing the exact trace $\mathcal{H}^{(1)}$ identical to omitting $d_1$ from scratch), rebuilding the first-change index on $\mathcal{H}^{(1)}$ restores all preconditions of Theorem 1 for the next deletion $d_2$, yielding exact unlearning across any arbitrary sequence $(d_1, \dots, d_R)$.*
+*Provenance:* Adapted from the independent offline reverse-scan prototype preserved verbatim in `docs/FREQUNDO_REVERSE_NOTE.md` (24 December 2026). Dense-ID logic is preserved in `src/freq_undo_reverse.py:first_changes`; compact-ID remapping is implemented separately in `src/freq_undo_reverse.py:first_changes_compact`.
 
-*(Note: when $t^*(d_1) = \infty$, event sets do not change, though timestamps of items with $o(i) = d_1$ shift downward, which can change future `first_idx[d']` values for $d' = o_{\mathrm{prev}}(i)$. Re-indexing over the affected suffix guarantees exactness. Incremental maintenance in `src/eval_sequential_fast.py` tracks inverted shortlist posting lists `in_short[i]` (events whose top-$2k$ contains $i$) and refreshes only events in the modified suffix or containing a touched document, matching full brute-force rebuilds identically with `0` drift across `20/20` seeds and `400` sequential deletions (`src/eval_sequential_fast.py`).)*
+**Theorem 4 (`FreqUndo-Reverse`, offline).** *Given a completed trace of $T$ events, $k \ge 1$, dense document identifiers in $[0, N)$, and precomputed ranked top-$\min(2k, |C_t|)$ shortlist rows containing `(id, K, D)` (original key $K$ and decremented key $D$ holding fixed deterministic tie positions; $D = K$ at count $0$) for any non-decreasing bonus function $f(c)$, a single reverse pass computes the exact first changed winner-set event $t^*(d)$ (returning $T$ when no later event changes) for every $d \in \{0, \dots, T-1\}$ in worst-case time $O(N + Tk^2)$ and auxiliary space $O(Nk + T)$ (including the output array).*
+
+**Proof.**  
+Fix any deleted read $d$ with original winner set $A = W_d$ ($|A| \le k$). By Proposition 2a and Lemma 1, prior to the first changed event $t^*(d)$, every item in $A$ has count decreased by $1$, all other items retain their exact counts, and no document outside the original top-$\min(2k, |C_t|)$ can enter $W_t$.
+
+At any strict future event $t > d$, a winner $w \notin A$ cannot be displaced by any non-winner (its key is unchanged and no non-winner's key increases). For a winner $w \in A$ and a shortlisted non-winner $\ell \in L_t$, there are three exhaustive cases (with strict comparisons between distinct documents under the deterministic tie order):
+1. $K_t(\ell) \le D_t(w)$: $\ell$ cannot beat $w$ under any single omission; because $L_t$ is sorted descending by $K_t$, scanning stops.
+2. $D_t(\ell) > D_t(w)$: $\ell$ beats $w$ **even if $\ell \in A$** (both cooled by $1$). Record a sentinel label $\bot \notin [0, N)$ at time $t$ for $w$ and stop scanning losers at $t$ for $w$.
+3. $D_t(\ell) \le D_t(w) < K_t(\ell)$: $\ell$ beats $w$ iff $\ell \notin A$. Record label $\ell$ at time $t$ for $w$.
+
+Thus $t^*(d)$ is the minimum strict future time $t > d$ at which some $w \in A$ carries a label not belonging to $A$ (note $\bot \notin A$ always).
+
+*Sufficiency of $k$ distinct labels:* For each document $w$, maintain a list `future[w]` of at most $k$ **distinct** rival labels from the strict future, keeping only the earliest occurrence of each label and ordered ascending by event time. No label equals $w$ (winners and losers are disjoint). Because $w \in A$ and $|A| \le k$, at most $k - 1$ labels can belong to $A$; hence among any $k$ distinct labels in `future[w]`, at least one lies outside $A$ (and any later label cannot improve the earliest answer). Trimming to the first $k$ distinct labels upon prepending event $t$ is stable under reverse induction: any discarded label already had $k$ distinct predecessors at times $\le$ its own, and those distinct predecessors remain ahead of it (possibly at earlier times) after prepending $t$.
+
+*Time and space (dense IDs):* Initializing `future`, `touched`, `seen`, and `first` takes $O(N + T)$. At each event $t$, marking $W_t$ takes $O(k)$. Each of the $\le k$ winners inspects $\le k$ entries in `future[w]`, scans $\le k$ losers, and merges at most $2k$ entries with $O(1)$ direct-address stamp checks (`stamp = t*k + j`) into a list of length $\le k$: $O(k^2)$ per event, or $O(N + Tk^2)$ total. Each document stores at most $k$ pairs, giving $O(Nk + T)$ auxiliary space (including output). $\square$
+
+**Remark (Compact-ID wrapper: corrected time and space bounds).**  
+When document identifiers are arbitrary or sparse ($N \gg Tk$), `first_changes_compact` remaps only the $N_{\mathrm{obs}} \le \min(N, 2Tk)$ distinct IDs appearing in the shortlist trace onto $[0, N_{\mathrm{obs}})$ using a hash map:
+- **ID remapping:** $O(Tk)$ expected time and $O(N_{\mathrm{obs}}) = O(Tk)$ space (plus $O(Tk)$ to materialize the remapped shortlist rows).
+- **Reverse scan on compact IDs:** $O(N_{\mathrm{obs}} + Tk^2) = O(Tk^2)$ worst-case time (so $O(Tk^2)$ expected total including remapping).
+- **Auxiliary space (corrected):** Substituting $N_{\mathrm{obs}} \le 2Tk$ into $O(N_{\mathrm{obs}} k + T)$ yields **$O(Tk^2)$ auxiliary space** (NOT $O(Tk)$). Moreover, this bound is tight for the algorithm as written when $\Theta(T)$ events introduce $\Theta(Tk)$ distinct winners that each retain $k$ distinct rivals simultaneously. Note also that materializing `compact_trace` adds $O(Tk)$ list-copy overhead, which can exceed dense `O(N)` array allocation when $N$ is small or $k$ is large (observed directly in `results/frequndo_reverse_results.json`).
+
+**Remark (Algorithmic boundaries).** `FreqUndo-Reverse` is **offline**: it requires a completed trace (or reverse pass over stored shortlist rows). Bounds exclude original retrieval, shortlist extraction (`O(T \cdot |C_t| \log |C_t|)` if not already cached), suffix replay after the cut, and online maintenance after live deletions. Unlike forward `FreqUndo` (Proposition 2b), it eliminates the $\Theta(T^2)$ worst case for fixed $k$; unlike `ReadUndo` (Theorem 1), it handles arbitrary non-decreasing cumulative frequency rules without overwrite-reset semantics.
+
+### 3-Way Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
+
+| Algorithm | Family | Mode | Build Time (worst case) | Auxiliary Space | Empirical Note |
+|---|---|---|---|---|---|
+| `ReadUndo` (Theorem 1) | Overwrite-reset | Online | $O(Tk)$ expected | $O(T)$ index (+ delta log) | Fast online & $O(1)$ lookup |
+| `FreqUndo` forward (Thm 2, Prop 2b) | Cumulative $f(c)$ | Online | $O(Tk)$ cleanup; $\Theta(T^2)$–$O(T^2k)$ checks | $O(Tk)$ posting lists | Beats reverse when `chk/ev` $< 0.45$, $N \gg Tk$, or $k \ge 8$ |
+| `FreqUndo-Reverse` dense (Thm 4) | Cumulative $f(c)$ | Offline | $O(N + Tk^2)$ | $O(Nk + T)$ | Linear in $T$; `104x–172x` faster on block worst case |
+| `FreqUndo-Reverse` compact (Thm 4) | Cumulative $f(c)$ | Offline | $O(Tk^2)$ expected (incl. remap) | $O(Tk^2)$ | Cuts memory `2.7x–3.9x` when $N \gg Tk$; slower for small $N$ or large $k$ |
 
 ---
 
 ## 7. Empirical Verification Summary
+
+### Core Suite (Frozen Phase 1, Unchanged)
 
 | Result | Script | Checks | Mismatches |
 |---|---|---:|---:|
@@ -138,4 +171,18 @@ Summing over $j = 0, \dots, r-1$, probe $0$ performs $r$ checks and each probe $
 | Theorem 1 + Vectorized `p95` (`FAISS` candidates, $T=1\text{k}-5\text{k}$) | `src/bench_real_vectordb.py` | 480 | 0 |
 | Theorem 1 & Theorem 2 (`LoCoMo` + `LongMemEval`, real timestamps) | `src/eval_conv_benchmarks.py` | 6,056 | 0 |
 
-**Exact check totals (verified by script):** exact algorithms = **`55,068`** checks (`12,096 + 480 + 12,096 + 11,040 + 7,620 + 4,400 + 800 + 480 + 6,056`), `0` mismatches; including the broken overwrite-reset baseline (`6,048`, `184` silently missed flips) = **`61,116`** total checks.
+**Core suite totals (verified by script):** exact algorithms = **`55,068`** checks, `0` mismatches; including the broken overwrite-reset baseline (`6,048`, `184` silently missed flips) = **`61,116`** total checks.
+
+### Phase 2 Addendum: Offline `FreqUndo-Reverse` (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Theorem 4 exhaustive 3-doc tied (`k=2, T=5`, dense + compact) | `src/verify_freq_undo_reverse.py` | 38,880 | 0 |
+| Theorem 4 random sparse (6 bonus fns, `k in {1,2,4,8,16}`) | `src/verify_freq_undo_reverse.py` | 36,000 | 0 |
+| Block worst case (`T=9..2,400`, vs actual `eval_freq_undo.py` & brute force) | `src/eval_freq_undo_reverse.py` | 243 | 0 |
+| Real `BEIR` x 3 embeddings (index + final state vs brute force) | `src/eval_freq_undo_reverse.py` | 7,620 | 0 |
+| Real `LoCoMo` & `LongMemEval` (index + final state vs brute force) | `src/eval_freq_undo_reverse.py` | 1,520 | 0 |
+| Sparse high-$N$ (`N=100,000, T=1,000, k=4`, sampled brute force) | `src/eval_freq_undo_reverse.py` | 40 | 0 |
+| Real-corpus $k$ sweep (`SciFact`/`NFCorpus`, `k in {1,2,4,8,16}`) | `src/eval_freq_undo_reverse.py` | 7,650 | 0 |
+
+**Addendum totals (verified by script):** `74,880` exhaustive/random checks + `17,073` brute-force checks against actual `src/eval_freq_undo.py` = **`91,953`** checks, `0` mismatches. (Original prototype verification output is preserved separately in `results/frequndo_reverse_astra_verification.txt`.)
