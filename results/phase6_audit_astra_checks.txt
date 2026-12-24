@@ -1,0 +1,12 @@
+Tied prefix queries 116640
+Random prefix queries 270000
+Long prefix queries 118834
+Tightness final queries linear 3565
+Tightness final queries log1p 3565
+RawRows 100 spike passed
+NoCheckpoint 100 spike passed
+RawRows 2000 spike passed
+NoCheckpoint 2000 spike passed
+RawRows 100000 spike passed
+NoCheckpoint 100000 spike passed
+All checks passed

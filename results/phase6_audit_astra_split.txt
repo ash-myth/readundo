@@ -1,0 +1,5 @@
+k 71648
+2k 71648
+k² 71648
+RawRows 71648
+NoCheckpoint 71648

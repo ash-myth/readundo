@@ -41,7 +41,9 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 5 addendum (`FreqUndo-Archive` & controlled 5-way benchmark, kept separate; `src/verify_freq_undo_archive.py`, `src/stress_freq_undo_archive.py`, `src/eval_freq_undo_5way.py`):* **`512,604`** full-replay checks + **`214,944`** direct one-step reranking checks + **`3,502`** real-corpus brute-force checks = **`731,050`** checks, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `4` pending cells, `1` filled).
 
-*Phase 6 addendum (`FreqUndo-Budget` & controlled 7-way real-corpus benchmark, kept separate; `src/verify_freq_undo_budget.py`, `src/stress_freq_undo_budget.py`, `src/eval_freq_undo_7way.py`):* **`512,604`** full-replay checks per endpoint (`1,025,208` both endpoints) + **`214,944`** reranking stress checks + **`5,500`** real-corpus brute-force checks = **`733,048` per-endpoint / `1,245,652` total**, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `2` pending cells, `1` filled, and exact matching lookup adversary counts up to `k=65`).
+*Phase 6 addendum (`FreqUndo-Budget` & controlled 7-way real-corpus benchmark, kept separate; `src/verify_freq_undo_budget.py`, `src/stress_freq_undo_budget.py`, `src/stress_phase6_split.py`, `src/eval_freq_undo_7way.py`):* **`512,604`** full-replay checks + **`71,648`** stress checks per endpoint = **`584,252` standalone / `589,752` per endpoint** (incl. **`5,500`** real-corpus brute-force checks); aggregate **`1,245,652`** across both endpoints and all three stress budgets (`B=k, 2k, k^2`), `0` mismatches.
+
+*Phase 6b addendum (checkpoint ablation controls `NoCheckpoint`, `RawRows` & `T=10k-100k` real-corpus audit, kept separate; `src/verify_phase6_audit.py`, `src/stress_phase6_split.py`, `src/eval_phase6_audit.py`):* **`584,252`** standalone checks each for `RawRows` and `NoCheckpoint` + **`558`** real-corpus brute-force checks + exact 6-way agreement across `44` cells (`T=96..100,000`), `0` mismatches.
 
 ## Headline Findings
 
@@ -55,7 +57,8 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 - **Honest systems trade-offs:**
   - **Low deletion rates & sequential live streams:** zero-index on-demand scanning beats prebuilt `ReadUndo` on total amortized cost at low deletion rates (`f=0.1%-5%`) and on back-to-back sequential deletions (`2.99-4.66 ms/del` vs `8.27-13.97 ms/del` incremental patch and `4.70-5.00 ms/del` full replay).
   - **Multi-read crossover (`4,000` trials):** hybrid scanning beats full replay on contiguous `m=1-2` (`1.02x-2.48x`) and scattered `m=1-16` (`1.00x-2.32x`), while contiguous `m>=4` flips to `0.64x-0.93x` (switch straight to vectorized replay).
-  - **`FreqUndo` 7-way trade-off (`results/frequndo_5way_results.json`, `results/frequndo_7way_results.json`):** on the $\Theta(T^2)$ block worst case (`T=2,400, k=2`), `Rev` is `199.17x` faster than `forward` (`2.72 ms`, `42 KiB`), `Lazy`/`Eager` `~125x`, `Budget B=k^2` `103.26x`, `Budget B=k` `98.48x`, and `Archive` `61.93x` vs `forward` (`541.59 ms`). On simultaneous-flip spikes (`r=10,000`), flip-event latency stays flat at **`5.4 us` (`B=k^2`), `7.4 us` (`B=k`), `14.8 us` (`Lazy`), `19.7 us` (`Archive`)** vs **`9,311.2 us` (`Eager`)**. On high-churn synthetic (`T=400, k=16`), `Budget B=k` uses **`11.99x` less** peak memory than `Archive` (`17,899.7 -> 1,493.4 KiB`). **On real corpora, `Budget` closes the gap:** across all 8 `k=4` rows `B=k^2` fires `0` checkpoints, checks `0.19-0.46` mean raw labels/query, cuts `Archive` peak memory `1.70x-2.56x`, and matches or beats `forward` build time on `4/8` rows; at `k=16` (`T=256`) it cuts `Archive` peak memory **`5.40x`** (`SciFact`) / **`4.75x`** (`NFCorpus`); and on `T=1,000` uniform/Zipfian real streams it beats `forward` build time on `3/6` rows (up to `1.49x` faster) while narrowing peak memory to **`+3.7%` over `forward`** (`nfcorpus zipf w=0.3`). Original `forward` still uses the least peak memory across all real rows (`1.04x-3.42x` smaller; `longmemeval`'s `O(N)` dense arrays dominate at `N=10,864`).
+  - **`FreqUndo` 7-way trade-off (`results/frequndo_5way_results.json`, `results/frequndo_7way_results.json`):** on the $\Theta(T^2)$ block worst case (`T=2,400, k=2`), `Rev` is `199.17x` faster than `forward` (`2.72 ms`, `42 KiB`), `Lazy`/`Eager` `~125x`, `Budget B=k^2` `103.26x`, `Budget B=k` `98.48x`, and `Archive` `61.93x` vs `forward` (`541.59 ms`). On simultaneous-flip spikes (`r=10,000`), flip-event latency stays flat at **`5.4 us` (`B=k^2`), `7.4 us` (`B=k`), `14.8 us` (`Lazy`), `19.7 us` (`Archive`)** vs **`9,311.2 us` (`Eager`)**. On high-churn synthetic (`T=400, k=16`), `Budget B=k` uses **`11.99x` less** peak memory than `Archive` (`17,899.7 -> 1,493.4 KiB`). On real `k=4` rows `Budget B=k^2` cuts `Archive` peak memory `1.70x-2.56x` (`5.40x` at `SciFact k=16`, `4.75x` at `NFCorpus k=16`) and matches or beats `forward` build time on `4/8` rows (`3/6` at `T=1,000`). Original `forward` still uses the least peak memory **among online indexes** across all real rows in Phase 6 (`longmemeval`'s `O(N)` dense arrays dominate at `N=10,864`; offline `Reverse` wins all 6/6 `T=1,000` rows in memory).
+  - **Checkpoint ablation & simple online control (`results/phase6_audit_results.json`):** Across `40` real-corpus cells (`T=96..100,000`, `k=1..16`, uniform/Zipf, `w=0.10..3.00`), `Budget B=k^2` opened **`0` checkpoints on `39/40` cells** (`NoCheckpoint` matched identically). On real corpora, the simple **`RawRows`** baseline (`O(k)` append, `O(Tk)` space/lookup) beat all other online indexes on `8/8` `k=4` rows and up to **`T=100,000`** (`133.4 ms` build, `1.58 us` lookup vs `Budget` `245.8 ms`, `2.67 us`; offline `Reverse` wins `f=1.0` at `T=10k-50k`). Trade-offs where `Budget` wins: (1) reachable object footprint at `T=256, k=16` (`RawRows` retains `row[k:]` triples: `1,507` vs `881 KiB` on `SciFact`), and (2) repeated-rival streaks (`T=4,096, k=2`: checkpoints cut lookup **`151.0x` vs `NoCheckpoint`** and **`101.0x` vs `RawRows`**, `2.25 us` vs `340.29 / 227.46 us`).
 - **Downstream LLM answer impact (`results/llm_eval_summary.json`, Kaggle dual-T4):**
   - *Conditional on displacement (`beir_displaced`, `n=56` unique queries):* `Qwen2.5-1.5B` `16/56` exact diffs (`8` abstention flips); `Qwen2.5-7B` `8/56` (`2` abstention flips); `Mistral-7B-v0.3` `39/56` (`6` abstention flips); `Phi-3.5-mini` `42/56` (`4` abstention flips).
   - *Conditional on displacement (`conv_displaced`, `n=11`):* unanimous 3/3-family flip on `LoCoMo` (`"What did John do to help his community last year in his hometown?"`): **5K charity run for veterans** (`== ReadUndo`) vs **renovating a rundown community center** (oracle local restore).
@@ -79,7 +82,8 @@ readundo/
 │   ├── FREQUNDO_LAZY_NOTE.md              # Independent online lazy shared-cell addendum (provenance)
 │   ├── FREQUNDO_ARCHIVE_NOTE.md           # Independent online archive compaction addendum (provenance)
 │   ├── FREQUNDO_ARCHIVE_PROOF_REVIEW.md   # Six proof/reporting corrections applied in Phase 5
-│   └── FREQUNDO_BUDGET_NOTE.md            # Independent parameterized scan-budget addendum (provenance)
+│   ├── FREQUNDO_BUDGET_NOTE.md            # Independent parameterized scan-budget addendum (provenance)
+│   └── PHASE6_AUDIT_NOTE.md               # Checkpoint ablation & RawRows control note (provenance)
 ├── src/                                   # Main experiment scripts
 │   ├── eval_real_embeddings.py            # BEIR SciFact & NFCorpus gate
 │   ├── bench_scale_and_cost.py            # Long histories (T=1k-5k), RAM, amortized cost
@@ -105,7 +109,11 @@ readundo/
 │   ├── freq_undo_budget.py                # Online BudgetFreqUndo (O(k^2)/O(kB)/O(Tk+kP/B))
 │   ├── verify_freq_undo_budget.py         # 512,604 full-replay checks/endpoint + spike
 │   ├── stress_freq_undo_budget.py         # 214,944 stress + matching Omega(kB) adversary
-│   └── eval_freq_undo_7way.py             # Controlled 7-way real-corpus + T=1,000 probe
+│   ├── eval_freq_undo_7way.py             # Controlled 7-way real-corpus + T=1,000 probe
+│   ├── raw_baselines.py                   # NoCheckpoint and RawRows exact diagnostic controls
+│   ├── verify_phase6_audit.py             # 512,604 full-replay checks/control + spikes
+│   ├── stress_phase6_split.py             # Per-setting stress split (71,648 each x 5)
+│   └── eval_phase6_audit.py               # Real-corpus ablation, T=10k-100k, activation sweep
 │   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
 │   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
 │   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
@@ -146,6 +154,9 @@ python src/eval_freq_undo_5way.py
 python src/verify_freq_undo_budget.py
 python src/stress_freq_undo_budget.py
 python src/eval_freq_undo_7way.py
+python src/verify_phase6_audit.py
+python src/stress_phase6_split.py
+python src/eval_phase6_audit.py
 python src/eval_real_embeddings.py
 python src/bench_scale_and_cost.py
 python src/bench_real_vectordb.py

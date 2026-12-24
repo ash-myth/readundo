@@ -370,8 +370,18 @@ In particular:
 | Theorem 8 random prefix queries (per endpoint) | `src/verify_freq_undo_budget.py` | 270,000 | 0 |
 | Theorem 8 long prefix queries (per endpoint) | `src/verify_freq_undo_budget.py` | 118,834 | 0 |
 | Theorem 8 tightness final queries (`linear` + `log1p`, per endpoint) | `src/verify_freq_undo_budget.py` | 7,130 | 0 |
-| Direct one-step reranking stress ($B \in \{k^2, 2k, k\}$) | `src/stress_freq_undo_budget.py` | 214,944 | 0 |
+| Direct one-step reranking stress (`71,648` each across $B \in \{k^2, 2k, k\}$) | `src/stress_phase6_split.py` | 214,944 | 0 |
 | Prop 8b matching query adversary ($k \in \{5,9,17,33,65\}$, both endpoints) | `src/stress_freq_undo_budget.py` | 10 traces (`30..276,640` checks) | exact $k h \lceil B/h \rceil$ |
 | 7-way real-corpus brute-force checks (BEIR x 3 + Conv + $k$-sweep + `T=1,000` probe) | `src/eval_freq_undo_7way.py` | 5,500 | 0 |
 
-**Phase 6 totals (verified by script):** `512,604` full-replay checks **per endpoint** (`1,025,208` across both endpoints) + `214,944` reranking stress checks + `5,500` real-corpus brute-force spot checks (`762` BEIR + `190` conversational + `2,550` $k$-sweep + `1,998` `T=1,000` probe) = **`733,048` per-endpoint** / **`1,245,652` across both endpoints**, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `2` pending cells, `1` filled, and exact 7-way agreement on `synthetic_sweep`, `alternating_scaling`, and `block_worstcase`). (Original preserved captures: `results/frequndo_budget_astra_results.txt`, `results/frequndo_budget_astra_stress.txt`, `results/frequndo_budget_astra_bench.txt`.)
+**Phase 6 totals (corrected per `src/stress_phase6_split.py`):** `512,604` full-replay checks **per endpoint** + `71,648` reranking stress checks **per endpoint** = **`584,252` standalone checks per endpoint** (or **`589,752` per endpoint** including the `5,500` real-corpus brute-force spot checks covering both endpoints). Aggregate total across both endpoints and all three stress budgets: `2 * 512,604 + 3 * 71,648 + 5,500` = **`1,245,652`**, `0` mismatches. *(Note: the earlier draft listed `733,048` per-endpoint by counting all three stress settings `214,944` against one endpoint; traces are reused across checks, not independent samples.)* (Original preserved captures: `results/frequndo_budget_astra_results.txt`, `results/frequndo_budget_astra_stress.txt`, `results/frequndo_budget_astra_bench.txt`.)
+
+### Phase 6b Addendum: Checkpoint Ablation Controls (`NoCheckpoint`, `RawRows`) & `T=10k-100k` Audit (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| `RawRows` & `NoCheckpoint` full-replay + spike checks (each) | `src/verify_phase6_audit.py` | 512,604 | 0 |
+| `RawRows` & `NoCheckpoint` direct one-step reranking stress (each) | `src/stress_phase6_split.py` | 71,648 | 0 |
+| Real-corpus ablation brute-force spot checks (stream 0, up to 32/cell) | `src/eval_phase6_audit.py` | 558 | 0 |
+
+**Phase 6b totals:** `584,252` standalone checks **for each control** (`RawRows` and `NoCheckpoint`), plus `558` real-corpus brute-force spot checks (with exact 6-way agreement across all `40` real-corpus cells, `T=96..100,000`, and `4` repeated-rival synthetic cells), `0` mismatches. (Preserved captures: `results/phase6_audit_astra_*.txt`.)

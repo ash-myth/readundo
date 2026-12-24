@@ -1,0 +1,10 @@
+case T k class reachable_KiB
+sparse 1000 4 BudgetFreqUndo 961.51
+sparse 1000 4 NoCheckpoint 961.51
+sparse 1000 4 RawRows 849.69
+sparse 1000 16 BudgetFreqUndo 2362.56
+sparse 1000 16 NoCheckpoint 2362.59
+sparse 1000 16 RawRows 4064.03
+repeat 4096 2 BudgetFreqUndo 1457.26
+repeat 4096 2 NoCheckpoint 1305.26
+repeat 4096 2 RawRows 1016.96

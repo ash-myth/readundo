@@ -441,7 +441,7 @@ Evaluates all five cumulative-frequency exact indexers (`forward`, `reverse_dens
 
 ## Priority 13 (Phase 6 Addendum): `FreqUndo-Budget` & Controlled 7-Way Real-Corpus Benchmark (`src/eval_freq_undo_7way.py` -> `results/frequndo_7way_results.json`)
 
-Evaluates all seven cumulative-frequency exact indexers (`forward`, `reverse_dense`, `online_eager`, `online_lazy`, `online_archive`, `budget_k` [$B=k$], `budget_k2` [$B=k^2$]) on identical precomputed top-$2k$ shortlist rows (`7` repeats on short/medium streams, `5` on `T>=500`/`T>=1,200`), keeping all Phases 1-5 result files unchanged. Verification totals: **`512,604`** full-replay checks per endpoint (`src/verify_freq_undo_budget.py`, run on both $B=k^2$ and $B=k$) + **`214,944`** direct one-step reranking checks (`src/stress_freq_undo_budget.py`) + **`5,500`** real-corpus brute-force spot checks (`src/eval_freq_undo_7way.py`) = **`733,048` per-endpoint / `1,245,652` across both endpoints**, `0` mismatches.
+Evaluates all seven cumulative-frequency exact indexers (`forward`, `reverse_dense`, `online_eager`, `online_lazy`, `online_archive`, `budget_k` [$B=k$], `budget_k2` [$B=k^2$]) on identical precomputed top-$2k$ shortlist rows (`7` repeats on short/medium streams, `5` on `T>=500`/`T>=1,200`), keeping all Phases 1-5 result files unchanged. Verification totals (corrected per `src/stress_phase6_split.py`): **`512,604`** full-replay checks per endpoint + **`71,648`** reranking stress checks per endpoint (`214,944` spans three budgets: `B=k, 2k, k^2`) = **`584,252` standalone / `589,752` incl. `5,500` real-corpus spot checks per endpoint**; aggregate **`1,245,652`** across both endpoints and all three stress budgets, `0` mismatches.
 
 *Provenance:* Core `BudgetFreqUndo` and `QuadraticTimeFreqUndo` preserved verbatim from `FreqUndoBudget.zip` (`docs/FREQUNDO_BUDGET_NOTE.md`, `results/frequndo_budget_astra_results.txt`, `results/frequndo_budget_astra_stress.txt`, `results/frequndo_budget_astra_bench.txt`).
 
@@ -526,5 +526,79 @@ Evaluates all seven cumulative-frequency exact indexers (`forward`, `reverse_den
 
 - **Big real-corpus breakthrough:** `FreqUndo-Budget` completely flips the real-corpus story compared to `Lazy` and `Archive`. Across all 8 `k=4` real rows, `Budget B=k^2` triggers **`0.0` checkpoints**, checks only **`0.19-0.46` mean raw labels/query** (`max=3-4`), cuts peak memory **`1.18x-1.80x` below `Lazy`** and **`1.70x-2.56x` below `Archive`**, and matches or beats `Forward` in build time on **`4/8` rows**. At `k=16` (`T=256`), it cuts `Archive` peak memory **`5.40x`** on `SciFact` (`3,662.5 -> 678.5 KiB`) and **`4.75x`** on `NFCorpus` (`2,821.1 -> 593.4 KiB`) and beats `Archive` in `lookup_all` by **`5.57x`** on `SciFact` (`5.041 -> 0.905 ms`).
 - **When `Forward` actually loses on real data:** On `T=1,000` uniform/Zipfian real streams (`M/U=9.56-25.48`), `Budget B=k^2` still fires **`0` checkpoints on 6/6 rows**, beats `Forward` in build time on **`3/6` rows** (up to **`1.49x` faster**: `3.868 -> 2.604 ms` on `scifact uniform w=0.1`), and narrows peak memory to **`+3.7%` over `Forward`** on `nfcorpus zipf w=0.3` (`487.9 -> 506.1 KiB`, vs `Archive`'s `+32.5%`).
-- **Where `Forward` and `Reverse` still win (honest trade-offs):** `Forward` still uses the least peak memory on all real rows (`1.04x-3.42x` smaller than `Budget`; the `3.42x` gap on `longmemeval` comes from `O(N)` dense arrays `slots`/`tail`/`mark` at `N=10,864, T=96`), and offline `FreqUndo-Reverse` wins **all 6/6** `T=1,000` rows in memory (`143.5-226.6 KiB`) and `5/6` in build time, plus the `T=2,400` block worst case (`2.72 ms`, `42.0 KiB`, `199.17x` vs `Forward`).
+- **Where `Forward` and `Reverse` still win (honest trade-offs):** `Forward` still uses the least peak memory **among online indexes** on all real rows (`1.04x-3.42x` smaller than `Budget`; the `3.42x` gap on `longmemeval` comes from `O(N)` dense arrays `slots`/`tail`/`mark` at `N=10,864, T=96`), and offline `FreqUndo-Reverse` wins **all 6/6** `T=1,000` rows in memory (`143.5-226.6 KiB`) and `5/6` in build time, plus the `T=2,400` block worst case (`2.72 ms`, `42.0 KiB`, `199.17x` vs `Forward`).
 - **Exact worst-case cost of `B=k^2`:** Linear $O(Tk)$ history space comes at a proven tight **`O(k^3)` worst-case lookup** (`Proposition 8b`: `276,640` raw checks at `k=65` vs `6,240` for `B=k`). On `B=k`, `O(k^2)` lookup holds, but alternating disjoint rivals force $\Theta(Tk^2)$ space (`T=200/400/800` at `k=16` -> `5,361/10,786/21,637 KiB`).
+
+---
+
+## Priority 14 (Phase 6b Audit): Checkpoint Ablation (`NoCheckpoint`, `RawRows`), `T=10k-100k`, and Total Cost (`src/eval_phase6_audit.py` -> `results/phase6_audit_results.json`)
+
+Directly tests whether `Budget`'s practical speedups come from **checkpointing** or simply from **deferring work until lookup**, comparing `Forward`, offline `Reverse`, `Budget B=k`, `Budget B=k^2`, `NoCheckpoint` (threshold disabled), and `RawRows` (`O(k)` append, `O(Tk)` history space, `O(Tk)` worst-case lookup, retains `row[k:]` triples) on identical rows and identical sampled omission IDs. Verification: **`584,252`** standalone checks each for `RawRows` and `NoCheckpoint` + **`558`** real-corpus brute-force spot checks + exact 6-way agreement across all `44` cells, `0` mismatches.
+
+*Provenance:* Controls preserved verbatim from `Phase6Audit.zip` (`docs/PHASE6_AUDIT_NOTE.md`, `src/raw_baselines.py`, `results/phase6_audit_astra_*.txt`).
+
+### 1. Synthetic Repeated-Rival Control (`k=2`, Checkpoints Active)
+
+| T | Distinct Ckpt | Build ms (`Bk^2` / `NoCkpt` / `RawRows`) | Mean Lookup us (`Bk^2` / `NoCkpt` / `RawRows`) | Speedup vs `NoCkpt` / `RawRows` | Crossover Queries (`NoCkpt` / `RawRows`) |
+|---:|---:|---|---:|---:|---:|
+| 128 | 16 | 0.334 / 0.271 / 0.114 | **2.22** / 16.17 / 10.47 | 7.3x / 4.7x | 4.5 / 26.7 |
+| 512 | 64 | 1.052 / 0.844 / 0.363 | **1.67** / 44.39 / 26.03 | 26.5x / 15.6x | 4.9 / 28.3 |
+| 2,048 | 256 | 5.186 / 3.685 / 1.539 | **2.39** / 171.42 / 122.45 | 71.8x / 51.3x | 8.9 / 30.4 |
+| 4,096 | 512 | 9.014 / 7.706 / 2.789 | **2.25** / 340.29 / 227.46 | **151.0x / 101.0x** | 3.9 / 27.6 |
+
+*(On repeated-rival streaks, checkpoints keep lookup flat at `1.67-2.39 us` and reduce `f=1.0` total cost at `T=4,096` from `1,401.55 ms` `NoCkpt` and `934.47 ms` `RawRows` to **`18.24 ms`**.)*
+
+### 2. Real-Corpus Controls (`T=96/128, k=4`, `10` / `8` streams) & Reachable Memory Reversal (`T=256, k=4..16`)
+
+Across the 8 `k=4` real-corpus rows (`BEIR` x 3 embeddings, `LoCoMo`, `LongMemEval`), `Budget B=k^2` opened **`0.0` checkpoints** everywhere (`Budget B=k`: `0.0-6.0`), and **`RawRows` beat `Budget B=k^2` on `8/8` build times, `8/8` lookup latencies (`0.93-1.14 us` vs `1.14-1.33 us`), `8/8` incremental peaks, and `7/8` reachable footprints** (exception: `nfcorpus/multilingual-e5-small`, `197` vs `188 KiB`).
+
+On larger `k` (`T=256`, `bge-small-en-v1.5`), `RawRows`'s retained references to `row[k:]` score triples **reverse the memory ranking** between incremental peak and full reachable object footprint:
+
+| Dataset | k | `Bk^2` Peak / Reachable (KiB) | `RawRows` Peak / Reachable (KiB) | `RawRows / Bk^2` Reachable |
+|---|---:|---:|---:|---:|
+| `scifact` | 4 | 301 / 344 | **155** / 373 | 1.08x |
+| `scifact` | 8 | 444 / 530 | **218** / 751 | 1.42x |
+| `scifact` | 16 | 679 / **881** | **320** / 1,507 | **1.71x** |
+| `nfcorpus` | 4 | 249 / 286 | **129** / 322 | 1.13x |
+| `nfcorpus` | 8 | 375 / 459 | **182** / 681 | 1.48x |
+| `nfcorpus` | 16 | 593 / **787** | **270** / 1,373 | **1.74x** |
+
+### 3. Long Real-Corpus Scale (`T=10,000, 50,000, 100,000`, `k=4`, `bge-small-en-v1.5`)
+
+| Dataset | `T` | Sampling | `w` | Ckpt (`k`/`k^2`) | Build ms (`Fwd` / `Rev` / `Bk^2` / `NoCkpt` / `Raw`) | Mean Lkp us (`Bk^2` / `NoCkpt` / `Raw`) | Peak KiB (`Bk^2` / `Raw`) | Reach KiB (`Bk^2` / `Raw`) |
+|---|---:|---|---:|---:|---|---|---|---|
+| `scifact` | 10,000 | uniform | 0.1 | 51 / **0** | 34.5 / 22.1 / 23.8 / 23.4 / **11.7** | 1.94 / 2.12 / **1.56** | 3,554 / **1,159** | 4,497 / **1,713** |
+| `scifact` | 10,000 | Zipf(1.2) | 0.1 | 24 / **0** | 32.7 / 19.4 / 20.7 / 20.6 / **11.8** | 1.71 / 1.66 / **1.26** | 3,498 / **1,093** | 4,418 / **1,406** |
+| `scifact` | 10,000 | Zipf(1.2) | 0.3 | 14 / **0** | 30.8 / 19.5 / 22.6 / 24.1 / **13.4** | 1.89 / 1.98 / **1.28** | 3,469 / **1,068** | 4,351 / **1,330** |
+| `nfcorpus` | 10,000 | uniform | 0.1 | 33 / **0** | 29.5 / 22.6 / 24.5 / 23.4 / **11.2** | 2.28 / 2.36 / **1.41** | 3,472 / **1,102** | 4,352 / **1,525** |
+| `nfcorpus` | 10,000 | Zipf(1.2) | 0.1 | 18 / **0** | 28.8 / 19.4 / 24.6 / 21.3 / **12.9** | 2.02 / 1.85 / **1.34** | 3,444 / **1,065** | 4,238 / **1,348** |
+| `scifact` | 50,000 | uniform | 0.1 | 58 / **0** | 186.1 / 105.7 / 111.8 / 109.6 / **60.4** | 2.37 / 2.40 / **1.54** | 16,078 / **4,942** | skipped |
+| `scifact` | 50,000 | Zipf(1.2) | 0.1 | 24 / **0** | 126.7 / 86.5 / 109.8 / 104.4 / **63.5** | 1.81 / 1.94 / **1.24** | 16,011 / **4,859** | skipped |
+| `nfcorpus` | 50,000 | Zipf(1.2) | 0.1 | 21 / **0** | 146.7 / 93.2 / 110.8 / 118.0 / **61.5** | 1.91 / 2.37 / **1.46** | 15,949 / **4,822** | skipped |
+| `scifact` | 100,000 | uniform | 0.1 | 51 / **0** | — / — / 245.8 / 251.8 / **133.4** | 2.67 / 2.32 / **1.58** | 31,691 / **9,609** | skipped |
+| `scifact` | 100,000 | Zipf(1.2) | 0.1 | 23 / **0** | — / — / 228.6 / 218.3 / **118.3** | 2.00 / 2.06 / **1.27** | 31,632 / **9,544** | skipped |
+
+### 4. Total Cost by Deletion Frequency (`SciFact`, uniform replace, `w=0.10`, ms)
+
+| `T` | Method | `f=0.001` | `f=0.01` | `f=0.05` | `f=0.25` | `f=1.0` |
+|---:|---|---:|---:|---:|---:|---:|
+| 10,000 | `RawRows` (online) | **11.7** | **11.9** | **12.5** | **15.6** | 27.3 |
+| 10,000 | `Reverse` (offline) | 22.1 | 22.1 | 22.1 | 22.1 | **22.1** |
+| 10,000 | `Budget B=k^2` (online) | 23.8 | 24.0 | 24.7 | 28.6 | 43.2 |
+| 10,000 | `Forward` (online) | 34.5 | 34.5 | 34.5 | 34.5 | 34.5 |
+| 50,000 | `RawRows` (online) | **60.5** | **61.2** | **64.2** | **79.6** | 137.2 |
+| 50,000 | `Reverse` (offline) | 105.7 | 105.7 | 105.7 | 105.7 | **105.7** |
+| 50,000 | `Budget B=k^2` (online) | 111.9 | 113.0 | 117.7 | 141.4 | 230.2 |
+| 50,000 | `Forward` (online) | 186.1 | 186.1 | 186.1 | 186.1 | 186.1 |
+| 100,000 | `RawRows` (online) | **133.6** | **135.0** | **141.3** | **173.0** | **291.6** |
+| 100,000 | `Budget B=k^2` (online) | 246.0 | 248.4 | 259.1 | 312.6 | 513.1 |
+
+### 5. Checkpoint Activation Sweep (`T=10,000`, `Q=16..300`, `w_freq=0.10..3.00`)
+
+Across all `12` high-repetition/high-weight real-corpus cells, **`Budget B=k^2` opened `0` checkpoints on `12/12` cells**, and `Budget B=k` opened `0` checkpoints on all `10/10` `Q=16` cells (`P = 4..350`, only `2` on `Q=64 w=1.0` and `14` on `Q=300 w=1.0`). At `SciFact k=16, Q=16, w=1.00`, `RawRows` used **`1,939 KiB`** peak (**`8.16x` smaller than `Forward`'s `15,824 KiB`**) and **`1,976 KiB`** reachable (**`7.53x` smaller than `Budget`'s `14,874 KiB`**). Overall, across all **`40` real-corpus cells** in this suite (`T=96..100,000`), `Budget B=k^2` opened **`0` checkpoints on `39/40` cells** (`1` on `nfcorpus T=256, k=2`).
+
+### Bottom Line for the Paper
+
+- **Deferred evaluation, not checkpointing, explains `Budget`'s real-corpus speedups:** `Budget B=k^2` and `NoCheckpoint` are practically indistinguishable on real corpora (`39/40` zero-checkpoint cells).
+- **Simple online baseline wins typical real corpora:** `RawRows` beats every other online index in build time, lookup latency, and total cost for `f=0.001..1.0` through `T=100,000` (with offline `Reverse` winning `f=1.0` at `T=10k-50k`). On `k=4..16` with `T=256`, `RawRows`'s retained `row[k:]` triples inflate its reachable footprint `1.08x-1.74x` above `Budget`.
+- **Worst-case guarantees earn their cost under adversarial/repeated-rival streaks:** Checkpoints flatten `Budget`'s lookup from `340.29 us` (`NoCheckpoint`) and `227.46 us` (`RawRows`) to **`2.25 us`** (`151.0x` / `101.0x` faster at `T=4,096`), crossing over in `4-30` queries.
