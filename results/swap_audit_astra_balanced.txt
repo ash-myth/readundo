@@ -1,0 +1,5 @@
+Passed 64 perturbation corners at T=100
+3 clean [3, 0, 3] deleted [0, 2, 2] [2, 0, 2] left oracle [0, 0, 2] checkpoints 0
+10 clean [10, 0, 10] deleted [0, 9, 9] [9, 0, 9] left oracle [0, 0, 9] checkpoints 0
+1000 clean [1000, 0, 1000] deleted [0, 999, 999] [999, 0, 999] left oracle [0, 0, 999] checkpoints 0
+100000 clean [100000, 0, 100000] deleted [0, 99999, 99999] [99999, 0, 99999] left oracle [0, 0, 99999] checkpoints 0

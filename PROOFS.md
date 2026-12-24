@@ -325,6 +325,36 @@ Either answer vector uniquely decodes all $m$ bits. By the pigeonhole principle,
 
 *Scope:* Theorem 10 lower-bounds **total** retained history-dependent bits (including any logs or indexes) with no external trace access; it is in bits, not words, and does not resolve whether unconditional $O(Tk)$ word space can coexist with deterministic $O(k^2)$ `append` and `first(d)`. For the fixed cyclic construction, strict score perturbation tolerance narrows as $0.1\ln(1 \pm 0.5/(6r - 1.5))$ ($\approx \pm 5.83 \times 10^{-7}$ at $r=14,285$).
 
+*Scope:* Theorem 10 lower-bounds **total** retained history-dependent bits (including any logs or indexes) with no external trace access; it is in bits, not words, and does not resolve whether unconditional $O(Tk)$ word space can coexist with deterministic $O(k^2)$ `append` and `first(d)`. For the fixed cyclic construction, strict score perturbation tolerance narrows as $0.1\ln(1 \pm 0.5/(6r - 1.5))$ ($\approx \pm 5.83 \times 10^{-7}$ at $r=14,285$).
+
+---
+
+## 6h. Theorem 11 (Single Adjacent Swap, Constant Margin), Theorem 12 ($\ell_1$ Noncontraction), and Exact Swap/Pair Criteria
+
+*Provenance:* Integrated verbatim from the independent proofs preserved in `docs/SWAP_AUDIT_PROOF.md` (`SwapAudit.zip`, 25 December 2026) and implemented in `src/balanced_swap.py`, `src/swap_audit.py`, `src/swap_schedule.py`, `src/pair_search.py`, and `src/verify_swap_audit.py`.
+
+**Theorem 11 (One Adjacent Swap, Length-Independent Margin).** *Let documents $x, y, z$ be the first three standard basis vectors of $\mathbb{R}^4$, $k = 2$, zero initial counts, bonus $f(c) = 0.1\ln(1+c)$, and let $v = 0.05\ln 2 \approx 0.034657$. Complete unit queries $A = (0, v, 0.4, \sqrt{1 - v^2 - 0.16})$ and $B = (v, 0, 0.4, \sqrt{1 - v^2 - 0.16})$. For any $T \ge 3$ and any suffix $S \in \{A, B\}^{T-3}$, the two histories*
+$$\mathrm{Left} = B\, A\, B\, S \qquad\text{and}\qquad \mathrm{Right} = B\, B\, A\, S$$
+*(differing by a **single adjacent swap** at positions $1, 2$) share the exact same query multiset, initial event, entire original winner-set sequence ($X = \{x, z\}$ throughout), entire original count trajectory, and final counts $(T, 0, T)$. Omitting index $0$ flips **all $T-1$** retained reads in `Left` to $Y = \{y, z\}$ (final $(0, T-1, T-1)$; oracle local repair of $x, z$ leaves $(0, 0, T-1)$, short by $T-1$ on untouched $y$; held-out probe $B$ returns $X$ locally vs $Y$ exactly) and changes **$0$** reads in `Right` (final $(T-1, 0, T-1)$). Every cutoff margin is at least $v$ **independently of $T$**, surviving all independent static-score perturbations $|\varepsilon| < v/2$ (including $\varepsilon = 0.017$).*
+
+**Proof.** On the first read, $B$ picks $X$ and $A$ picks $Y$. Once $X$ has won $s \ge 1$ times, $(c_x, c_y, c_z) = (s, 0, s)$, giving $x$ and $z$ a count bonus of $0.1\ln(1+s) \ge 0.1\ln 2 = 2v$. Even query $A$ then ranks $x$ ahead of $y$ by at least $2v - v = v$ (and $z$ ahead of $y$ by $\ge 0.4 + v$). By symmetry, once $Y$ wins once, $Y$ wins every continuation in $\{A, B\}^*$. Perturbing each static score by $|\varepsilon| < v/2$ preserves strict gaps $\ge v - 2\varepsilon > 0$ (at $\varepsilon = 0.017$, $v - 0.034 \approx 0.000657 > 0$). On `Left`, only index $1$ triggers a change (unconditionally, since $y$ has count $0$), so `BudgetFreqUndo` creates **$0$ checkpoints** — separating cascade length from cut-lookup cost. $\square$
+
+*Scope:* Maximal $T-1$ cascade relies on deleting the distinguished first read (probability $1/T$ under uniform deletion on `Left`); Theorem 11 proves length-independent worst-case sensitivity, not average traffic prevalence.
+
+**Theorem 12 ($\ell_1$ Noncontraction of Cumulative-Frequency Updates).** *Let $F_q(c) = c + \mathbf{1}_{W_q(c)}$ for a fixed event $q$ (fixed candidate pool, fixed base scores, fixed total tie order, coordinate-local nondecreasing count bonus $f$, unit winner increments). Then for every pair of nonnegative integer count vectors $c, d$,*
+$$\|F_q(c) - F_q(d)\|_1 \;\ge\; \|c - d\|_1,$$
+*and in fact $\|F_q(c) - F_q(d)\|_1 - \|c - d\|_1$ is a nonnegative even integer. Hence every common suffix preserves any strictly positive $\ell_1$ gap, and endpoint equality after a common suffix holds iff equality held before it.*
+
+**Proof.** Because $|W_q(c)| = |W_q(d)| = \min(k, |\mathrm{pool}_q|)$, the symmetric-difference sets $W_q(c) \setminus W_q(d)$ and $W_q(d) \setminus W_q(c)$ have equal size $m$. Pair them arbitrarily into $m$ disjoint pairs $(i, j)$ with $i \in W_q(c) \setminus W_q(d)$ and $j \in W_q(d) \setminus W_q(c)$. We cannot have both $c_i \le d_i$ and $c_j \ge d_j$, because monotonicity of $f$ would give $\mathrm{key}_d(i) \ge \mathrm{key}_c(i) > \mathrm{key}_c(j) \ge \mathrm{key}_d(j)$ (strict total tie order), contradicting $j \in W_q(d), i \notin W_q(d)$. Thus $c_i > d_i$ or $c_j < d_j$. Incrementing $c_i$ and $d_j$ by $1$ changes $|c_i - d_i| + |c_j - d_j|$ by $+2$ (if both hold) or $0$ (if exactly one holds). Coordinates in $W_q(c) \cap W_q(d)$ and outside both sets have unchanged differences. Summing over disjoint pairs yields $\|F_q(c) - F_q(d)\|_1 - \|c - d\|_1 \in \{0, 2, \dots, 2m\} \ge 0$. $\square$
+
+*Scope:* Does not extend directly to overwrite-reset (`ReadUndo`), state-dependent candidate generation, or feedback-altered queries, nor does it assert monotonicity of local-repair error or downstream LLM answers.
+
+**Corollary 2 (Exact Local Adjacent-Swap Test).** *Let $X = W_a(c)$, $Y = W_b(c)$, $Y' = W_b(c + \mathbf{1}_X)$, and $X' = W_a(c + \mathbf{1}_Y)$. Then $c + \mathbf{1}_X + \mathbf{1}_{Y'} = c + \mathbf{1}_Y + \mathbf{1}_{X'}$ iff $Y' = Y$ and $X' = X$. Combined with Theorem 12, for any deletion $d < t$, a clean swap gap of $0$ and a deleted swap gap $> 0$ immediately after $(t, t+1)$ are **necessary and sufficient** for identical original final counts and strictly distinct deleted final counts.*
+
+**Proof.** Only coordinates in $X$ increase between $c$ and $c + \mathbf{1}_X$, so $Y' \setminus Y \subseteq X \setminus Y$; symmetrically $X' \setminus X \subseteq Y \setminus X$. Endpoint equality implies $\mathbf{1}_{Y'} - \mathbf{1}_Y = \mathbf{1}_{X'} - \mathbf{1}_X$. Since their positive supports are disjoint, both positive supports are empty, and equal cardinality forces $Y' = Y$ and $X' = X$. $\square$
+
+**Proposition 13 (Directed & Mutual Query-Pair Criterion on Unmodified Scores).** *For common candidate pools, zero initial counts, $f(c) = w\ln(1+c)$ ($h = w\ln 2$), and distinct static top-$k$ sets $X$ (for $B$) and $Y$ (for $A$), if $\min_{i \in X} s_A(i) + h > \max_{j \notin X} s_A(j)$, then `Left = B A B A^{T-3}` and `Right = B B A A^{T-3}` end at identical original counts, while omitting index $0$ leaves post-omission $\ell_1$ gap $2((T-2)|Y \setminus X| + |Z \setminus X|)$ (where $Z$ is $B$'s winners after $Y$) and oracle local-repair error half that amount. When the reverse inequality also holds (mutual pair), every continuation in $\{A, B\}^{T-3}$ yields $\ell_1$ gap $2|Y \setminus X|(T-1)$ and local-repair error $|Y \setminus X|(T-1)$.*
+
 ---
 
 ## 7. Empirical Verification Summary
@@ -436,3 +466,17 @@ Either answer vector uniquely decodes all $m$ bits. By the pigeonhole principle,
 | Real-corpus order sensitivity (`BEIR`, `LoCoMo`, `LongMemEval`, untouched cosine scores) | `src/eval_real_order_sensitivity.py` | 28 cells x (G, I, 20 shuffles) | 0 |
 
 *(Preserved captures: `results/order_effect_astra_*.txt`. Real-corpus outputs: `results/real_order_sensitivity_results.json`.)*
+
+### Phase 8 Addendum: Single-Swap Constant-Margin Construction, $\ell_1$ Noncontraction & Real-Corpus Collision Search (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Theorem 11 perturbation corners (`±0.017`, `T=100`) & traces up to `T=100,000` | `src/balanced_swap.py` | 64 corners + 4 lengths (`3` indexers) | 0 |
+| Theorem 12 finite $\ell_1$ noncontraction transitions | `src/verify_swap_audit.py` | 144,342 | 0 |
+| Corollary 2 two-event swap equivalences | `src/verify_swap_audit.py` | 176,418 | 0 |
+| Full suffix swap/omission replays (`15,504` matched, `447` witnesses) | `src/verify_swap_audit.py` | 16,500 | 0 |
+| Proposition 13 directed synthetic query pairs (`5,606` replayed hits) | `src/verify_swap_audit.py` | 13,920 | 0 |
+| Real-corpus Priority 1 swap audit (`76` schedules, full `[Q, N]` float64 pools) | `src/eval_real_swap_audit.py` | `782` witnesses (`42/76` cells) | 0 |
+| Real-corpus Priority 2 pair search (`16` cells, 4 full `[Q, N]` matrices) | `src/eval_real_swap_audit.py` | `609,171` strict / `128,869` mutual | 0 |
+
+*(Preserved captures: `results/swap_audit_astra_*.txt`. Real-corpus outputs: `results/real_swap_audit_results.json`.)*

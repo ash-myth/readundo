@@ -650,3 +650,64 @@ Fixed real-query multisets (`A`: random `Q=64, R=8, T=512` on BEIR; `Q=48, R=8, 
 | `B_longmemeval_margin015` | 4 | 0.3 | 0 / 35 / 30.0 | 0 / 6 | 0 / 0 | 0.00 / 4.00 (79) | 0.00 / 8.38 | 1.02 / 1.02 |
 
 *(Note: `Budget B=k^2` checkpoints turned ON naturally on `12/28` interleaved real-embedding cells — vs `0/28` grouped — and `Budget` outperformed `RawRows` by `2.10x` on `A_nfcorpus k=2` and `2.47x` on `A_locomo k=4 w=0.30`. Meanwhile, the extreme `740x` latency gap remains specific to sustained matched-margin synthetic cycles.)*
+
+*(Note: `Budget B=k^2` checkpoints turned ON naturally on `12/28` interleaved real-embedding cells — vs `0/28` grouped — and `Budget` outperformed `RawRows` by `2.10x` on `A_nfcorpus k=2` and `2.47x` on `A_locomo k=4 w=0.30`. Meanwhile, the extreme `740x` latency gap remains specific to sustained matched-margin synthetic cycles.)*
+
+---
+
+## Priority 16 (Phase 8): Single Adjacent Swap (`0.03466` Constant Margin), $\ell_1$ Noncontraction & Real-Corpus Identical-State Collisions (`src/balanced_swap.py`, `src/verify_swap_audit.py`, `src/eval_real_swap_audit.py`)
+
+*Provenance:* Theorems 11-12, Corollary 2, Proposition 13, and standalone verification preserved from `SwapAudit.zip` (`docs/SWAP_AUDIT_PROOF.md`, `docs/SWAP_AUDIT_NOTE.md`, `results/swap_audit_astra_*.txt`), independently audited (all proofs airtight; noted $\ell_1$ change is always a nonnegative even integer) and reproduced locally (`0` mismatches).
+
+### 1. Synthetic Two-Query Single-Swap Construction (`T=100,000, k=2, f(c)=0.1*log1p(c)`)
+
+`Left = B A B S` vs `Right = B B A S` (one adjacent swap at indices `1, 2`; **constant cutoff margin `v = 0.05 ln 2 = 0.034657` independent of `T`**; survived all `64` corners of `±0.017` perturbations at `T=100`):
+
+- Both clean runs: identical original winner sets (`{x, z}` throughout), identical count trajectories, final counts **`(100000, 0, 100000)`**, `0` `Budget` checkpoints.
+- Deleting index `0`: **`Left`** flips all **`99,999`** retained reads (`(0, 99999, 99999)`; oracle local repair `(0, 0, 99999)`, wrong by `99,999` on untouched `y`; held-out probe `B` disagrees); **`Right`** changes **`0`** reads (`(99999, 0, 99999)`).
+- Verification: **`144,342`** $\ell_1$ noncontraction checks, **`176,418`** two-event equivalences, **`16,500`** full swap/omission replays (`15,504` matched, `447` witnesses), and **`13,920`** directed pair checks (`5,606` replayed hits), **`0` mismatches**.
+
+### 2. Priority 1: Exact Identical-State Adjacent-Swap Collisions on Existing Real Schedules (`results/real_swap_audit_results.json`)
+
+Scanned **full untouched `[Q, N]` float64 cosine matrices** (`BAAI/bge-small-en-v1.5`, no top-2k truncation, zero score edits) across `76` real schedules (`without_replacement`, Phase 7 `A` random multisets, Phase 7 `B` natural `margin <= 0.015` multisets). Every witness is **guaranteed** by **Theorem 12 + Corollary 2** to yield identical original final counts and strictly distinct deleted final counts.
+
+- **Headline:** **`782` exact identical-state witnesses across `42 / 76` real-corpus schedules** (including **`2 / 2` `grouped`**, **`7 / 8` `without_replacement`**, and `0` mismatches on full-replay verification of the strongest witness per cell).
+
+| Existing Schedule (Real, Unmodified) | k | `w` | Witnesses | `d` Hit / Sampled | Replayed `immediate_gap -> final_gap` |
+|---|---:|---:|---:|---:|---|
+| `scifact_wor` (zero query repetition) | 4 | 0.10 | 13 | 4 / 48 | `d=51, t=60`: `2 -> 4` |
+| `nfcorpus_wor` (zero query repetition) | 4 | 0.10 | 23 | 14 / 48 | `d=95, t=98`: `2 -> 2` |
+| `locomo_wor` (zero query repetition) | 4 | 0.10 | **71** | **29 / 48** | `d=23, t=26`: `4 -> 466` |
+| `locomo_wor` (zero query repetition) | 4 | 0.30 | 4 | 2 / 48 | `d=2, t=8`: `4 -> 496` |
+| `longmemeval_wor` (zero query repetition) | 4 | 0.10 | 21 | 7 / 48 | `d=51, t=53`: `2 -> 26` |
+| `A_scifact_interleaved` | 2 | 0.10 | 7 | 1 / 32 | `d=14, t=43`: `4 -> 874` |
+| `A_longmemeval_grouped` | 4 | 0.10 | 1 | 1 / 32 | `d=4, t=7`: `4 -> 832` |
+| `A_longmemeval_interleaved` | 4 | 0.10 | 55 | 19 / 32 | `d=29, t=45`: `4 -> 494` |
+| `B_nfcorpus_m015_shuffle0` | 4 | 0.10 | 4 | 1 / 32 | `d=6, t=10`: `2 -> 988` |
+| `B_locomo_m015_shuffle0` | 4 | 0.30 | 2 | 2 / 32 | `d=14, t=16`: `4 -> 990` |
+| `B_locomo_m015_interleaved` | 2 | 0.30 | 1+ | 1+ / 32 | `d=14, t=15`: `2 -> 992` |
+
+*(At `T=512`, `final_gap = 992` on `B_locomo_m015_interleaved` is **99.8%** of the maximum possible divergence from swapping two adjacent real `LoCoMo` queries with identical original final counts.)*
+
+### 3. Priority 2: Directed & Mutual Query-Pair Search on Full Unmodified `[Q, N]` Matrices (**`16 / 16` Positive**)
+
+| Dataset | k | `w` | Ordered Pairs | Strict Directed Hits | Mutual Unordered Pairs | Targets / Anchors | Best Margin | Best Mutual Margin | `L1_1000` (Best / Mut Probe) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `scifact` | 2 | 0.10 | 89,700 | 262 | **34** | 110 / 159 | 0.02776 | 0.01108 | 1,996 / `True` |
+| `scifact` | 2 | 0.30 | 89,700 | 29,298 | **7,198** | 289 / 300 | 0.05012 | 0.03436 | 3,992 / `True` |
+| `scifact` | 4 | 0.10 | 89,700 | 128 | **36** | 86 / 98 | 0.00880 | 0.00731 | 5,992 / `True` |
+| `scifact` | 4 | 0.30 | 89,700 | 23,252 | **4,823** | 283 / 300 | 0.02253 | 0.01734 | 7,990 / `True` |
+| `nfcorpus` | 2 | 0.10 | 104,006 | 1,172 | **60** | 190 / 272 | 0.02485 | 0.02485 | 1,998 / `True` |
+| `nfcorpus` | 2 | 0.30 | 104,006 | 64,133 | **21,454** | 323 / 323 | 0.04868 | **0.04503** | 3,994 / `True` |
+| `nfcorpus` | 4 | 0.10 | 104,006 | 371 | **26** | 131 / 176 | 0.01117 | 0.01117 | 3,996 / `True` |
+| `nfcorpus` | 4 | 0.30 | 104,006 | 56,104 | **16,455** | 320 / 323 | 0.04400 | 0.02628 | 7,992 / `True` |
+| `locomo` | 2 | 0.10 | 2,351,622 | 5,924 | **892** | 1,156 / 1,239 | 0.03143 | 0.02755 | 1,998 / `True` |
+| `locomo` | 2 | 0.30 | 2,351,622 | 231,885 | **43,471** | 1,530 / 1,534 | 0.06134 | 0.04485 | 3,996 / `True` |
+| `locomo` | 4 | 0.10 | 2,351,622 | 2,851 | **517** | 966 / 966 | 0.01979 | 0.01680 | 1,996 / `True` |
+| `locomo` | 4 | 0.30 | 2,351,622 | 142,349 | **25,450** | 1,529 / 1,534 | 0.02977 | 0.02901 | 7,990 / `True` |
+| `longmemeval` | 2 | 0.10 | 249,500 | 574 | **98** | 241 / 250 | 0.02398 | 0.02157 | 3,996 / `True` |
+| `longmemeval` | 2 | 0.30 | 249,500 | 31,825 | **5,508** | 480 / 496 | 0.06330 | **0.04996** | 3,994 / `True` |
+| `longmemeval` | 4 | 0.10 | 249,500 | 258 | **56** | 162 / 164 | 0.01241 | 0.01090 | 3,992 / `True` |
+| `longmemeval` | 4 | 0.30 | 249,500 | 18,785 | **2,791** | 455 / 493 | 0.03351 | 0.02111 | 7,988 / `True` |
+
+*(Totals: **`609,171` strict directed hits** and **`128,869` mutual unordered pairs** with **zero score modification**; every single one of the `16` cells has a verified mutual pair whose held-out probe `B` disagrees after oracle local repair at `T=1,000`.)*

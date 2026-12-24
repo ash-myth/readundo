@@ -5,7 +5,7 @@ Exact unlearning of retrieval events in adaptive agent memory.
 When an assistant reads a memory in an adaptive retriever (for example, LangChain's `TimeWeightedVectorStoreRetriever`, Generative Agents with static importance, or frequency-boosted retrieval), the read promotes the retrieved documents. If you later delete that read, even a privileged oracle that restores every document the deleted read directly touched can leave *other* documents displaced, because a later ordinary query promoted a winner that would not have won in the counterfactual history.
 
 This repository centers on three core contributions:
-1. **Deletion sensitivity (`Theorem 9`):** Two histories with the exact same documents, fixed unit cosine queries, query histogram, original per-query winners, deleted read, and final memory state can produce radically different deletion outcomes (`14,284` vs `0` changed retrievals at `T=99,996`, flipping a held-out query after oracle local repair). On untouched real `BEIR`, `LoCoMo`, and `LongMemEval` embeddings, interleaving identical query multisets raises conditional events on **`28/28` cells** and expands deletion cascades up to **`18.25` changed sets/omission** (max `394 / 512`).
+1. **Deletion sensitivity (`Theorems 9, 11, 12`, `Corollary 2`, `Proposition 13`):** A **single adjacent swap** (`B A B S` vs `B B A S`) with **constant margin `0.03466`** (surviving `±0.017` perturbations) leaves identical original winners and final counts `(100000, 0, 100000)` while flipping **`99,999` vs `0`** reads after deleting index `0`. Cumulative-frequency updates are **$\ell_1$-noncontracting** ($\|F_q(c)-F_q(d)\|_1 \ge \|c-d\|_1$). On untouched full `[Q, N]` real `BEIR`, `LoCoMo`, and `LongMemEval` matrices, we found **`782` exact identical-state adjacent-swap witnesses across `42/76` existing schedules** (up to `final_gap = 992` on `LoCoMo`; `71` witnesses even under zero query repetition) and **`128,869` mutual query pairs** across `16/16` cells.
 2. **Information requirements (`Theorem 10`):** An algorithm-independent **$\Omega(T)$-bit** lower bound showing that *any* deterministic exact system without post-preprocessing trace access must retain $\Omega(T)$ bits of history-dependent information, even with $3$ documents and $3$ fixed unit cosine queries.
 3. **Exact indexing & practical trade-offs (`Theorems 1–8`):** Exact first-change indexers across overwrite-reset (`ReadUndo`) and cumulative-frequency (`FreqUndo`) rules, showing that the simple online **`RawRows`** baseline dominates typical real workloads up to `T=100,000`, while **`FreqUndo-Budget`** bounds worst-case latency (`740x` faster than `RawRows` on `T=99,996` interleaved histories; `101x` at `T=4,096`).
 
@@ -52,6 +52,8 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 7 addendum (order sensitivity, $\Omega(T)$-bit lower bound & real-corpus order experiments; `src/order_effect*.py`, `src/eval_real_order_sensitivity.py`):* **`6,776`** brute-force omission checks/method (`3` methods), **`10,931`** full counterfactual trajectory replays, **`510`** exhaustive bit-string histories (`m=1..8`), **`32`** shuffles + `float32`/`float64` gap checks (`0` non-strict gaps), and **`28`** untouched real-corpus multiset experiments (`0` mismatches).
 
+*Phase 8 addendum (single-swap constant margin, $\ell_1$ noncontraction & real-corpus collision/pair search; `src/balanced_swap.py`, `src/verify_swap_audit.py`, `src/eval_real_swap_audit.py`):* **`64`** perturbation corners + `T=100,000` (`99,999` vs `0`), **`144,342`** $\ell_1$ transition checks, **`176,418`** two-event equivalences, **`16,500`** full swap/omission replays (`447` witnesses), **`13,920`** directed pair checks (`5,606` hits), **`782`** real-schedule exact identical-state witnesses (`42/76` cells), and **`609,171` strict / `128,869` mutual** unmodified real query pairs (`16/16` cells, `0` mismatches).
+
 ## Headline Findings
 
 - **Displacement persists at strong dense retrieval quality (`BAAI/bge-small-en-v1.5`):**
@@ -92,7 +94,9 @@ readundo/
 │   ├── FREQUNDO_BUDGET_NOTE.md            # Independent parameterized scan-budget addendum (provenance)
 │   ├── PHASE6_AUDIT_NOTE.md               # Checkpoint ablation & RawRows control note (provenance)
 │   ├── ORDER_EFFECT_PROOF.md              # Standalone Theorems 9-10 proof note (provenance)
-│   └── ORDER_EFFECT_NOTE.md               # Order sensitivity & Ω(T)-bit note (provenance)
+│   ├── ORDER_EFFECT_NOTE.md               # Order sensitivity & Ω(T)-bit note (provenance)
+│   ├── SWAP_AUDIT_PROOF.md                # Theorems 11-12, Cor 2, Prop 13 note (provenance)
+│   └── SWAP_AUDIT_NOTE.md                 # Adjacent-swap & pair-search note (provenance)
 ├── src/                                   # Main experiment scripts
 │   ├── eval_real_embeddings.py            # BEIR SciFact & NFCorpus gate
 │   ├── bench_scale_and_cost.py            # Long histories (T=1k-5k), RAM, amortized cost
@@ -128,7 +132,13 @@ readundo/
 │   ├── order_effect_distinguish.py        # Theorem 10 exhaustive 1..8 bit check (510 histories)
 │   ├── order_effect_dose.py               # Burst-size sweep & Budget vs RawRows timings
 │   ├── order_effect_sensitivity.py        # 32 shuffles, delta sweep, float32/64 gaps
-│   └── eval_real_order_sensitivity.py     # Real BEIR/Conv grouped vs interleaved vs shuffles
+│   ├── eval_real_order_sensitivity.py     # Real BEIR/Conv grouped vs interleaved vs shuffles
+│   ├── balanced_swap.py                   # Theorem 11 single-swap T=100,000 + ±0.017 test
+│   ├── swap_audit.py                      # Exact local adjacent-swap scanner (Corollary 2)
+│   ├── swap_schedule.py                   # Existing-schedule CLI + full-replay witness check
+│   ├── pair_search.py                     # Directed/mutual unmodified query-pair scanner
+│   ├── verify_swap_audit.py               # L1 noncontraction, swaps, replays & pair checks
+│   └── eval_real_swap_audit.py            # Full [Q, N] real-corpus swap & pair searches
 │   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
 │   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
 │   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
@@ -178,6 +188,9 @@ python src/order_effect_distinguish.py
 python src/order_effect_dose.py
 python src/order_effect_sensitivity.py
 python src/eval_real_order_sensitivity.py
+python src/balanced_swap.py
+python src/verify_swap_audit.py
+python src/eval_real_swap_audit.py
 python src/eval_real_embeddings.py
 python src/bench_scale_and_cost.py
 python src/bench_real_vectordb.py

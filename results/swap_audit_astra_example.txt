@@ -1,0 +1,23 @@
+{
+  "reads": 10,
+  "k": 2,
+  "weight": 0.1,
+  "omissions": 8,
+  "triples": 36,
+  "clean_matched": 36,
+  "witnesses": 1,
+  "omissions_with_witness": 1,
+  "examples": [
+    {
+      "d": 0,
+      "t": 1,
+      "immediate_gap": 4
+    }
+  ],
+  "replayed_example": {
+    "d": 0,
+    "t": 1,
+    "immediate_gap": 4,
+    "final_gap": 18
+  }
+}

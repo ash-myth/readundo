@@ -1,0 +1,8 @@
+L1 transition checks 144342 two-event equivalences 176418
+Full replay swap/omission cases 16500 matched 15504 witnesses 447
+Ordered pair checks 13920 guaranteed pairs replayed 5606
+Two-query example {'mutual_unordered': 1, 'best_mutual': {'a': 0, 'b': 1, 'X': [2, 0], 'Y': [2, 1], 'robust_margin': 0.03465735902799726, 'reverse_slack': 0.03465735902799726}, 'queries': 2, 'k': 2, 'weight': 0.1, 'ordered_pairs': 2, 'different_topk': 2, 'eligible': 2, 'strict_hits': 2, 'target_queries': 2, 'anchor_queries': 2, 'best': {'a': 0, 'b': 1, 'X': [2, 0], 'Y': [2, 1], 'outside_count': 1, 'robust_margin': 0.03465735902799726, 'lock_slack': 0.03465735902799726, 'critical_weight': 0.049999999999999996}}
+{'length': 3, 'post_omission_l1': 4, 'oracle_error': 2, 'probe_b_differs': True}
+{'length': 10, 'post_omission_l1': 18, 'oracle_error': 9, 'probe_b_differs': True}
+{'length': 1000, 'post_omission_l1': 1998, 'oracle_error': 999, 'probe_b_differs': True}
+{'length': 100000, 'post_omission_l1': 199998, 'oracle_error': 99999, 'probe_b_differs': True}
