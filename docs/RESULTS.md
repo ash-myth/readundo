@@ -602,3 +602,51 @@ Across all `12` high-repetition/high-weight real-corpus cells, **`Budget B=k^2` 
 - **Deferred evaluation, not checkpointing, explains `Budget`'s real-corpus speedups:** `Budget B=k^2` and `NoCheckpoint` are practically indistinguishable on real corpora (`39/40` zero-checkpoint cells).
 - **Simple online baseline wins typical real corpora:** `RawRows` beats every other online index in build time, lookup latency, and total cost for `f=0.001..1.0` through `T=100,000` (with offline `Reverse` winning `f=1.0` at `T=10k-50k`). On `k=4..16` with `T=256`, `RawRows`'s retained `row[k:]` triples inflate its reachable footprint `1.08x-1.74x` above `Budget`.
 - **Worst-case guarantees earn their cost under adversarial/repeated-rival streaks:** Checkpoints flatten `Budget`'s lookup from `340.29 us` (`NoCheckpoint`) and `227.46 us` (`RawRows`) to **`2.25 us`** (`151.0x` / `101.0x` faster at `T=4,096`), crossing over in `4-30` queries.
+
+---
+
+## Priority 15 (Phase 7): Order Sensitivity, $\Omega(T)$-Bit Lower Bound, and Real-Corpus Order Experiments (`src/order_effect*.py`, `src/eval_real_order_sensitivity.py`)
+
+*Provenance:* Synthetic theorems and constructions preserved from `OrderEffect.zip` (`docs/ORDER_EFFECT_PROOF.md`, `docs/ORDER_EFFECT_NOTE.md`, `results/order_effect_astra_*.txt`), independently audited (typo `(2j,2j,j) -> (2j,3j,j)` fixed and full `u`-flip suffix spread bound verified) and reproduced locally (`0` mismatches).
+
+### 1. Synthetic Identical-State Order Effect (`T=99,996, r=14,285, k=2`, fixed unit cosine vectors, `0.1*log1p(c)`)
+
+Both histories share the exact same 3 documents, 3 fixed unit cosine queries, query histogram, original per-query winners, prefix through omitted read `d=42,856`, and original final counts **`(57141, 85711, 57140)`**.
+
+| Metric | Interleaved (`g=1`) | Grouped (`g=14,285`) |
+|---|---:|---:|
+| Conditional events / forced events | 14,285 / 0 | 1 / 0 |
+| `Budget` checkpoints (`k=2, B=4`) | 3,571 | 0 |
+| Changed winner sets after deleting `d=42,856` | **14,284** | **0** |
+| Exact final counts | `(42856, 99995, 57139)` | `(57140, 85711, 57139)` |
+| Oracle local repair (`w, y` only) | `(42856, 85711, 57139)` (short on `x` by `14,284`) | `(57140, 85711, 57139)` (err `0`) |
+| Held-out probe `D` top-2 (exact / local) | `yx` / `yw` | `yw` / `yw` |
+| Local `dose.py` lookup (`Budget` / `NoCkpt` / `RawRows`) | **`2.198 us`** / `1,631.262 us` / `1,626.532 us` | `1.326 us` / `1.559 us` / **`1.255 us`** |
+
+*(At `r=14,285`, the strict score perturbation tolerance is `±5.83e-7`; float32 and float64 both yield `0` non-strict gaps across all probes. Across `32` shuffles of `r=1,024`, median checkpoints drop from `256` to `0.0` [max `1`]. Exhaustive Theorem 10 check verified all $2^1+\dots+2^8 = 510$ histories through `m=8` bits, `T=113`.)*
+
+### 2. Real-Corpus Order Sensitivity (`results/real_order_sensitivity_results.json`, Untouched Original Cosine Scores)
+
+Fixed real-query multisets (`A`: random `Q=64, R=8, T=512` on BEIR; `Q=48, R=8, T=384` on LoCoMo/LongMemEval; `B`: naturally close queries selected by pure-cosine margin `<= 0.015`, `Q=32, R=16, T=512`, no score tuning). Dynamic rankings recomputed after every reordering across `grouped` (`G`), `interleaved` (`I`), and `20` random shuffles.
+
+- **Summary across all `28` real-corpus cells:**
+  - `I conditional > G conditional`: **`28 / 28`** cells!
+  - `Budget B=k` checkpoints `> 0`: **`0 / 28` Grouped**, **`27 / 28` Interleaved** (up to `31`).
+  - `Budget B=k^2` checkpoints `> 0`: **`0 / 28` Grouped**, **`12 / 28` Interleaved** (up to `11` on `B_scifact_margin015 k=2 w=0.30` and `10` on `B_locomo_margin015 k=2 w=0.30`).
+  - Exact final-count collisions across permutations: **`0 / 28`** (L1 distances `32` to `864`) — real embeddings naturally shift final counts alongside deletion cascades.
+
+| Cell | k | `w` | Cond (`G` / `I` / Shuf med) | Ckpt `B=k` (`G`/`I`) | Ckpt `B=k^2` (`G`/`I`) | Mean Changed (`G`/`I`, max `I`) | Oracle Local L1 (`G`/`I`) | I Lkp us (`Bk^2`/`Raw`) |
+|---|---:|---:|---|---:|---:|---:|---:|---:|
+| `A_scifact` | 2 | 0.1 | 2 / 68 / 27.5 | 0 / 13 | 0 / **3** | 0.25 / 4.19 (108) | 0.25 / 6.75 | 0.66 / 0.74 |
+| `A_scifact` | 4 | 0.3 | 10 / 194 / 80.0 | 0 / 28 | 0 / 0 | 1.75 / 10.41 (220) | 1.75 / 18.28 | 1.15 / 1.27 |
+| `A_nfcorpus` | 2 | 0.1 | 2 / 34 / 34.0 | 0 / 3 | 0 / 0 | 0.50 / 4.09 (117) | 0.50 / 6.19 | **0.72** / 1.51 |
+| `A_nfcorpus` | 4 | 0.1 | 5 / 89 / 78.5 | 0 / 6 | 0 / 0 | 0.00 / **18.22** (**391**) | 0.00 / **36.38** | 1.30 / 1.22 |
+| `A_nfcorpus` | 4 | 0.3 | 10 / 60 / 70.0 | 0 / 6 | 0 / 0 | 2.00 / **18.25** (**394**) | 2.50 / **41.47** | 1.13 / 0.90 |
+| `A_locomo` | 4 | 0.3 | 7 / 102 / 50.0 | 0 / 5 | 0 / 0 | 1.00 / 1.97 (21) | 1.00 / 2.88 | **1.08** / 2.67 |
+| `B_scifact_margin015` | 2 | 0.3 | 0 / 88 / 14.0 | 0 / **31** | 0 / **11** | 0.00 / 2.31 (47) | 0.00 / 2.31 | 0.72 / 0.61 |
+| `B_nfcorpus_margin015` | 4 | 0.3 | 5 / 151 / 38.0 | 0 / **29** | 0 / 1 | 4.00 / 4.03 (47) | 4.50 / 4.88 | 1.19 / 1.02 |
+| `B_locomo_margin015` | 2 | 0.3 | 1 / 64 / 11.0 | 0 / **24** | 0 / **10** | 0.00 / 2.09 (31) | 0.00 / 3.06 | 0.58 / 0.55 |
+| `B_locomo_margin015` | 4 | 0.3 | 1 / 72 / 33.0 | 0 / 12 | 0 / 0 | 0.50 / 4.62 (77) | 0.50 / 9.00 | 0.91 / 0.77 |
+| `B_longmemeval_margin015` | 4 | 0.3 | 0 / 35 / 30.0 | 0 / 6 | 0 / 0 | 0.00 / 4.00 (79) | 0.00 / 8.38 | 1.02 / 1.02 |
+
+*(Note: `Budget B=k^2` checkpoints turned ON naturally on `12/28` interleaved real-embedding cells — vs `0/28` grouped — and `Budget` outperformed `RawRows` by `2.10x` on `A_nfcorpus k=2` and `2.47x` on `A_locomo k=4 w=0.30`. Meanwhile, the extreme `740x` latency gap remains specific to sustained matched-margin synthetic cycles.)*

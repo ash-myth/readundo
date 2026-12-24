@@ -1,0 +1,10 @@
+Full-replay omission cases per method 6776 methods 3
+r T cycle_checkpoints group_checkpoints cycle_conditional group_conditional final_counts
+1 8 0 0 1 1 (5, 7, 4)
+2 15 0 0 2 1 (9, 13, 8)
+4 29 1 0 4 1 (17, 25, 16)
+16 113 4 0 16 1 (65, 97, 64)
+128 897 32 0 128 1 (513, 769, 512)
+1024 7169 256 0 1024 1 (4097, 6145, 4096)
+4096 28673 1024 0 4096 1 (16385, 24577, 16384)
+14285 99996 3571 0 14285 1 (57141, 85711, 57140)

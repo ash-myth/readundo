@@ -287,6 +287,44 @@ In particular:
 
 *Scope:* Proposition 8b lower-bounds this specific traversal; it does not rule out a different data structure achieving unconditional $O(Tk)$ space with $O(k^2)$ `append` and $O(k^2)$ `first(d)` simultaneously (that question remains open).
 
+*Scope:* Proposition 8b lower-bounds this specific traversal; it does not rule out a different data structure achieving unconditional $O(Tk)$ space with $O(k^2)$ `append` and $O(k^2)$ `first(d)` simultaneously (that question remains open).
+
+---
+
+## 6g. Theorem 9 (Identical-State Order Sensitivity) & Theorem 10 (Algorithm-Independent $\Omega(T)$-Bit Lower Bound)
+
+*Provenance:* Integrated from the independent construction preserved in `docs/ORDER_EFFECT_PROOF.md` (`OrderEffect.zip`, 25 December 2026) and implemented in `src/order_effect*.py`.
+
+**Construction (Fixed Unit Cosine Vectors, $k=2$, $f(c)=0.1\ln(1+c)$).** Let documents $w, x, y$ be the first three standard basis vectors of $\mathbb{R}^4$ (all three present on every read). Define unit queries by appending $\sqrt{1 - \|v\|^2}$ to:
+- $A = (0.1\ln(3/2),\, 0,\, 0.50)$ (intended winners: $y, w$)
+- $B = (0,\, 0.50,\, 0.45)$ (intended winners: $x, y$)
+- $C = (0.40,\, 0.50,\, 0)$ (intended winners: $w, x$)
+- Held-out probe $D = (0.1\ln(13/6),\, 0,\, 0.50)$
+
+Each triple has squared norm $< 1$ ($0.2516, 0.4525, 0.41, 0.2560$), so all four are exact unit vectors in $\mathbb{R}^4$ whose cosine similarities equal the listed entries. For any integer $r \ge 1$ and any partition $g_1, \dots, g_m$ of $r$ into positive integers, form the history of length $T = 7r + 1$:
+$$\underbrace{(CCB)^r C}_{\text{common prefix, length } 3r+1} \;\Vert\; \prod_{j=1}^m A^{g_j} C^{g_j} B^{2g_j}.$$
+
+**Theorem 9 (Identical-State Order Sensitivity).** *Every partition $g_1, \dots, g_m$ of $r \ge 1$ produces the exact same query histogram, original per-query winner sets, prefix up to and including the first $A$ (index $3r+1$), and final counts $(4r+1, 6r+1, 4r)$. Precisely the first $A$ of each block emits one conditional label $x$ on $w$ ($m$ conditional events, $0$ forced events, $\lfloor m/4 \rfloor$ checkpoints for `BudgetFreqUndo` with $B=4$). Deleting any $A$ in block $j$ changes exactly the $A$ reads in all subsequent blocks ($u = \sum_{\ell>j} g_\ell$ changes), leaves exact final counts $(4r-u, 6r+1+u, 4r-1)$, leaves oracle local repair of $(w, y)$ short on $x$ by $u$, and causes no change for any deleted $B$ or $C$. For $g=1$ (interleaved) vs $g=r$ (grouped) and $r \ge 7$, omitting the identical first $A$ gives `yx` (exact) vs `yw` (local) on held-out query $D$ at $g=1$, and `yw` vs `yw` at $g=r$.*
+
+**Proof (with audit clarifications).**  
+*Prefix induction:* Before prefix triplet $j \ge 0$, the counts are **`(2j, 3j, j)`** *(correcting the `(2j, 2j, j)` typo in the standalone note; each `CCB` adds `(2, 3, 1)`)*. Even after decrementing one winner by $1$ (clamped at $0$), the outsider-to-winner count-plus-one ratio on $C$ is $\le (j+1)/\max(1, 2j) \le 1 < 5$ and on $B$ (from $(2j+2, 3j+2, j)$) is $\le (2j+3)/\max(1, j) \le 5$ (and vs $x$: $(2j+3)/(3j+2) \le 1.5 < 5$). Since $0.1\ln 5 \approx 0.1609 < 0.40 < 0.45$, all prefix winners (and the trailing $C$, reaching $(2r+1, 3r+1, r)$) stay intact even under one omission.
+
+*Suffix spread bound (covers full $u$-flip cascades):* Throughout the suffix, under either the original trace, any single omission, or the entire resulting cascade of $u \le r$ flips ($x$ gaining and $w$ losing $u$ increments), we maintain $c_y \ge r - 1$, $c_w \ge r$, and $c_x \le 7r + 1$. Thus $(c_{\max} + 1)/(c_{\min} + 1) \le (7r + 2)/r \le 9$ for all $r \ge 1$ (no division by zero at $r=1$). Since $0.1\ln 9 \approx 0.2197 < 0.40 < 0.45 < 0.4595$, every $B$ and $C$ winner and $y$'s win on $A$ remain invariant across all suffix states.
+
+*Block-start conditional inequality:* Put $q = r + \sum_{\ell<j} g_\ell$, giving $(c_w, c_x) = (2q+1, 3q+1)$. Exponentiating $\text{score}/0.1$ yields the strict chain
+$$D(x) = 3q + 1 \;<\; D(w) = 3q + 1.5 \;<\; K(x) = 3q + 2 \;<\; K(w) = 3q + 3.$$
+Thus only the first $A$ of each block emits conditional label $x$ on $w$. Subsequent $A$ reads in the same block ($s \ge 1$) have $D(w) = 3q + 1.5 + 1.5s \ge 3q + 3 > K(x)$, remaining safe even after omitting an earlier $A$ (including $s=0$, where $K_{\mathrm{cf}}(w) = 3q+3 > 3q+2$). Restoring the block's $(+g, +g, 0) + (0, +2g, +2g) + (+g, 0, +g) = (+2g, +3g, +3g)$ preserves the induction. Deleting an $A$ in block $j$ lowers $w$ by $1$ entering block $j+1$, giving $K_{\mathrm{cf}}(w) = 3q'+1.5 < 3q'+2 = K(x)$ and flipping every subsequent $A$. On held-out query $D$ at $g=1$ ($d = 3r+1$), exact counts $(3r+1, 7r, 4r-1)$ vs local repair $(3r+1, 6r+1, 4r-1)$ put $\exp(D(w)/0.1) = (13/6)(3r+2) = 6.5r + 13/3$ strictly between $6r+2$ and $7r+1$ for all $r > 20/3$, i.e., $r \ge 7$. On uniform random omissions with equal $g$, `RawRows` performs $\ge (2r+1)(r/g)$ link checks ($\Theta(1 + r/g)$ mean work), whereas `BudgetFreqUndo` ($k=2, B=4$) stays $O(1)$ per cut lookup. $\square$
+
+**Theorem 10 (Algorithm-Independent $\Omega(T)$-Bit Lower Bound).** *Any deterministic exact system with no access to the original history after preprocessing must retain $\Omega(T)$ bits of history-dependent information in the worst case to answer either exact single-read first-change queries or exact counterfactual $x$-counts after a specified omission, even with $3$ fixed documents and $3$ fixed unit cosine queries.*
+
+**Proof.** Set $r = 2m$ and $T = 14m + 1$. Append $m$ independent 8-event suffix modules after $(CCB)^r C$: encode bit `0` as `ACBBACBB` (parts `1, 1`) and bit `1` as `AACCBBBB` (part `2`). All $2^m$ histories share the identical prefix, document set, query vectors, query histogram, and final counts $(4r+1, 6r+1, 4r)$. For module $j \in \{0, \dots, m-1\}$ at index $d_j = 3r + 1 + 8j$ (always query $A$), Theorem 9 gives:
+- `first(d_j)` equals $d_j + 4$ for bit `0`, and $d_j + 8$ (or `None` when $j = m-1$) for bit `1`.
+- Exact counterfactual count of $x$ equals $6r + 1 + r - 2j - 1 - \mathrm{bit}_j$.
+
+Either answer vector uniquely decodes all $m$ bits. By the pigeonhole principle, at least $2^m$ distinct retained states are required, hence at least $m = (T - 1)/14 = \Omega(T)$ bits in the worst case. Padding with at most $13$ trailing $C$ reads extends the bound to all sufficiently large $T$. $\square$
+
+*Scope:* Theorem 10 lower-bounds **total** retained history-dependent bits (including any logs or indexes) with no external trace access; it is in bits, not words, and does not resolve whether unconditional $O(Tk)$ word space can coexist with deterministic $O(k^2)$ `append` and `first(d)`. For the fixed cyclic construction, strict score perturbation tolerance narrows as $0.1\ln(1 \pm 0.5/(6r - 1.5))$ ($\approx \pm 5.83 \times 10^{-7}$ at $r=14,285$).
+
 ---
 
 ## 7. Empirical Verification Summary
@@ -385,3 +423,16 @@ In particular:
 | Real-corpus ablation brute-force spot checks (stream 0, up to 32/cell) | `src/eval_phase6_audit.py` | 558 | 0 |
 
 **Phase 6b totals:** `584,252` standalone checks **for each control** (`RawRows` and `NoCheckpoint`), plus `558` real-corpus brute-force spot checks (with exact 6-way agreement across all `40` real-corpus cells, `T=96..100,000`, and `4` repeated-rival synthetic cells), `0` mismatches. (Preserved captures: `results/phase6_audit_astra_*.txt`.)
+
+### Phase 7 Addendum: Order Sensitivity & Algorithm-Independent $\Omega(T)$-Bit Lower Bound (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Theorem 9 full-replay omission cases (3 methods: `Budget`, `NoCheckpoint`, `RawRows`) | `src/order_effect.py` | 6,776 / method | 0 |
+| Theorem 9 full counterfactual trajectory replays + `D` probe | `src/order_effect_cascade.py` | 10,931 | 0 |
+| Theorem 10 exhaustive bit-string distinguishability (`m=1..8`, `T=15..113`) | `src/order_effect_distinguish.py` | 510 histories ($2^1+\dots+2^8$) | 0 |
+| Shuffle (`32` seeds), `delta` sweep, `float32`/`float64` margin checks | `src/order_effect_sensitivity.py` | 32 shuffles + 9 deltas | 0 non-strict gaps |
+| Burst-size timing sweep (`T=28,673` & `99,996`, `g=1..r`) | `src/order_effect_dose.py` | 9 configs | 0 |
+| Real-corpus order sensitivity (`BEIR`, `LoCoMo`, `LongMemEval`, untouched cosine scores) | `src/eval_real_order_sensitivity.py` | 28 cells x (G, I, 20 shuffles) | 0 |
+
+*(Preserved captures: `results/order_effect_astra_*.txt`. Real-corpus outputs: `results/real_order_sensitivity_results.json`.)*

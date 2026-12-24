@@ -1,0 +1,24 @@
+Shuffled suffix r=1024, 32 seeds. min / median / max
+conditional 0 1.0 5
+forced 0 0.0 4
+changed winners vs intended 291 1024.0 1024
+checkpoints 0 0.0 1
+delta conditional forced changed checkpoints, fixed then adjusted
+-0.002 0 0 1024 0 | 1024 0 0 256
+-0.0001 0 0 1024 0 | 1024 0 0 256
+-1e-05 643 381 0 160 | 1024 0 0 256
+-1e-06 1024 0 0 256 | 1024 0 0 256
+0 1024 0 0 256 | 1024 0 0 256
+1e-06 1024 0 0 256 | 1024 0 0 256
+1e-05 643 0 0 160 | 1024 0 0 256
+0.0001 0 0 0 0 | 1024 0 0 256
+0.002 0 0 0 0 | 1024 0 0 256
+r 1024 strict delta interval -8.140339456650328e-06 8.139676859322938e-06
+float32 min gap, non-strict probes 8.046627044677734e-06 0
+float64 min gap, non-strict probes 8.139676859530987e-06 0
+r 4096 strict delta interval -2.0346500911207836e-06 2.034608693953137e-06
+float32 min gap, non-strict probes 1.9073486328125e-06 0
+float64 min gap, non-strict probes 2.0346086939682095e-06 0
+r 14285 strict delta interval -5.833744126165428e-07 5.833710093793435e-07
+float32 min gap, non-strict probes 4.76837158203125e-07 0
+float64 min gap, non-strict probes 5.833710092773003e-07 0

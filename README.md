@@ -4,7 +4,12 @@ Exact unlearning of retrieval events in adaptive agent memory.
 
 When an assistant reads a memory in an adaptive retriever (for example, LangChain's `TimeWeightedVectorStoreRetriever`, Generative Agents with static importance, or frequency-boosted retrieval), the read promotes the retrieved documents. If you later delete that read, even a privileged oracle that restores every document the deleted read directly touched can leave *other* documents displaced, because a later ordinary query promoted a winner that would not have won in the counterfactual history.
 
-This repository introduces:
+This repository centers on three core contributions:
+1. **Deletion sensitivity (`Theorem 9`):** Two histories with the exact same documents, fixed unit cosine queries, query histogram, original per-query winners, deleted read, and final memory state can produce radically different deletion outcomes (`14,284` vs `0` changed retrievals at `T=99,996`, flipping a held-out query after oracle local repair). On untouched real `BEIR`, `LoCoMo`, and `LongMemEval` embeddings, interleaving identical query multisets raises conditional events on **`28/28` cells** and expands deletion cascades up to **`18.25` changed sets/omission** (max `394 / 512`).
+2. **Information requirements (`Theorem 10`):** An algorithm-independent **$\Omega(T)$-bit** lower bound showing that *any* deterministic exact system without post-preprocessing trace access must retain $\Omega(T)$ bits of history-dependent information, even with $3$ documents and $3$ fixed unit cosine queries.
+3. **Exact indexing & practical trade-offs (`Theorems 1–8`):** Exact first-change indexers across overwrite-reset (`ReadUndo`) and cumulative-frequency (`FreqUndo`) rules, showing that the simple online **`RawRows`** baseline dominates typical real workloads up to `T=100,000`, while **`FreqUndo-Budget`** bounds worst-case latency (`740x` faster than `RawRows` on `T=99,996` interleaved histories; `101x` at `T=4,096`).
+
+Algorithm catalog:
 - **`ReadUndo` (`Theorem 1`):** Exact first-change indexing for overwrite-reset adaptive memory rules in $O(Tk)$ expected extra indexing time (given top-$2k$ shortlists) and $O(1)$ lookup.
 - **`FreqUndo` (`Theorem 2`):** Exact vulnerable-winner inverted-posting-list indexing for cumulative frequency-based rules ($\phi(c) = w_{\mathrm{freq}}\log(1+c)$), where naive overwrite-reset indexing fails (`184 / 6,048` silently missed flips, **Proposition 2a**).
 - **Tight worst-case bound (`Proposition 2b`):** Proof and exact construction showing `FreqUndo` cleanup is strictly $O(Tk)$ while worst-case unresolved candidate checks are $O(T^2 k)$ and $\Omega(T^2)$ (exact closed form $r^2 + r - 1$ for $r = \lfloor T/3 \rfloor$).
@@ -45,6 +50,8 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 6b addendum (checkpoint ablation controls `NoCheckpoint`, `RawRows` & `T=10k-100k` real-corpus audit, kept separate; `src/verify_phase6_audit.py`, `src/stress_phase6_split.py`, `src/eval_phase6_audit.py`):* **`584,252`** standalone checks each for `RawRows` and `NoCheckpoint` + **`558`** real-corpus brute-force checks + exact 6-way agreement across `44` cells (`T=96..100,000`), `0` mismatches.
 
+*Phase 7 addendum (order sensitivity, $\Omega(T)$-bit lower bound & real-corpus order experiments; `src/order_effect*.py`, `src/eval_real_order_sensitivity.py`):* **`6,776`** brute-force omission checks/method (`3` methods), **`10,931`** full counterfactual trajectory replays, **`510`** exhaustive bit-string histories (`m=1..8`), **`32`** shuffles + `float32`/`float64` gap checks (`0` non-strict gaps), and **`28`** untouched real-corpus multiset experiments (`0` mismatches).
+
 ## Headline Findings
 
 - **Displacement persists at strong dense retrieval quality (`BAAI/bge-small-en-v1.5`):**
@@ -83,7 +90,9 @@ readundo/
 │   ├── FREQUNDO_ARCHIVE_NOTE.md           # Independent online archive compaction addendum (provenance)
 │   ├── FREQUNDO_ARCHIVE_PROOF_REVIEW.md   # Six proof/reporting corrections applied in Phase 5
 │   ├── FREQUNDO_BUDGET_NOTE.md            # Independent parameterized scan-budget addendum (provenance)
-│   └── PHASE6_AUDIT_NOTE.md               # Checkpoint ablation & RawRows control note (provenance)
+│   ├── PHASE6_AUDIT_NOTE.md               # Checkpoint ablation & RawRows control note (provenance)
+│   ├── ORDER_EFFECT_PROOF.md              # Standalone Theorems 9-10 proof note (provenance)
+│   └── ORDER_EFFECT_NOTE.md               # Order sensitivity & Ω(T)-bit note (provenance)
 ├── src/                                   # Main experiment scripts
 │   ├── eval_real_embeddings.py            # BEIR SciFact & NFCorpus gate
 │   ├── bench_scale_and_cost.py            # Long histories (T=1k-5k), RAM, amortized cost
@@ -113,7 +122,13 @@ readundo/
 │   ├── raw_baselines.py                   # NoCheckpoint and RawRows exact diagnostic controls
 │   ├── verify_phase6_audit.py             # 512,604 full-replay checks/control + spikes
 │   ├── stress_phase6_split.py             # Per-setting stress split (71,648 each x 5)
-│   └── eval_phase6_audit.py               # Real-corpus ablation, T=10k-100k, activation sweep
+│   ├── eval_phase6_audit.py               # Real-corpus ablation, T=10k-100k, activation sweep
+│   ├── order_effect.py                    # Theorem 9 identical-state construction (T=99,996)
+│   ├── order_effect_cascade.py            # 10,931 full counterfactual replays + D probe
+│   ├── order_effect_distinguish.py        # Theorem 10 exhaustive 1..8 bit check (510 histories)
+│   ├── order_effect_dose.py               # Burst-size sweep & Budget vs RawRows timings
+│   ├── order_effect_sensitivity.py        # 32 shuffles, delta sweep, float32/64 gaps
+│   └── eval_real_order_sensitivity.py     # Real BEIR/Conv grouped vs interleaved vs shuffles
 │   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
 │   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
 │   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
@@ -157,6 +172,12 @@ python src/eval_freq_undo_7way.py
 python src/verify_phase6_audit.py
 python src/stress_phase6_split.py
 python src/eval_phase6_audit.py
+python src/order_effect.py
+python src/order_effect_cascade.py
+python src/order_effect_distinguish.py
+python src/order_effect_dose.py
+python src/order_effect_sensitivity.py
+python src/eval_real_order_sensitivity.py
 python src/eval_real_embeddings.py
 python src/bench_scale_and_cost.py
 python src/bench_real_vectordb.py
