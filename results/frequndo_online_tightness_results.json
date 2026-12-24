@@ -1,230 +1,462 @@
 {
-  "total_first_change_comparisons": 3565,
-  "records": [
-    {
-      "k": 1,
-      "r": 1,
-      "T": 3,
-      "tests_per_seed": 1,
-      "total_tests": 1,
-      "bound_utilization_ratio": 0.333333,
-      "bound_utilization_pct": 33.33
-    },
-    {
-      "k": 1,
-      "r": 4,
-      "T": 6,
-      "tests_per_seed": 1,
-      "total_tests": 4,
-      "bound_utilization_ratio": 0.666667,
-      "bound_utilization_pct": 66.67
-    },
-    {
-      "k": 1,
-      "r": 32,
-      "T": 34,
-      "tests_per_seed": 1,
-      "total_tests": 32,
-      "bound_utilization_ratio": 0.941176,
-      "bound_utilization_pct": 94.12
-    },
-    {
-      "k": 1,
-      "r": 128,
-      "T": 130,
-      "tests_per_seed": 1,
-      "total_tests": 128,
-      "bound_utilization_ratio": 0.984615,
-      "bound_utilization_pct": 98.46
-    },
-    {
-      "k": 1,
-      "r": 512,
-      "T": 514,
-      "tests_per_seed": 1,
-      "total_tests": 512,
-      "bound_utilization_ratio": 0.996109,
-      "bound_utilization_pct": 99.61
-    },
-    {
-      "k": 2,
-      "r": 1,
-      "T": 4,
-      "tests_per_seed": 3,
-      "total_tests": 5,
-      "bound_utilization_ratio": 0.416667,
-      "bound_utilization_pct": 41.67
-    },
-    {
-      "k": 2,
-      "r": 4,
-      "T": 7,
-      "tests_per_seed": 3,
-      "total_tests": 14,
-      "bound_utilization_ratio": 0.666667,
-      "bound_utilization_pct": 66.67
-    },
-    {
-      "k": 2,
-      "r": 32,
-      "T": 35,
-      "tests_per_seed": 3,
-      "total_tests": 98,
-      "bound_utilization_ratio": 0.933333,
-      "bound_utilization_pct": 93.33
-    },
-    {
-      "k": 2,
-      "r": 128,
-      "T": 131,
-      "tests_per_seed": 3,
-      "total_tests": 386,
-      "bound_utilization_ratio": 0.982188,
-      "bound_utilization_pct": 98.22
-    },
-    {
-      "k": 2,
-      "r": 512,
-      "T": 515,
-      "tests_per_seed": 3,
-      "total_tests": 1538,
-      "bound_utilization_ratio": 0.995469,
-      "bound_utilization_pct": 99.55
-    },
-    {
-      "k": 4,
-      "r": 1,
-      "T": 6,
-      "tests_per_seed": 13,
-      "total_tests": 29,
-      "bound_utilization_ratio": 0.371795,
-      "bound_utilization_pct": 37.18
-    },
-    {
-      "k": 4,
-      "r": 4,
-      "T": 9,
-      "tests_per_seed": 13,
-      "total_tests": 68,
-      "bound_utilization_ratio": 0.581197,
-      "bound_utilization_pct": 58.12
-    },
-    {
-      "k": 4,
-      "r": 32,
-      "T": 37,
-      "tests_per_seed": 13,
-      "total_tests": 432,
-      "bound_utilization_ratio": 0.898129,
-      "bound_utilization_pct": 89.81
-    },
-    {
-      "k": 4,
-      "r": 128,
-      "T": 133,
-      "tests_per_seed": 13,
-      "total_tests": 1680,
-      "bound_utilization_ratio": 0.97166,
-      "bound_utilization_pct": 97.17
-    },
-    {
-      "k": 4,
-      "r": 512,
-      "T": 517,
-      "tests_per_seed": 13,
-      "total_tests": 6672,
-      "bound_utilization_ratio": 0.992709,
-      "bound_utilization_pct": 99.27
-    },
-    {
-      "k": 8,
-      "r": 1,
-      "T": 10,
-      "tests_per_seed": 57,
-      "total_tests": 233,
-      "bound_utilization_ratio": 0.408772,
-      "bound_utilization_pct": 40.88
-    },
-    {
-      "k": 8,
-      "r": 4,
-      "T": 13,
-      "tests_per_seed": 57,
-      "total_tests": 404,
-      "bound_utilization_ratio": 0.545209,
-      "bound_utilization_pct": 54.52
-    },
-    {
-      "k": 8,
-      "r": 32,
-      "T": 41,
-      "tests_per_seed": 57,
-      "total_tests": 2000,
-      "bound_utilization_ratio": 0.855798,
-      "bound_utilization_pct": 85.58
-    },
-    {
-      "k": 8,
-      "r": 128,
-      "T": 137,
-      "tests_per_seed": 57,
-      "total_tests": 7472,
-      "bound_utilization_ratio": 0.956845,
-      "bound_utilization_pct": 95.68
-    },
-    {
-      "k": 8,
-      "r": 512,
-      "T": 521,
-      "tests_per_seed": 57,
-      "total_tests": 29360,
-      "bound_utilization_ratio": 0.988652,
-      "bound_utilization_pct": 98.87
-    },
-    {
-      "k": 16,
-      "r": 1,
-      "T": 18,
-      "tests_per_seed": 241,
-      "total_tests": 1937,
-      "bound_utilization_ratio": 0.446519,
-      "bound_utilization_pct": 44.65
-    },
-    {
-      "k": 16,
-      "r": 4,
-      "T": 21,
-      "tests_per_seed": 241,
-      "total_tests": 2660,
-      "bound_utilization_ratio": 0.525588,
-      "bound_utilization_pct": 52.56
-    },
-    {
-      "k": 16,
-      "r": 32,
-      "T": 49,
-      "tests_per_seed": 241,
-      "total_tests": 9408,
-      "bound_utilization_ratio": 0.79668,
-      "bound_utilization_pct": 79.67
-    },
-    {
-      "k": 16,
-      "r": 128,
-      "T": 145,
-      "tests_per_seed": 241,
-      "total_tests": 32544,
-      "bound_utilization_ratio": 0.931292,
-      "bound_utilization_pct": 93.13
-    },
-    {
-      "k": 16,
-      "r": 512,
-      "T": 529,
-      "tests_per_seed": 241,
-      "total_tests": 125088,
-      "bound_utilization_ratio": 0.981167,
-      "bound_utilization_pct": 98.12
-    }
-  ]
+  "linear": {
+    "total_first_change_comparisons": 3565,
+    "records": [
+      {
+        "k": 1,
+        "r": 1,
+        "T": 3,
+        "tests_per_seed": 1,
+        "total_tests": 1,
+        "bound_utilization_ratio": 0.333333,
+        "bound_utilization_pct": 33.33
+      },
+      {
+        "k": 1,
+        "r": 4,
+        "T": 6,
+        "tests_per_seed": 1,
+        "total_tests": 4,
+        "bound_utilization_ratio": 0.666667,
+        "bound_utilization_pct": 66.67
+      },
+      {
+        "k": 1,
+        "r": 32,
+        "T": 34,
+        "tests_per_seed": 1,
+        "total_tests": 32,
+        "bound_utilization_ratio": 0.941176,
+        "bound_utilization_pct": 94.12
+      },
+      {
+        "k": 1,
+        "r": 128,
+        "T": 130,
+        "tests_per_seed": 1,
+        "total_tests": 128,
+        "bound_utilization_ratio": 0.984615,
+        "bound_utilization_pct": 98.46
+      },
+      {
+        "k": 1,
+        "r": 512,
+        "T": 514,
+        "tests_per_seed": 1,
+        "total_tests": 512,
+        "bound_utilization_ratio": 0.996109,
+        "bound_utilization_pct": 99.61
+      },
+      {
+        "k": 2,
+        "r": 1,
+        "T": 4,
+        "tests_per_seed": 3,
+        "total_tests": 5,
+        "bound_utilization_ratio": 0.416667,
+        "bound_utilization_pct": 41.67
+      },
+      {
+        "k": 2,
+        "r": 4,
+        "T": 7,
+        "tests_per_seed": 3,
+        "total_tests": 14,
+        "bound_utilization_ratio": 0.666667,
+        "bound_utilization_pct": 66.67
+      },
+      {
+        "k": 2,
+        "r": 32,
+        "T": 35,
+        "tests_per_seed": 3,
+        "total_tests": 98,
+        "bound_utilization_ratio": 0.933333,
+        "bound_utilization_pct": 93.33
+      },
+      {
+        "k": 2,
+        "r": 128,
+        "T": 131,
+        "tests_per_seed": 3,
+        "total_tests": 386,
+        "bound_utilization_ratio": 0.982188,
+        "bound_utilization_pct": 98.22
+      },
+      {
+        "k": 2,
+        "r": 512,
+        "T": 515,
+        "tests_per_seed": 3,
+        "total_tests": 1538,
+        "bound_utilization_ratio": 0.995469,
+        "bound_utilization_pct": 99.55
+      },
+      {
+        "k": 4,
+        "r": 1,
+        "T": 6,
+        "tests_per_seed": 13,
+        "total_tests": 29,
+        "bound_utilization_ratio": 0.371795,
+        "bound_utilization_pct": 37.18
+      },
+      {
+        "k": 4,
+        "r": 4,
+        "T": 9,
+        "tests_per_seed": 13,
+        "total_tests": 68,
+        "bound_utilization_ratio": 0.581197,
+        "bound_utilization_pct": 58.12
+      },
+      {
+        "k": 4,
+        "r": 32,
+        "T": 37,
+        "tests_per_seed": 13,
+        "total_tests": 432,
+        "bound_utilization_ratio": 0.898129,
+        "bound_utilization_pct": 89.81
+      },
+      {
+        "k": 4,
+        "r": 128,
+        "T": 133,
+        "tests_per_seed": 13,
+        "total_tests": 1680,
+        "bound_utilization_ratio": 0.97166,
+        "bound_utilization_pct": 97.17
+      },
+      {
+        "k": 4,
+        "r": 512,
+        "T": 517,
+        "tests_per_seed": 13,
+        "total_tests": 6672,
+        "bound_utilization_ratio": 0.992709,
+        "bound_utilization_pct": 99.27
+      },
+      {
+        "k": 8,
+        "r": 1,
+        "T": 10,
+        "tests_per_seed": 57,
+        "total_tests": 233,
+        "bound_utilization_ratio": 0.408772,
+        "bound_utilization_pct": 40.88
+      },
+      {
+        "k": 8,
+        "r": 4,
+        "T": 13,
+        "tests_per_seed": 57,
+        "total_tests": 404,
+        "bound_utilization_ratio": 0.545209,
+        "bound_utilization_pct": 54.52
+      },
+      {
+        "k": 8,
+        "r": 32,
+        "T": 41,
+        "tests_per_seed": 57,
+        "total_tests": 2000,
+        "bound_utilization_ratio": 0.855798,
+        "bound_utilization_pct": 85.58
+      },
+      {
+        "k": 8,
+        "r": 128,
+        "T": 137,
+        "tests_per_seed": 57,
+        "total_tests": 7472,
+        "bound_utilization_ratio": 0.956845,
+        "bound_utilization_pct": 95.68
+      },
+      {
+        "k": 8,
+        "r": 512,
+        "T": 521,
+        "tests_per_seed": 57,
+        "total_tests": 29360,
+        "bound_utilization_ratio": 0.988652,
+        "bound_utilization_pct": 98.87
+      },
+      {
+        "k": 16,
+        "r": 1,
+        "T": 18,
+        "tests_per_seed": 241,
+        "total_tests": 1937,
+        "bound_utilization_ratio": 0.446519,
+        "bound_utilization_pct": 44.65
+      },
+      {
+        "k": 16,
+        "r": 4,
+        "T": 21,
+        "tests_per_seed": 241,
+        "total_tests": 2660,
+        "bound_utilization_ratio": 0.525588,
+        "bound_utilization_pct": 52.56
+      },
+      {
+        "k": 16,
+        "r": 32,
+        "T": 49,
+        "tests_per_seed": 241,
+        "total_tests": 9408,
+        "bound_utilization_ratio": 0.79668,
+        "bound_utilization_pct": 79.67
+      },
+      {
+        "k": 16,
+        "r": 128,
+        "T": 145,
+        "tests_per_seed": 241,
+        "total_tests": 32544,
+        "bound_utilization_ratio": 0.931292,
+        "bound_utilization_pct": 93.13
+      },
+      {
+        "k": 16,
+        "r": 512,
+        "T": 529,
+        "tests_per_seed": 241,
+        "total_tests": 125088,
+        "bound_utilization_ratio": 0.981167,
+        "bound_utilization_pct": 98.12
+      }
+    ]
+  },
+  "log1p": {
+    "total_first_change_comparisons": 3565,
+    "records": [
+      {
+        "k": 1,
+        "r": 1,
+        "T": 3,
+        "tests_per_seed": 1,
+        "total_tests": 2,
+        "bound_utilization_ratio": 0.666667,
+        "bound_utilization_pct": 66.67
+      },
+      {
+        "k": 1,
+        "r": 4,
+        "T": 6,
+        "tests_per_seed": 1,
+        "total_tests": 5,
+        "bound_utilization_ratio": 0.833333,
+        "bound_utilization_pct": 83.33
+      },
+      {
+        "k": 1,
+        "r": 32,
+        "T": 34,
+        "tests_per_seed": 1,
+        "total_tests": 33,
+        "bound_utilization_ratio": 0.970588,
+        "bound_utilization_pct": 97.06
+      },
+      {
+        "k": 1,
+        "r": 128,
+        "T": 130,
+        "tests_per_seed": 1,
+        "total_tests": 129,
+        "bound_utilization_ratio": 0.992308,
+        "bound_utilization_pct": 99.23
+      },
+      {
+        "k": 1,
+        "r": 512,
+        "T": 514,
+        "tests_per_seed": 1,
+        "total_tests": 513,
+        "bound_utilization_ratio": 0.998054,
+        "bound_utilization_pct": 99.81
+      },
+      {
+        "k": 2,
+        "r": 1,
+        "T": 4,
+        "tests_per_seed": 3,
+        "total_tests": 4,
+        "bound_utilization_ratio": 0.333333,
+        "bound_utilization_pct": 33.33
+      },
+      {
+        "k": 2,
+        "r": 4,
+        "T": 7,
+        "tests_per_seed": 3,
+        "total_tests": 13,
+        "bound_utilization_ratio": 0.619048,
+        "bound_utilization_pct": 61.9
+      },
+      {
+        "k": 2,
+        "r": 32,
+        "T": 35,
+        "tests_per_seed": 3,
+        "total_tests": 97,
+        "bound_utilization_ratio": 0.92381,
+        "bound_utilization_pct": 92.38
+      },
+      {
+        "k": 2,
+        "r": 128,
+        "T": 131,
+        "tests_per_seed": 3,
+        "total_tests": 385,
+        "bound_utilization_ratio": 0.979644,
+        "bound_utilization_pct": 97.96
+      },
+      {
+        "k": 2,
+        "r": 512,
+        "T": 515,
+        "tests_per_seed": 3,
+        "total_tests": 1537,
+        "bound_utilization_ratio": 0.994822,
+        "bound_utilization_pct": 99.48
+      },
+      {
+        "k": 4,
+        "r": 1,
+        "T": 6,
+        "tests_per_seed": 13,
+        "total_tests": 14,
+        "bound_utilization_ratio": 0.179487,
+        "bound_utilization_pct": 17.95
+      },
+      {
+        "k": 4,
+        "r": 4,
+        "T": 9,
+        "tests_per_seed": 13,
+        "total_tests": 53,
+        "bound_utilization_ratio": 0.452991,
+        "bound_utilization_pct": 45.3
+      },
+      {
+        "k": 4,
+        "r": 32,
+        "T": 37,
+        "tests_per_seed": 13,
+        "total_tests": 417,
+        "bound_utilization_ratio": 0.866944,
+        "bound_utilization_pct": 86.69
+      },
+      {
+        "k": 4,
+        "r": 128,
+        "T": 133,
+        "tests_per_seed": 13,
+        "total_tests": 1665,
+        "bound_utilization_ratio": 0.962984,
+        "bound_utilization_pct": 96.3
+      },
+      {
+        "k": 4,
+        "r": 512,
+        "T": 517,
+        "tests_per_seed": 13,
+        "total_tests": 6657,
+        "bound_utilization_ratio": 0.990478,
+        "bound_utilization_pct": 99.05
+      },
+      {
+        "k": 8,
+        "r": 1,
+        "T": 10,
+        "tests_per_seed": 57,
+        "total_tests": 58,
+        "bound_utilization_ratio": 0.101754,
+        "bound_utilization_pct": 10.18
+      },
+      {
+        "k": 8,
+        "r": 4,
+        "T": 13,
+        "tests_per_seed": 57,
+        "total_tests": 229,
+        "bound_utilization_ratio": 0.309042,
+        "bound_utilization_pct": 30.9
+      },
+      {
+        "k": 8,
+        "r": 32,
+        "T": 41,
+        "tests_per_seed": 57,
+        "total_tests": 1825,
+        "bound_utilization_ratio": 0.780916,
+        "bound_utilization_pct": 78.09
+      },
+      {
+        "k": 8,
+        "r": 128,
+        "T": 137,
+        "tests_per_seed": 57,
+        "total_tests": 7297,
+        "bound_utilization_ratio": 0.934435,
+        "bound_utilization_pct": 93.44
+      },
+      {
+        "k": 8,
+        "r": 512,
+        "T": 521,
+        "tests_per_seed": 57,
+        "total_tests": 29185,
+        "bound_utilization_ratio": 0.982759,
+        "bound_utilization_pct": 98.28
+      },
+      {
+        "k": 16,
+        "r": 1,
+        "T": 18,
+        "tests_per_seed": 241,
+        "total_tests": 242,
+        "bound_utilization_ratio": 0.055786,
+        "bound_utilization_pct": 5.58
+      },
+      {
+        "k": 16,
+        "r": 4,
+        "T": 21,
+        "tests_per_seed": 241,
+        "total_tests": 965,
+        "bound_utilization_ratio": 0.190674,
+        "bound_utilization_pct": 19.07
+      },
+      {
+        "k": 16,
+        "r": 32,
+        "T": 49,
+        "tests_per_seed": 241,
+        "total_tests": 7713,
+        "bound_utilization_ratio": 0.653146,
+        "bound_utilization_pct": 65.31
+      },
+      {
+        "k": 16,
+        "r": 128,
+        "T": 145,
+        "tests_per_seed": 241,
+        "total_tests": 30849,
+        "bound_utilization_ratio": 0.882787,
+        "bound_utilization_pct": 88.28
+      },
+      {
+        "k": 16,
+        "r": 512,
+        "T": 529,
+        "tests_per_seed": 241,
+        "total_tests": 123393,
+        "bound_utilization_ratio": 0.967872,
+        "bound_utilization_pct": 96.79
+      }
+    ]
+  }
 }

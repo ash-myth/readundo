@@ -273,15 +273,15 @@ Fixes the Phase 2 measurement discrepancy (where `forward_on_rows` rebuilt `old 
 
 ### 4. Tightness Validation (Proposition 5b, `src/eval_freq_undo_online_tightness.py` -> `results/frequndo_online_tightness_results.json`)
 
-Independent $T = r + k + 1$ construction (`3,565` brute-force first-change comparisons, `0` mismatches; `tests[:r] == [k*(k-1)+1]*r` and `max(tests) == k*(k-1)+1`):
+Two independent $T = r + k + 1$ constructions (`3,565` brute-force first-change comparisons each, **`7,130`** total, `0` mismatches; `tests[:r] == [k*(k-1)+1]*r` and `max(tests) == k*(k-1)+1`):
 
-| k | r | T | Bound `k(k-1)+1` | Total Tests | Utilization |
+| k | r | T | Bound `k(k-1)+1` | Linear Tests (Util.) | `0.1*log1p` Tests (Util.) |
 |---:|---:|---:|---:|---:|---:|
-| 1 | 512 | 514 | 1 | 512 | 99.61% |
-| 2 | 512 | 515 | 3 | 1,538 | 99.55% |
-| 4 | 512 | 517 | 13 | 6,672 | 99.27% |
-| 8 | 512 | 521 | 57 | 29,360 | 98.87% |
-| 16 | 512 | 529 | 241 | 125,088 | 98.12% |
+| 1 | 512 | 514 | 1 | 512 (99.61%) | 513 (99.81%) |
+| 2 | 512 | 515 | 3 | 1,538 (99.55%) | 1,537 (99.48%) |
+| 4 | 512 | 517 | 13 | 6,672 (99.27%) | 6,657 (99.05%) |
+| 8 | 512 | 521 | 57 | 29,360 (98.87%) | 29,185 (98.28%) |
+| 16 | 512 | 529 | 241 | 125,088 (98.12%) | 123,393 (96.79%) |
 
 ### Key Takeaway (Phase 3)
 

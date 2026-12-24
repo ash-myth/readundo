@@ -9,7 +9,7 @@ This repository introduces:
 - **`FreqUndo` (`Theorem 2`):** Exact vulnerable-winner inverted-posting-list indexing for cumulative frequency-based rules ($\phi(c) = w_{\mathrm{freq}}\log(1+c)$), where naive overwrite-reset indexing fails (`184 / 6,048` silently missed flips, **Proposition 2a**).
 - **Tight worst-case bound (`Proposition 2b`):** Proof and exact construction showing `FreqUndo` cleanup is strictly $O(Tk)$ while worst-case unresolved candidate checks are $O(T^2 k)$ and $\Omega(T^2)$ (exact closed form $r^2 + r - 1$ for $r = \lfloor T/3 \rfloor$).
 - **`FreqUndo-Reverse` (`Theorem 4`, offline addendum):** Reverses the scan to track at most $k$ distinct future rival labels per document, eliminating the quadratic worst case **offline** in $O(N + Tk^2)$ worst-case time / $O(Nk + T)$ space for dense IDs, or $O(Tk^2)$ expected time / **$O(Tk^2)$ auxiliary space** with compact IDs (corrected from $O(Tk)$, including ID remapping costs).
-- **`FreqUndo-Online` (`Theorem 5` & `Proposition 5b`, online addendum):** Tracks per-rival LRU-$k$ cursors over live active omissions, eliminating the quadratic worst case **online** (append-only) with tight $\Theta(Tk^2)$ worst-case membership tests ($\le T(k(k-1)+1)$; independent construction hits `98.12%–99.61%` at $r=512$), $O(Tk^2)$ expected amortized total time, and $O(Tk + Uk) \le O(Tk^2)$ live space.
+- **`FreqUndo-Online` (`Theorem 5` & `Proposition 5b`, online addendum):** Tracks per-rival LRU-$k$ cursors over live active omissions, eliminating the quadratic worst case **online** (append-only) with tight $\Theta(Tk^2)$ worst-case membership tests ($\le T(k(k-1)+1)$; at $r=512$, `linear` hits `98.12%–99.61%` and concave `0.1*log1p` hits `96.79%–99.81%`), $O(Tk^2)$ expected amortized total time, and $O(Tk + Uk) \le O(Tk^2)$ live space.
 - **Multi-read & sequential bounds (`Theorem 3`, `Corollary 1`):** Exact generalization to conversation deletion ($m$ reads, $(m+1)k$ shortlist) and live sequential deletions with incremental shortlist refresh.
 
 ## Verification Summary
@@ -32,7 +32,7 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 2 addendum (`FreqUndo-Reverse`, kept separate; `src/verify_freq_undo_reverse.py` & `src/eval_freq_undo_reverse.py`):* **`74,880`** exhaustive/random checks + **`17,073`** brute-force checks (first-change index and final state) against actual `src/eval_freq_undo.py` = **`91,953`** checks, `0` mismatches.
 
-*Phase 3 addendum (`FreqUndo-Online` & controlled 3-way re-benchmark, kept separate; `src/verify_freq_undo_online.py`, `src/eval_freq_undo_online.py`, `src/eval_freq_undo_online_tightness.py`):* **`83,044`** exhaustive/random/adversarial checks + **`17,033`** brute-force checks = **`100,077`** checks, `0` mismatches; separate **tightness validation** (`Proposition 5b`): **`3,565`** brute-force checks, `0` mismatches.
+*Phase 3 addendum (`FreqUndo-Online` & controlled 3-way re-benchmark, kept separate; `src/verify_freq_undo_online.py`, `src/eval_freq_undo_online.py`, `src/eval_freq_undo_online_tightness.py`):* **`83,044`** exhaustive/random/adversarial checks + **`17,033`** brute-force checks = **`100,077`** checks, `0` mismatches; separate **tightness validation** (`Proposition 5b`, `linear` + concave `0.1*log1p`): **`7,130`** brute-force checks (`3,565` each), `0` mismatches.
 
 ## Headline Findings
 
