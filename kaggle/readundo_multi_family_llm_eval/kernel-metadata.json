@@ -1,0 +1,16 @@
+{
+  "id": "ashmitchatterjee/readundo-multi-family-llm-eval",
+  "title": "ReadUndo Multi-Family LLM Eval",
+  "code_file": "run_llm_eval.py",
+  "language": "python",
+  "kernel_type": "script",
+  "is_private": true,
+  "enable_gpu": true,
+  "enable_tpu": false,
+  "enable_internet": true,
+  "dataset_sources": [
+    "ashmitchatterjee/readundo-llm-eval-bundle"
+  ],
+  "competition_sources": [],
+  "kernel_sources": []
+}

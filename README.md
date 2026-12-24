@@ -1,0 +1,124 @@
+# ReadUndo & FreqUndo
+
+Exact unlearning of retrieval events in adaptive agent memory.
+
+When an assistant reads a memory in an adaptive retriever (for example, LangChain's `TimeWeightedVectorStoreRetriever`, Generative Agents with static importance, or frequency-boosted retrieval), the read promotes the retrieved documents. If you later delete that read, even a privileged oracle that restores every document the deleted read directly touched can leave *other* documents displaced, because a later ordinary query promoted a winner that would not have won in the counterfactual history.
+
+This repository introduces:
+- **`ReadUndo` (`Theorem 1`):** Exact first-change indexing for overwrite-reset adaptive memory rules in $O(Tk)$ expected extra indexing time (given top-$2k$ shortlists) and $O(1)$ lookup.
+- **`FreqUndo` (`Theorem 2`):** Exact vulnerable-winner inverted-posting-list indexing for cumulative frequency-based rules ($\phi(c) = w_{\mathrm{freq}}\log(1+c)$), where naive overwrite-reset indexing fails (`184 / 6,048` silently missed flips, **Proposition 2a**).
+- **Tight worst-case bound (`Proposition 2b`):** Proof and exact construction showing `FreqUndo` cleanup is strictly $O(Tk)$ while worst-case unresolved candidate checks are $O(T^2 k)$ and $\Omega(T^2)$ (exact closed form $r^2 + r - 1$ for $r = \lfloor T/3 \rfloor$).
+- **Multi-read & sequential bounds (`Theorem 3`, `Corollary 1`):** Exact generalization to conversation deletion ($m$ reads, $(m+1)k$ shortlist) and live sequential deletions with incremental shortlist refresh.
+
+## Verification Summary
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| `ReadUndo` overwrite-reset (`BEIR SciFact` & `NFCorpus`, 6 weights) | `src/eval_real_embeddings.py` | 12,096 | 0 |
+| Long histories (`T=1,000-5,000`, sparse checkpoints + delta log) | `src/bench_scale_and_cost.py` | 480 | 0 |
+| 3 embeddings x 2 overwrite-reset architectures | `src/eval_architectures_and_embeddings.py` | 12,096 | 0 |
+| Naive overwrite-reset on `frequency_log1p` (broken baseline) | `src/eval_architectures_and_embeddings.py` | 6,048 | 184 silently missed |
+| `FreqUndo` randomized sparse tied stress tests | `src/eval_freq_undo.py` | 11,040 | 0 |
+| `FreqUndo` real `BEIR` x 3 embeddings | `src/eval_freq_undo.py` | 7,620 | 0 |
+| Multi-read conversation deletion (v1 + v2, `m in {1,2,4,8,16}`) | `src/eval_multi_read.py`, `src/eval_multi_read_v2.py` | 4,400 | 0 |
+| Sequential live deletions (`R=20`, full + incremental patch) | `src/eval_sequential_deletions.py`, `src/eval_sequential_fast.py` | 800 | 0 (`0/20` index drift) |
+| Vectorized `p95` replay (`FAISS` candidate pools, `T=1k-5k`) | `src/bench_real_vectordb.py` | 480 | 0 |
+| `LoCoMo` + `LongMemEval` real multi-session histories | `src/eval_conv_benchmarks.py` | 6,056 | 0 |
+| `FreqUndo` $\Theta(T^2)$ worst case ($T \in \{9,30,60,120,300,600\}$) | `src/eval_frequndo_worstcase.py` | 5 traces | exact $r^2 + r - 1$ |
+
+Totals verified by script: **`55,068`** exact-algorithm checks (`0` mismatches); **`61,116`** total including the `6,048` broken-baseline checks.
+
+## Headline Findings
+
+- **Displacement persists at strong dense retrieval quality (`BAAI/bge-small-en-v1.5`):**
+  - Pure dense full-query baseline: `SciFact` (`300` Qs) `Hit@4=0.750`, `NFCorpus` (`323` Qs) `Hit@4=0.625` (note: the `16`-stream probe subset at `w_rec=0.0` in `results/beir_gate_results.json` is `0.750` and `0.562`).
+  - `LoCoMo` (`5,879` turns, `1,534` QAs, `Hit@4=0.495`) & `LongMemEval` (`10,864` turns, `940` sessions, `500` QAs, `Hit@4=0.498`) with real parsed timestamps: oracle local restore left `144-412 / 756` states wrong (`1-19` top-4 set changes); `ReadUndo` achieved `1.53x-4.34x` wall-clock speedup and `FreqUndo` achieved `3.25x-4.33x` (`0.32-0.41` checks/event).
+- **Real vector DB query latency & vectorized `p95` fix (`results/real_vectordb_and_p95_results.json`):**
+  - Top-100 backend latency on `SciFact` (`5,183` docs): `FAISS IndexFlatIP` `p50=0.2288ms / p95=0.3753ms`, `sqlite-vec` `p50=3.7779ms / p95=4.1635ms`, `Qdrant (:memory:)` `p50=10.1204ms / p95=10.9036ms`.
+  - Vectorized replay on `SciFact T=5000 bursty`: `p50` `22.5303ms -> 0.0053ms` (`5.3 us`), `p95` `48.2723ms -> 19.8873ms` (`2.43x` faster than full replay), `skip_p50=4.4us`.
+  - Sparse checkpoints (`C=250`) + delta log + index cut RAM `156x-175x` (`207.32 MB -> 1.18 MB` on `SciFact T=5,000`).
+- **Honest systems trade-offs:**
+  - **Low deletion rates & sequential live streams:** zero-index on-demand scanning beats prebuilt `ReadUndo` on total amortized cost at low deletion rates (`f=0.1%-5%`) and on back-to-back sequential deletions (`2.99-4.66 ms/del` vs `8.27-13.97 ms/del` incremental patch and `4.70-5.00 ms/del` full replay).
+  - **Multi-read crossover (`4,000` trials):** hybrid scanning beats full replay on contiguous `m=1-2` (`1.02x-2.48x`) and scattered `m=1-16` (`1.00x-2.32x`), while contiguous `m>=4` flips to `0.64x-0.93x` (switch straight to vectorized replay).
+  - **`FreqUndo` complexity:** empirically fast (`0.22-0.59` checks/event on `BEIR`, `0.32-0.41` on conversational memory), with strictly $O(Tk)$ cleanup, yet $\Theta(T^2)$ worst-case candidate checks.
+- **Downstream LLM answer impact (`results/llm_eval_summary.json`, Kaggle dual-T4):**
+  - *Conditional on displacement (`beir_displaced`, `n=56` unique queries):* `Qwen2.5-1.5B` `16/56` exact diffs (`8` abstention flips); `Qwen2.5-7B` `8/56` (`2` abstention flips); `Mistral-7B-v0.3` `39/56` (`6` abstention flips); `Phi-3.5-mini` `42/56` (`4` abstention flips).
+  - *Conditional on displacement (`conv_displaced`, `n=11`):* unanimous 3/3-family flip on `LoCoMo` (`"What did John do to help his community last year in his hometown?"`): **5K charity run for veterans** (`== ReadUndo`) vs **renovating a rundown community center** (oracle local restore).
+  - *Unfiltered random single-read cohorts (`m=1, w_rec=0.20`):* `beir_random_unfiltered` (`n=80`) had `2/80` non-identical ordered contexts (`1` set-change + `1` rank-order permutation; wording diffs only, `0/80` abstention flips across all 3 families); `conv_random_unfiltered` (`n=24`) had `0/24` non-identical contexts. Single-read displacement is rare on unfiltered queries (`~1-2.5%`), grows sharply under conversation deletion (`m=8-16`, up to `46%-75%` wrong top-4 sets), and alters answers/abstentions when it occurs.
+  - Note: extra content tokens from displaced public documents are reported as **displaced-context novel tokens**, not privacy leakage.
+
+Full numbers and breakdown tables live in [docs/RESULTS.md](docs/RESULTS.md). Mathematical proofs live in [PROOFS.md](PROOFS.md).
+
+## Repository Layout
+
+```text
+readundo/
+├── README.md                              # Overview, verification summary, headline findings
+├── PROOFS.md                              # Formal proofs (Lemma 1, Theorems 1-3, Props 2a-2b, Cor 1)
+├── requirements.txt                       # Dependencies for the full benchmark suite
+├── docs/
+│   ├── RESULTS.md                         # Complete experiment-by-experiment tables & trade-offs
+│   └── PILOT_NOTE.md                      # Original exploratory pandas TF-IDF pilot note
+├── src/                                   # Main experiment scripts
+│   ├── eval_real_embeddings.py            # BEIR SciFact & NFCorpus gate
+│   ├── bench_scale_and_cost.py            # Long histories (T=1k-5k), RAM, amortized cost
+│   ├── bench_real_vectordb.py             # FAISS, sqlite-vec, Qdrant + vectorized p95 fix
+│   ├── eval_architectures_and_embeddings.py # 3 embeddings x 3 adaptive memory rules
+│   ├── eval_freq_undo.py                  # FreqUndo stress test + BEIR evaluation
+│   ├── eval_frequndo_worstcase.py         # Exact Theta(T^2) worst-case verification
+│   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
+│   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
+│   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
+│   ├── eval_sequential_fast.py            # Sequential live deletions (incremental patch)
+│   ├── eval_conv_benchmarks.py            # LoCoMo & LongMemEval real multi-session eval
+│   ├── eval_downstream_llm.py             # Local Qwen2.5-1.5B downstream eval (v1)
+│   ├── eval_downstream_llm_v2.py          # Local Qwen2.5-1.5B deduplicated eval (v2)
+│   └── build_kaggle_llm_bundle.py         # Builds private Kaggle multi-family LLM eval bundle
+├── kaggle/
+│   └── readundo_multi_family_llm_eval/    # Kaggle dual-T4 script & metadata
+│       ├── run_llm_eval.py
+│       └── kernel-metadata.json
+├── pilot/                                 # Initial synthetic & pandas TF-IDF pilot
+│   ├── pilot.py, replay.py, stress.py
+│   ├── requirements-pilot.txt
+│   └── summary.txt, replay_summary.txt, stress.txt, trials.csv, replay_results.csv
+└── results/                               # All JSON outputs + Kaggle execution log
+```
+
+## Reproduction
+
+```bash
+python -m pip install -r requirements.txt
+
+# Local proofs and benchmarks (BEIR downloads automatically via Hugging Face datasets)
+python src/eval_frequndo_worstcase.py
+python src/eval_real_embeddings.py
+python src/bench_scale_and_cost.py
+python src/bench_real_vectordb.py
+python src/eval_architectures_and_embeddings.py
+python src/eval_freq_undo.py
+python src/eval_multi_read_v2.py
+python src/eval_sequential_fast.py
+
+# Conversational benchmarks (place locomo10.json and longmemeval_oracle.json in data_conv/)
+python src/eval_conv_benchmarks.py
+
+# Multi-family LLM evaluation on Kaggle dual-T4 (Qwen2.5-7B, Mistral-7B-v0.3, Phi-3.5-mini)
+python src/build_kaggle_llm_bundle.py
+```
+
+`meta-llama/Llama-3.1-8B-Instruct` is `gated=manual` on Hugging Face; the Kaggle bundle uses three ungated model families pinned to exact commit SHAs.
+
+## Limitations
+
+- Proofs assume a fixed corpus, fixed candidate lists per event, deterministic tie-breaking, and strictly increasing timestamps (for `ReadUndo`).
+- Candidate generation is frozen per event; real-time ANN graph mutations or embedding updates fall outside the current theorem.
+- Access logs, delta logs, and checkpoints remain sensitive operational state and must be disposed of safely (for example, SQLite `secure_delete=1` and avoiding lingering audit tables).
+- Unfiltered single-read displacement on random queries is rare (`~1%-2.5%`); risk concentrates in multi-read conversation deletions and tight embedding cones.
+
+## Related Work
+
+- *Is Agent Memory a Database?* ([arXiv:2605.26252](https://arxiv.org/pdf/2605.26252)) anticipates retrieval-induced salience effects after deletion.
+- *Forgetting Without Restarting* ([arXiv:2609.04875](https://arxiv.org/pdf/2609.04875)) formalizes black-box replay for stateful agents.
+- *Forget Me Now* ([Schelter et al., 2023](https://staff.fnwi.uva.nl/m.derijke/wp-content/papercite-data/pdf/schelter-2023-forget.pdf)) updates affected top-$k$ neighborhoods in recommendation systems.
+- *Losing Track of Sources* ([arXiv:2612.28144](https://arxiv.org/pdf/2612.28144)) studies claim survival after source revocation.

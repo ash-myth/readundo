@@ -1,0 +1,29 @@
+{'removed': 'to_excel', 'first_difference': 'isetitem', 'touched': ['to_excel', 'to_stata', 'mod', 'rtruediv'], 'probe': 'round', 'outside_changes': ['update'], 'oracle_results': ['mod', 'rtruediv', 'cumprod', 'to_stata'], 'clean_results': ['update', 'mod', 'rtruediv', 'cumprod']}
+192 documents 10240 removal and gap combinations
+minutes             1      10     60     360    1440
+baseline_stop      40646  43980  41972  33764  38913
+seed               31744  31744  31744  31744  31744
+removed            64512  64512  64512  64512  64512
+suffix             66560  66560  66560  66560  66560
+first_change       19093  30719  30662  24447  24632
+replayed           22683  30923  37250  31255  28628
+early_stop         19318  26320  31584  25307  27142
+changed_elsewhere    540    838   1797   2586   5406
+original_hit         704    512    128    128    192
+original_state      1034   1168    991    788   1075
+original_set          45     83    239    337    510
+original_first        11     33    110    127    222
+direct_hit           704    512    127    129    195
+direct_state         486    687    733    603    778
+direct_set            34     67    227    333    506
+direct_first           9     28    105    127    222
+oracle_hit           703    511    139    160    264
+oracle_state         293    452    590    533    720
+oracle_set             7     26    162    292    463
+oracle_first           0     17     64     95    185
+repaired_hit         703    511    132    144    246
+repaired_state         0      0      0      0      0
+repaired_set           0      0      0      0      0
+repaired_first         0      0      0      0      0
+clean_hit            703    511    132    144    246
+skipped             1384   1083    988   1173   1210

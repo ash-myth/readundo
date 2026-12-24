@@ -1,0 +1,90 @@
+[
+  {
+    "dataset": "scifact",
+    "mode": "zipf",
+    "T": 800,
+    "R": 20,
+    "n_seeds": 5,
+    "tot_deletions": 100,
+    "mismatches": 0,
+    "ora_wrong_after_R": "5/5",
+    "readundo_zero_replay_skips": 54,
+    "steps_per_del": {
+      "full": 414.4,
+      "ondemand": 159.5,
+      "readundo": 157.7
+    },
+    "ms_per_del": {
+      "full": 20.52,
+      "ondemand": 7.87,
+      "readundo": 49.54,
+      "reindex": 41.88
+    }
+  },
+  {
+    "dataset": "scifact",
+    "mode": "bursty",
+    "T": 800,
+    "R": 20,
+    "n_seeds": 5,
+    "tot_deletions": 100,
+    "mismatches": 0,
+    "ora_wrong_after_R": "5/5",
+    "readundo_zero_replay_skips": 65,
+    "steps_per_del": {
+      "full": 414.4,
+      "ondemand": 120.5,
+      "readundo": 118.6
+    },
+    "ms_per_del": {
+      "full": 29.35,
+      "ondemand": 8.79,
+      "readundo": 68.82,
+      "reindex": 60.59
+    }
+  },
+  {
+    "dataset": "nfcorpus",
+    "mode": "zipf",
+    "T": 800,
+    "R": 20,
+    "n_seeds": 5,
+    "tot_deletions": 100,
+    "mismatches": 0,
+    "ora_wrong_after_R": "5/5",
+    "readundo_zero_replay_skips": 44,
+    "steps_per_del": {
+      "full": 412.6,
+      "ondemand": 232.8,
+      "readundo": 230.8
+    },
+    "ms_per_del": {
+      "full": 30.22,
+      "ondemand": 15.36,
+      "readundo": 77.8,
+      "reindex": 62.18
+    }
+  },
+  {
+    "dataset": "nfcorpus",
+    "mode": "bursty",
+    "T": 800,
+    "R": 20,
+    "n_seeds": 5,
+    "tot_deletions": 100,
+    "mismatches": 0,
+    "ora_wrong_after_R": "5/5",
+    "readundo_zero_replay_skips": 59,
+    "steps_per_del": {
+      "full": 412.6,
+      "ondemand": 159.4,
+      "readundo": 157.6
+    },
+    "ms_per_del": {
+      "full": 29.94,
+      "ondemand": 10.54,
+      "readundo": 71.2,
+      "reindex": 60.58
+    }
+  }
+]

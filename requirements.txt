@@ -1,0 +1,10 @@
+numpy>=2.0
+scipy>=1.11
+torch>=2.1
+transformers>=4.45
+sentence-transformers>=3.0
+datasets>=3.0
+huggingface-hub>=0.25
+faiss-cpu>=1.8
+sqlite-vec>=0.1.6
+qdrant-client>=1.11

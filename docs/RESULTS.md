@@ -1,0 +1,147 @@
+# ReadUndo: Real-Embedding Results (Priorities 1-5)
+
+Updated: 2026-12-24. All experiments below ran locally on an RTX 3050 (zero Kaggle quota) using real human-query IR benchmarks (`BEIR scifact` and `BEIR nfcorpus` via Hugging Face `datasets`) and real dense embeddings.
+
+## Headline Go/No-Go Check (`src/eval_real_embeddings.py` -> `results/beir_gate_results.json`)
+- **Pure dense `BAAI/bge-small-en-v1.5` quality (reconciled):**
+  - Full query set (`src/eval_real_embeddings.py` startup print): `SciFact` (`300` queries) `Hit@4=0.750` (`Recall@4=0.735`, `nDCG@4=0.673`); `NFCorpus` (`323` queries) **`Hit@4=0.625`** (`nDCG@4=0.381`).
+  - Sampled `16`-stream probe subset (`w_rec=0.0` in `beir_gate_results.json`, `16` held-out probe queries): `SciFact` `Hit@4=0.750` (`12/16`, `nDCG@4=0.633`); `NFCorpus` **`Hit@4=0.562`** (`9/16`, `nDCG@4=0.332`).
+- **Exactness:** **`0 / 12,096` mismatches** against full brute-force replay across both corpora and all 6 recency weights.
+- **Ghost displacement survives at strong realistic IR quality (`1,008` removals per row):**
+  - `SciFact w_rec=0.10`: `Hit@4=0.688` | oracle wrong final state **`337/1,008` (`33%`)**, wrong top-4 set `5`.
+  - `SciFact w_rec=0.25`: `Hit@4=0.442` | oracle wrong state **`536/1,008` (`53%`)**, wrong top-4 set `23`, wrong top-1 `6`.
+  - `NFCorpus w_rec=0.10`: `Hit@4=0.498` | oracle wrong state **`450/1,008` (`45%`)**, wrong top-4 set `9`, wrong top-1 `8`, gold `Hit@4` flips **`4`**.
+  - `NFCorpus w_rec=0.25`: `Hit@4=0.433` | oracle wrong state **`611/1,008` (`61%`)**, wrong top-4 set `37`, wrong top-1 `39`, gold `Hit@4` flips **`4`**.
+- **Bonus finding:** LangChain's default `w_rec=1.0` destroys dense retrieval (`SciFact Hit@4`: `0.750 -> 0.071`; `NFCorpus`: `0.562 -> 0.188`).
+
+## Priority 1 & 2: Long Histories (`T=1,000-5,000`) & Full Cost (`src/bench_scale_and_cost.py` -> `results/scale_cost_results.json`)
+- **Exactness:** **`0 / 480` mismatches** across `SciFact` and `NFCorpus`, `T in {1000, 2500, 5000}`, `zipf` and `bursty` query workloads (`w_rec=0.15`).
+- **RAM (`sparse checkpoints C=250 + delta log + ReadUndo index` vs full snapshots):**
+  - `SciFact T=5,000`: **`207.32 MB -> 1.18 MB` (`175x` smaller)**.
+  - `NFCorpus T=5,000`: **`145.32 MB -> 0.93 MB` (`156x` smaller)**.
+- **Index build overhead:** **`31-40 us/read`**.
+- **Median (`p50`) deletion latency at `T=5,000` (note: earlier `round(x, 2)` rounded sub-`5 us` zero-replay skips to `0.00 ms`; higher-precision microsecond timings are measured in `src/bench_real_vectordb.py`):**
+  - `SciFact bursty`: `77.33 ms -> <0.005 ms` (`33/40 = 82.5%` zero-replay skips, steps `2,400 -> 315`, `7.6x`).
+  - `NFCorpus bursty`: `91.22 ms -> <0.005 ms` (`24/40 = 60%` skips, steps `2,418 -> 863`, `2.8x`).
+  - `NFCorpus zipf`: `92.38 ms -> 5.01 ms` (steps `2,418 -> 829`, `2.9x`).
+  - `SciFact zipf`: `83.19 ms -> 34.31 ms` (steps `2,400 -> 1,164`, `2.1x`).
+- **Honest amortized cost per 1,000 reads (`T=5,000`, deletion rate `f`):**
+  - On `SciFact bursty`, the **zero-index `ondemand` check** (`24.0 ms` at `f=0.1%`, `240.1 ms` at `1%`, `1,200.7 ms` at `5%`) **beat** prebuilt `readundo` (`56.3`, `283.4`, `1,292.6 ms`) because it pays zero upfront build cost.
+  - Prebuilt `readundo` wins `p50` latency and wins total amortized cost at higher deletion frequency (`NFCorpus zipf f=10%`: `6,212.8 ms` vs `6,226.3 ms` `ondemand`, `8,509.8 ms` `full`).
+  - `p95` tail in our Python prototype is slower than vectorized NumPy `full_replay` because `rank_with_dirty` uses a Python dict loop; vectorizing the dirty override is the next systems fix.
+
+## Priority 3: Multi-Read / Conversation Deletion (`src/eval_multi_read.py` & `src/eval_multi_read_v2.py`)
+- **v1 (`results/multi_read_results.json`, `n=20/cell`):** **`0 / 400` mismatches** across `m in {1, 2, 4, 8, 16}` (contiguous and scattered), `SciFact` and `NFCorpus`. `NFCorpus contiguous`: `ora_state_wrong` `5/20 -> 20/20 (100%)`, `ora_set_wrong` `2/20 -> 15/20 (75%)`.
+- **v2 (`results/multi_read_v2_results.json`, `n=50/cell`, `80` cells, `4,000` trials):** **`0 / 4,000` mismatches** across `SciFact`/`NFCorpus`, `langchain_tw`/`generative_agents` (`w_imp=0.15`), `w_rec in {0.10, 0.20}`, contiguous & scattered, `m in {1, 2, 4, 8, 16}`, using a hybrid scan + vectorized NumPy early-stop replay:
+  - `contiguous m=1`: `1.80x-2.48x` wall-clock (`2.75x-3.55x` steps), max `ora_state` `18/50`, max `ora_set` `5/50`.
+  - `contiguous m=2`: `1.02x-1.40x` wall-clock (`1.53x-1.96x` steps), max `ora_state` `32/50`, max `ora_set` `6/50`.
+  - `contiguous m=4`: **crossover** `0.74x-0.93x` wall-clock (`1.08x-1.41x` steps), max `ora_state` `49/50`, max `ora_set` `9/50`.
+  - `contiguous m=8`: `0.68x-0.76x` wall-clock (`1.01x-1.10x` steps), max `ora_state` `50/50`, max `ora_set` `17/50`.
+  - `contiguous m=16`: `0.64x-0.75x` wall-clock (`1.00x-1.02x` steps), max `ora_state` `50/50`, max `ora_set` `23/50`.
+  - `scattered m=1..16`: beats or matches full replay everywhere (`m=1`: `1.77x-2.32x`; `m=4`: `1.11x-1.31x`; `m=8`: `1.14x-1.37x`; `m=16`: `1.00x-1.23x`), max `ora_state` `50/50`, max `ora_set` `21/50`.
+- **Crossover policy:** use `multi_hybrid` for `m=1-2` contiguous and scattered deletions; switch directly to vectorized replay for contiguous `m>=4`.
+
+## Priority 4: 3 Embeddings x 3 Memory Architectures (`src/eval_architectures_and_embeddings.py` -> `results/arch_emb_results.json`)
+- **Exactness:** **`0 / 12,096` mismatches** on both overwrite-reset architectures (`langchain_tw` and `generative_agents` with static importance) across `bge-small-en-v1.5`, `multilingual-e5-small`, and `all-MiniLM-L6-v2` on both corpora.
+- **Embedding geometry controls both risk and speedup (`langchain_tw`, `NFCorpus`):**
+  - `multilingual-e5-small` (tighter cone): `ora_state=610/1008`, **`ora_set=64/1008`**, step speedup `1.74x`.
+  - `bge-small-en-v1.5`: `ora_state=524/1008`, **`ora_set=39/1008`**, step speedup `2.27x`.
+  - `all-MiniLM-L6-v2` (wider cone): `ora_state=283/1008`, `ora_set=2/1008`, step speedup **`5.27x`** (`9.39x` on `SciFact`).
+- **Exact theoretical boundary (`frequency_log1p`, `sim + 0.1*log1p(count)`):** suffers the same ghost displacement (`134-585/1,008` wrong states, up to `46` wrong sets) and breaks naive overwrite-reset indexing in **all 6/6** configs (`184/6,048` silently missed flips: `44, 25, 9, 50, 29, 27`), proving overwrite-reset semantics are required for the `O(Tk)` theorem.
+
+## Priority 4b: `FreqUndo` Exact Algorithm for Frequency-Based Memory (`src/eval_freq_undo.py` -> `results/frequndo_results.json`)
+- **Formal guarantee:** `PROOFS.md` Theorem 2 (vulnerable winner set $V_t = \{w \in W_t : K_t^\downarrow(w) < K_t(\ell_0; \sigma_t)\}$ + inverted posting lists with amortized $O(Tk)$ **cleanup**) and Proposition 2b (**worst-case $\Theta(T^2)$ candidate checks**, verified exactly as $r^2+r-1$ on `src/eval_frequndo_worstcase.py`: `T=9->11`, `T=30->109`, `T=120->1,639`, `T=300->10,099`, `T=600->40,199`).
+- **Exactness:** **`11,040 / 11,040` randomized sparse tied stress checks** (`0` mismatches) + **`7,620 / 7,620` real BEIR removals** (`0` mismatches across all 6 corpus x embedding cells, `T=128`, `w_freq=0.10`, `1,270` removals/cell).
+- **Amortized posting-list efficiency:** despite `84.3%-95.2%` of events having a non-empty vulnerable set, average candidate checks per event stayed **`0.22-0.59`**, warmed build time **`22.22-27.89 us/read`** (`83.14 us/read` cold first cell):
+  - `SciFact bge-small-en-v1.5`: `skip=46.1%`, `chk/ev=0.55`, steps **`2.19x`**, wall-clock **`2.28x`**.
+  - `SciFact multilingual-e5-small`: `skip=41.6%`, `chk/ev=0.59`, steps **`1.74x`**, wall-clock **`1.77x`**.
+  - `SciFact all-MiniLM-L6-v2`: `skip=78.0%`, `chk/ev=0.22`, steps **`6.20x`**, wall-clock **`6.10x`**.
+  - `NFCorpus bge-small-en-v1.5`: `skip=43.0%`, `chk/ev=0.57`, steps **`1.94x`**, wall-clock **`1.97x`**.
+  - `NFCorpus multilingual-e5-small`: `skip=43.0%`, `chk/ev=0.58`, steps **`1.74x`**, wall-clock **`1.78x`**.
+  - `NFCorpus all-MiniLM-L6-v2`: `skip=62.8%`, `chk/ev=0.38`, steps **`3.55x`**, wall-clock **`3.67x`**.
+
+## Priority 4c: Sequential Live Deletions (`src/eval_sequential_deletions.py` & `src/eval_sequential_fast.py`)
+- `R=20` sequential deletions on `T=800`, `5` seeds per config (`400` deletions total per script), where every deletion operates on the live trace left by all prior deletions.
+- **Exactness:** **`0 / 400` mismatches** in both scripts, and **`0 / 20` index drift** vs brute-force rebuild at the end of every seed in `src/eval_sequential_fast.py`.
+- **Oracle failure compounds:** oracle local restore was wrong after `R=20` deletions in **`20 / 20` (`100%`)** seeds (`5/5` in every config).
+- **Zero-replay skips stay high:** `44/100` (`nfcorpus zipf`), `54/100` (`scifact zipf`), `59/100` (`nfcorpus bursty`), `65/100` (`scifact bursty`).
+- **Honest systems trade-off (`results/sequential_fast_results.json`, fair `d+1..T-1` timing for `full`):**
+  - Full index rebuild (`results/sequential_results.json`): `41.88-62.18 ms/del` (dominates latency; note `full` in that earlier script included `0..d` replay inside `tf0`, fixed in `sequential_fast_results.json`).
+  - Incremental shortlist/witness patch (`results/sequential_fast_results.json`): cuts patch time to `5.27-9.14 ms/del` (refreshing `147.0-278.8 / 800` events/del), total `8.27-13.97 ms/del`.
+  - **Zero-index `ondemand` wins every config:**
+    - `scifact zipf`: `od=3.72 ms` vs `full=5.00 ms` vs `inc=9.80 ms` (steps `159.5` vs `414.4` vs `157.7`).
+    - `scifact bursty`: `od=2.99 ms` vs `full=4.84 ms` vs `inc=8.27 ms` (steps `120.5` vs `414.4` vs `118.6`).
+    - `nfcorpus zipf`: `od=4.66 ms` vs `full=4.70 ms` vs `inc=13.97 ms` (steps `232.8` vs `412.6` vs `230.8`).
+    - `nfcorpus bursty`: `od=3.22 ms` vs `full=4.83 ms` vs `inc=10.63 ms` (steps `159.4` vs `412.6` vs `157.6`).
+  - Takeaway: prebuilt `ReadUndo` indexing shines on one-shot/read-heavy deletion queries (`O(1)` lookup, `0.00 ms` `p50`), while back-to-back sequential deletions favor zero-index `ondemand` (only `1.8-2.0` extra rerank steps per deletion, zero maintenance cost).
+
+## Priority 5: Downstream LLM Answer Flips (`src/eval_downstream_llm.py` & `src/eval_downstream_llm_v2.py`)
+- **v1 (`results/downstream_llm_results.json`, `30` pairs, `14` unique queries, `Qwen2.5-1.5B-Instruct`):** `8/14` exact diffs, `5/14` `Jaccard < 0.5`, `1` gold `Hit@4` flip.
+- **v2 (`results/downstream_llm_v2_results.json`, `56` strictly unique **selected ghost-displaced** queries, `SciFact` + `NFCorpus`, `bge-small-en-v1.5` + `multilingual-e5-small`, `m=1` & `m=8`, `Qwen2.5-1.5B-Instruct`, `readundo_exact_match_rate=1.0`):**
+  - **Conditional on displacement (`n=56`; NOT an overall/unfiltered failure rate):** **`16/56` (`28.6%`) exact diffs**, **`13/56` (`23.2%`) `Jaccard < 0.5`**, mean `Jaccard=0.774`, **`4/56` gold `Hit@4` flips** (`1` `1->0`, `3` `0->1`; all 4 in `m=8`), **`8/56` (`14.3%`) `"Insufficient evidence."` flips** (`2` `0->1`, `6` `1->0`), **`3/56` answers with displaced-context novel tokens**, **`2/56` answers losing clean-context tokens**.
+  - *(Note: extra tokens from displaced public corpus documents are termed **displaced-context novel tokens**, not "privacy leakage", because no private/deleted user secret disclosure is established on public BEIR documents.)*
+  - **By `m`:** `m=1` (`n=24`): `6` exact, `6` `Jaccard<0.5`, `4` insuff flips, `0` hit flips, `1` novel-token case. `m=8` (`n=32`): `10` exact, `7` `Jaccard<0.5`, `4` insuff flips, `4` hit flips, `2` novel-token cases, `2` clean losses.
+  - **By dataset:** `SciFact` (`n=28`): `5` exact, `4` `Jaccard<0.5`, mean `Jaccard=0.856`, `2` hit flips, `3` insuff flips. `NFCorpus` (`n=28`): `11` exact, `9` `Jaccard<0.5`, mean `Jaccard=0.693`, `2` hit flips, `5` insuff flips.
+  - **By embedding:** `bge-small-en-v1.5` (`n=28`): `6` exact, `5` `Jaccard<0.5`, `2` hit flips, `2` insuff flips. `multilingual-e5-small` (`n=28`): `10` exact, `8` `Jaccard<0.5`, `2` hit flips, `6` insuff flips.
+  - **Notable `Jaccard=0.0` flips (v2):**
+    - `NFCorpus / multilingual-e5-small / m=8` `"EPIC Findings on Lymphoma"` (`Hit@4: 1->0`, `insuff: 0->1`, lost tokens `consumption, dairy, meat, risk`): clean stated no conclusive link; oracle answered `"Insufficient evidence."`
+    - `NFCorpus / bge-small-en-v1.5 / m=8` `"Keeping Your Hands Warm With Citrus"` (`Hit@4: 0->1`, novel tokens `cola, glycemic, individuals, niddm, nondiet, response`): clean answered citrus warming; oracle answered about orange juice glycemic response vs nondiet cola.
+    - `NFCorpus / multilingual-e5-small / m=1` `"ascorbic acid"` (`insuff: 1->0`, novel tokens `endogenous, formation, humans, inhibit, nitrosodimethylamine, nitrosopiperidine`): clean abstained; oracle asserted nitrosamine inhibition.
+    - `NFCorpus / multilingual-e5-small / m=1` `"Is apple cider vinegar good for you?"` (`insuff: 1->0`): clean abstained; oracle warned of esophageal injury/hepatotoxicity.
+    - `SciFact / multilingual-e5-small / m=8` `"Ribosomopathies have a low degree of cell and tissue specific pathology."` (`insuff: 0->1`): clean answered general cellular processes; oracle abstained.
+  - **Honest interpretation:** ghost displacement causes arbitrary divergence from the exact unlearned world (both `1->0` and `0->1` gold-hit flips, both false abstentions and spurious answers), not a one-sided drop in average accuracy. Unfiltered random queries alongside displaced queries are measured in the multi-family GPU evaluation.
+
+## Priority 6: Real Vector DB Integration & Vectorized `p95` Fix (`src/bench_real_vectordb.py` -> `results/real_vectordb_and_p95_results.json`)
+- **Real backend top-100 query latency (`BAAI/bge-small-en-v1.5`):**
+  - `SciFact` (`5,183` docs): `FAISS IndexFlatIP` `p50=0.2288ms, p95=0.3753ms` (`build=3.18ms`); `sqlite-vec` `p50=3.7779ms, p95=4.1635ms` (`build=135.1ms`); `Qdrant (:memory:)` `p50=10.1204ms, p95=10.9036ms` (`build=1511.47ms`).
+  - `NFCorpus` (`3,633` docs): `FAISS IndexFlatIP` `p50=0.1972ms, p95=0.3277ms` (`build=2.22ms`); `sqlite-vec` `p50=2.4570ms, p95=3.0224ms` (`build=96.9ms`); `Qdrant (:memory:)` `p50=11.7206ms, p95=12.3750ms` (`build=1078.7ms`).
+- **Vectorized in-place dirty replay (`0 / 480` mismatches, microsecond precision):**
+  - Eliminated the `2x` Python dict-loop `p95` penalty!
+  - `SciFact T=5000 bursty`: `p50` `22.5303ms -> 0.0053ms` (`5.3 us`), `p95` `48.2723ms -> 19.8873ms` (`2.43x` faster than `full`), `skip_p50=4.4us`.
+  - `SciFact T=5000 zipf`: `p50` `24.7598ms -> 5.5683ms`, `p95` `48.6882ms -> 53.1753ms` (within `9%` of `full`), `skip_p50=4.7us`.
+  - `NFCorpus T=5000 bursty`: `p50` `28.4915ms -> 0.0067ms` (`6.7 us`), `p95` `47.0516ms -> 52.5470ms`, `skip_p50=5.4us`.
+  - `NFCorpus T=2500 bursty`: `p50` `14.1163ms -> 0.0064ms` (`6.4 us`), `p95` `28.6942ms -> 17.2381ms`, `skip_p50=4.9us`.
+  - Note: replaying `~2,400` adaptive reads against live `sqlite-vec` or `Qdrant` without cached candidate pools would cost seconds per deletion versus `4.4-6.1 us` for a `ReadUndo` zero-replay skip.
+
+## Priority 7: Real Multi-Session Conversational Memory (`src/eval_conv_benchmarks.py` -> `results/conv_benchmarks_results.json`)
+- **Datasets:** `LoCoMo` (`5,879` turns, `1,534` QAs with `dia_id` evidence, pure dense `Hit@4=0.495`) and `LongMemEval` oracle (`10,864` unique turns, `940` sessions, `500` QAs, pure dense `Hit@4=0.498`).
+- **Exactness:** **`0 / 6,056` mismatches** across all 8 rows (unit-step, real parsed multi-month clock timestamps, and `FreqUndo`).
+- **`LoCoMo`:**
+  - `readundo_unit_w0.10`: `skip=73.8%`, `ora_st=188/756`, `ora_set=4`, `steps=5.37x`, `ms=3.63x`.
+  - `readundo_unit_w0.20`: `skip=56.3%`, `ora_st=319/756`, `ora_set=19`, `hdiff=4`, `steps=3.07x`, `ms=2.16x`.
+  - `readundo_realclock_w0.20`: `skip=44.0%`, `ora_st=412/756`, `ora_set=18`, `steps=2.21x`, `ms=1.53x`.
+  - `frequndo_w0.10`: `skip=59.5%`, `vuln=97.0%`, `chk/ev=0.41`, `steps=3.27x`, `ms=3.25x`.
+- **`LongMemEval`:**
+  - `readundo_unit_w0.10`: `skip=80.3%`, `ora_st=144/756`, `ora_set=1`, `steps=7.47x`, `ms=4.34x`.
+  - `readundo_unit_w0.20`: `skip=68.7%`, `ora_st=233/756`, `ora_set=10`, `steps=4.51x`, `ms=2.73x`.
+  - `readundo_realclock_w0.20`: `skip=55.2%`, `ora_st=331/756`, `ora_set=9`, `steps=2.59x`, `ms=1.60x`.
+  - `frequndo_w0.10`: `skip=68.8%`, `vuln=96.4%`, `chk/ev=0.32`, `steps=4.42x`, `ms=4.33x`.
+- **Unfiltered random single-read displacement base rate (`src/build_kaggle_llm_bundle.py`, `m=1, w_rec=0.20`):** `BEIR` `1/80` (`1.25%`), `LoCoMo+LongMemEval` `0/24` (`0.0%`), combined `1/104` (`0.96%`).
+
+## Priority 8: Multi-Family Downstream LLM Evaluation (Kaggle Dual-T4 -> `results/llm_eval_summary.json`)
+- **Runtime:** `1,152s` (`19m 12s`), `0` errors across all 3 ungated model families (`Qwen/Qwen2.5-7B-Instruct`, `mistralai/Mistral-7B-Instruct-v0.3`, `microsoft/Phi-3.5-mini-instruct`). `readundo_exact_match_rate = 1.0`. *(Note: `meta-llama/Llama-3.1-8B-Instruct` is `gated=manual` with no `HF_TOKEN` configured and was not bypassed.)*
+- **Cohorts (`171` unique queries total, strictly separating conditional displaced vs unfiltered random):**
+  - `beir_displaced` (`n=56`, conditional on displaced top-4 set; `SciFact`+`NFCorpus`, `bge-small`+`e5-small`, `m=1`+`m=8`)
+  - `conv_displaced` (`n=11`, conditional on displaced top-4 set; `LoCoMo`+`LongMemEval`)
+  - `beir_random_unfiltered` (`n=80`, `m=1, w_rec=0.20`): `2/80` (`2.5%`) non-identical ordered contexts (`1` set-change `disp=1` + `1` rank-order permutation `disp=0` with the same 4 documents reordered).
+  - `conv_random_unfiltered` (`n=24`, `m=1, w_rec=0.20`): `0/24` (`0.0%`) non-identical contexts.
+
+| Model | Cohort | n | Non-ident ctx / disp | Exact diff | Jaccard < 0.5 | Mean Jaccard | Gold Hit@4 flips | Abstention flips (`0->1` / `1->0`) | Novel-token cases |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `Qwen2.5-1.5B` (local) | `beir_displaced` | 56 | 56 / 56 | 16 (28.6%) | 13 (23.2%) | 0.774 | 4 (`1->0:1, 0->1:3`) | 8 (`2 / 6`) | 3 |
+| `Qwen2.5-7B` | `beir_displaced` | 56 | 56 / 56 | 8 (14.3%) | 4 (7.1%) | 0.909 | 4 (`1->0:1, 0->1:3`) | 2 (`0 / 2`) | 2 |
+| `Mistral-7B-v0.3` | `beir_displaced` | 56 | 56 / 56 | 39 (69.6%) | 17 (30.4%) | 0.654 | 4 (`1->0:1, 0->1:3`) | 6 (`4 / 2`) | 5 |
+| `Phi-3.5-mini` | `beir_displaced` | 56 | 56 / 56 | 42 (75.0%) | 14 (25.0%) | 0.717 | 4 (`1->0:1, 0->1:3`) | 4 (`2 / 2`) | 10 |
+| `Qwen2.5-7B` | `conv_displaced` | 11 | 11 / 11 | 1 (9.1%) | 1 (9.1%) | 0.919 | 2 (`0->1:2`) | 0 | 0 |
+| `Mistral-7B-v0.3` | `conv_displaced` | 11 | 11 / 11 | 7 (63.6%) | 5 (45.5%) | 0.579 | 2 (`0->1:2`) | 2 (`1 / 1`) | 0 |
+| `Phi-3.5-mini` | `conv_displaced` | 11 | 11 / 11 | 6 (54.5%) | 5 (45.5%) | 0.655 | 2 (`0->1:2`) | 1 (`0 / 1`) | 0 |
+| `Qwen2.5-7B` | `beir_random_unfiltered` | 80 | 2 / 1 | 0 (0.0%) | 0 | 1.000 | 0 | 0 | 0 |
+| `Mistral-7B-v0.3` | `beir_random_unfiltered` | 80 | 2 / 1 | 2 (2.5%) | 1 (1.3%) | 0.989 | 0 | 0 | 0 |
+| `Phi-3.5-mini` | `beir_random_unfiltered` | 80 | 2 / 1 | 2 (2.5%) | 0 | 0.997 | 0 | 0 | 0 |
+| All 3 Kaggle models | `conv_random_unfiltered` | 24 | 0 / 0 | 0 (0.0%) | 0 | 1.000 | 0 | 0 | 0 |
+
+- **Unanimous 3/3-family real conversational flip (`LoCoMo`, `conv_displaced`):** for `"What did John do to help his community last year in his hometown?"` (`Hit@4: 0->1`), **all three models** (`Qwen2.5-7B` `jac=0.114`, `Mistral-7B-v0.3` `jac=0.278`, `Phi-3.5-mini` `jac=0.105`) answered **5K charity run for veterans** under exact unlearning (`== ReadUndo`) vs **renovating a rundown community center** under oracle local restore.
+- **Unfiltered random nuance:** both non-identical rows in `beir_random_unfiltered` (`1` set-change + `1` rank-order permutation) produced wording differences only (`0/80` abstention flips across all 3 models). Single-read displacement is rare on unfiltered random queries (`~1-2.5%`), grows sharply under multi-read conversation deletion (up to `46-75%` wrong top-4 sets at `m=16`), and when it occurs, substantially alters answers and abstentions across model families (especially `Mistral-7B` and `Phi-3.5-mini`, while `Qwen2.5-7B` is notably more concise/consistent with lower wording drift `8/56` vs `39-42/56`).
+- **Terminology note:** `"novel-token cases"` count extra content tokens attributable to displaced public corpus/session documents (`displaced-context novel tokens`), not privacy leakage.
+
+**Scope freeze:** All planned experiments, formal proofs, worst-case analysis, vector-DB benchmarks, real multi-session conversational benchmarks, and multi-family LLM evaluations are complete. No further scope expansion.

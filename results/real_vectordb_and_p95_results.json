@@ -1,0 +1,430 @@
+{
+  "backends": {
+    "scifact": {
+      "faiss_flat_ip": {
+        "build_ms": 3.18,
+        "p50_ms": 0.2288,
+        "p95_ms": 0.3753,
+        "mean_ms": 0.2579
+      },
+      "sqlite_vec": {
+        "build_ms": 135.1,
+        "p50_ms": 3.7779,
+        "p95_ms": 4.1635,
+        "mean_ms": 3.7265
+      },
+      "qdrant_memory": {
+        "build_ms": 1511.47,
+        "p50_ms": 10.1204,
+        "p95_ms": 10.9036,
+        "mean_ms": 10.2362
+      }
+    },
+    "nfcorpus": {
+      "faiss_flat_ip": {
+        "build_ms": 2.22,
+        "p50_ms": 0.1972,
+        "p95_ms": 0.3277,
+        "mean_ms": 0.2148
+      },
+      "sqlite_vec": {
+        "build_ms": 96.9,
+        "p50_ms": 2.457,
+        "p95_ms": 3.0224,
+        "mean_ms": 2.5289
+      },
+      "qdrant_memory": {
+        "build_ms": 1078.7,
+        "p50_ms": 11.7206,
+        "p95_ms": 12.375,
+        "mean_ms": 11.553
+      }
+    }
+  },
+  "vectorized_p95": [
+    {
+      "dataset": "scifact",
+      "T": 1000,
+      "mode": "zipf",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 22,
+      "steps_mean": {
+        "full": 389.3,
+        "ondemand_vec": 140.0,
+        "readundo_vec": 138.8
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 3.2556,
+          "p95_ms": 9.6352,
+          "mean_ms": 4.1974
+        },
+        "ondemand_vec": {
+          "p50_ms": 0.46,
+          "p95_ms": 7.9123,
+          "mean_ms": 1.8335
+        },
+        "readundo_vec": {
+          "p50_ms": 0.0058,
+          "p95_ms": 8.617,
+          "mean_ms": 1.6841
+        },
+        "readundo_skip_only_us": 3.75
+      },
+      "idx_build_us_per_read": 10.67
+    },
+    {
+      "dataset": "scifact",
+      "T": 1000,
+      "mode": "bursty",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 27,
+      "steps_mean": {
+        "full": 389.3,
+        "ondemand_vec": 113.6,
+        "readundo_vec": 112.2
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 2.864,
+          "p95_ms": 10.9087,
+          "mean_ms": 4.0371
+        },
+        "ondemand_vec": {
+          "p50_ms": 0.1625,
+          "p95_ms": 8.7702,
+          "mean_ms": 1.4217
+        },
+        "readundo_vec": {
+          "p50_ms": 0.0041,
+          "p95_ms": 9.5874,
+          "mean_ms": 1.2696
+        },
+        "readundo_skip_only_us": 3.3
+      },
+      "idx_build_us_per_read": 14.25
+    },
+    {
+      "dataset": "scifact",
+      "T": 2500,
+      "mode": "zipf",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 20,
+      "steps_mean": {
+        "full": 1200.0,
+        "ondemand_vec": 504.4,
+        "readundo_vec": 503.1
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 11.1241,
+          "p95_ms": 29.6642,
+          "mean_ms": 13.1289
+        },
+        "ondemand_vec": {
+          "p50_ms": 1.1351,
+          "p95_ms": 23.6764,
+          "mean_ms": 6.0279
+        },
+        "readundo_vec": {
+          "p50_ms": 0.1795,
+          "p95_ms": 25.1619,
+          "mean_ms": 6.2636
+        },
+        "readundo_skip_only_us": 4.9
+      },
+      "idx_build_us_per_read": 12.33
+    },
+    {
+      "dataset": "scifact",
+      "T": 2500,
+      "mode": "bursty",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 19,
+      "steps_mean": {
+        "full": 1200.0,
+        "ondemand_vec": 433.2,
+        "readundo_vec": 432.0
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 12.9484,
+          "p95_ms": 24.5588,
+          "mean_ms": 12.9546
+        },
+        "ondemand_vec": {
+          "p50_ms": 2.1031,
+          "p95_ms": 22.7411,
+          "mean_ms": 5.4393
+        },
+        "readundo_vec": {
+          "p50_ms": 0.2342,
+          "p95_ms": 21.9304,
+          "mean_ms": 5.3016
+        },
+        "readundo_skip_only_us": 5.5
+      },
+      "idx_build_us_per_read": 10.61
+    },
+    {
+      "dataset": "scifact",
+      "T": 5000,
+      "mode": "zipf",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 12,
+      "steps_mean": {
+        "full": 2400.4,
+        "ondemand_vec": 1165.3,
+        "readundo_vec": 1164.1
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 24.7598,
+          "p95_ms": 48.6882,
+          "mean_ms": 25.9846
+        },
+        "ondemand_vec": {
+          "p50_ms": 5.2966,
+          "p95_ms": 51.9969,
+          "mean_ms": 14.1526
+        },
+        "readundo_vec": {
+          "p50_ms": 5.5683,
+          "p95_ms": 53.1753,
+          "mean_ms": 13.9421
+        },
+        "readundo_skip_only_us": 4.7
+      },
+      "idx_build_us_per_read": 12.73
+    },
+    {
+      "dataset": "scifact",
+      "T": 5000,
+      "mode": "bursty",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 33,
+      "steps_mean": {
+        "full": 2400.4,
+        "ondemand_vec": 317.0,
+        "readundo_vec": 315.3
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 22.5303,
+          "p95_ms": 48.2723,
+          "mean_ms": 25.2465
+        },
+        "ondemand_vec": {
+          "p50_ms": 0.191,
+          "p95_ms": 21.8908,
+          "mean_ms": 4.157
+        },
+        "readundo_vec": {
+          "p50_ms": 0.0053,
+          "p95_ms": 19.8873,
+          "mean_ms": 3.7628
+        },
+        "readundo_skip_only_us": 4.4
+      },
+      "idx_build_us_per_read": 11.93
+    },
+    {
+      "dataset": "nfcorpus",
+      "T": 1000,
+      "mode": "zipf",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 16,
+      "steps_mean": {
+        "full": 452.1,
+        "ondemand_vec": 231.6,
+        "readundo_vec": 230.0
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 4.3417,
+          "p95_ms": 10.7595,
+          "mean_ms": 5.112
+        },
+        "ondemand_vec": {
+          "p50_ms": 1.3022,
+          "p95_ms": 10.4087,
+          "mean_ms": 3.0854
+        },
+        "readundo_vec": {
+          "p50_ms": 1.1798,
+          "p95_ms": 8.8293,
+          "mean_ms": 2.8584
+        },
+        "readundo_skip_only_us": 4.4
+      },
+      "idx_build_us_per_read": 10.95
+    },
+    {
+      "dataset": "nfcorpus",
+      "T": 1000,
+      "mode": "bursty",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 24,
+      "steps_mean": {
+        "full": 452.1,
+        "ondemand_vec": 173.9,
+        "readundo_vec": 172.3
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 4.5894,
+          "p95_ms": 11.2039,
+          "mean_ms": 5.4031
+        },
+        "ondemand_vec": {
+          "p50_ms": 0.576,
+          "p95_ms": 11.3161,
+          "mean_ms": 2.6238
+        },
+        "readundo_vec": {
+          "p50_ms": 0.0063,
+          "p95_ms": 9.6533,
+          "mean_ms": 2.5148
+        },
+        "readundo_skip_only_us": 4.75
+      },
+      "idx_build_us_per_read": 11.59
+    },
+    {
+      "dataset": "nfcorpus",
+      "T": 2500,
+      "mode": "zipf",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 17,
+      "steps_mean": {
+        "full": 1188.4,
+        "ondemand_vec": 378.5,
+        "readundo_vec": 376.7
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 12.5182,
+          "p95_ms": 25.2102,
+          "mean_ms": 13.1895
+        },
+        "ondemand_vec": {
+          "p50_ms": 0.6787,
+          "p95_ms": 21.2067,
+          "mean_ms": 4.8791
+        },
+        "readundo_vec": {
+          "p50_ms": 0.4753,
+          "p95_ms": 22.3699,
+          "mean_ms": 4.6948
+        },
+        "readundo_skip_only_us": 5.0
+      },
+      "idx_build_us_per_read": 13.72
+    },
+    {
+      "dataset": "nfcorpus",
+      "T": 2500,
+      "mode": "bursty",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 25,
+      "steps_mean": {
+        "full": 1188.4,
+        "ondemand_vec": 232.2,
+        "readundo_vec": 230.2
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 14.1163,
+          "p95_ms": 28.6942,
+          "mean_ms": 13.7694
+        },
+        "ondemand_vec": {
+          "p50_ms": 0.2887,
+          "p95_ms": 13.3903,
+          "mean_ms": 3.0757
+        },
+        "readundo_vec": {
+          "p50_ms": 0.0064,
+          "p95_ms": 17.2381,
+          "mean_ms": 3.1942
+        },
+        "readundo_skip_only_us": 4.9
+      },
+      "idx_build_us_per_read": 11.77
+    },
+    {
+      "dataset": "nfcorpus",
+      "T": 5000,
+      "mode": "zipf",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 18,
+      "steps_mean": {
+        "full": 2417.9,
+        "ondemand_vec": 830.9,
+        "readundo_vec": 829.1
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 29.4079,
+          "p95_ms": 50.7061,
+          "mean_ms": 27.0442
+        },
+        "ondemand_vec": {
+          "p50_ms": 2.4367,
+          "p95_ms": 48.4973,
+          "mean_ms": 11.3739
+        },
+        "readundo_vec": {
+          "p50_ms": 0.8807,
+          "p95_ms": 52.2507,
+          "mean_ms": 11.0495
+        },
+        "readundo_skip_only_us": 6.1
+      },
+      "idx_build_us_per_read": 12.04
+    },
+    {
+      "dataset": "nfcorpus",
+      "T": 5000,
+      "mode": "bursty",
+      "n_sample_d": 40,
+      "mismatches": 0,
+      "skipped": 24,
+      "steps_mean": {
+        "full": 2417.9,
+        "ondemand_vec": 864.8,
+        "readundo_vec": 863.0
+      },
+      "latency": {
+        "full_vec": {
+          "p50_ms": 28.4915,
+          "p95_ms": 47.0516,
+          "mean_ms": 26.0546
+        },
+        "ondemand_vec": {
+          "p50_ms": 0.2728,
+          "p95_ms": 50.5326,
+          "mean_ms": 11.468
+        },
+        "readundo_vec": {
+          "p50_ms": 0.0067,
+          "p95_ms": 52.547,
+          "mean_ms": 11.5287
+        },
+        "readundo_skip_only_us": 5.4
+      },
+      "idx_build_us_per_read": 11.39
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Large local datasets and embedding caches (re-download via scripts)
+data_beir/
+data_conv/
+emb_cache/
+*.npz
+
+# Local Kaggle staging / raw download folders (canonical scripts live in kaggle/, results in results/)
+kaggle_readundo_llm_dataset/
+kaggle_readundo_llm_kernel/
+kaggle_readundo_llm_out/
+
+# Credentials and secrets
+.env
+kaggle.json
+*.key
+*.pem

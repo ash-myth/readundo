@@ -1,0 +1,782 @@
+[
+  {
+    "dataset": "scifact",
+    "T": 1000,
+    "mode": "zipf",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 13,
+    "skipped": 22,
+    "converged": 17,
+    "steps_mean": {
+      "full": 389.3,
+      "dirty_es": 202.0,
+      "ondemand": 138.8,
+      "readundo": 138.8
+    },
+    "ms_p50": {
+      "full": 11.44,
+      "dirty_es": 9.17,
+      "ondemand": 0.93,
+      "readundo": 0.0
+    },
+    "ms_p95": {
+      "full": 36.64,
+      "dirty_es": 55.86,
+      "ondemand": 50.97,
+      "readundo": 51.18
+    },
+    "ms_mean": {
+      "full": 15.0,
+      "dirty_es": 15.89,
+      "ondemand": 11.08,
+      "readundo": 11.34
+    },
+    "idx_build_us_per_read": 32.24,
+    "read_base_us_per_read": 40.39,
+    "ram_mb_full_snaps": 41.46,
+    "ram_mb_sparse_plus_idx": 0.24,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 15.0,
+        "dirty_es": 15.89,
+        "ondemand": 11.08,
+        "readundo": 43.58
+      },
+      "0.01": {
+        "full": 150.0,
+        "dirty_es": 158.93,
+        "ondemand": 110.82,
+        "readundo": 145.61
+      },
+      "0.05": {
+        "full": 750.0,
+        "dirty_es": 794.67,
+        "ondemand": 554.12,
+        "readundo": 599.1
+      },
+      "0.1": {
+        "full": 1500.01,
+        "dirty_es": 1589.34,
+        "ondemand": 1108.24,
+        "readundo": 1165.97
+      }
+    }
+  },
+  {
+    "dataset": "scifact",
+    "T": 1000,
+    "mode": "bursty",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 8,
+    "skipped": 27,
+    "converged": 25,
+    "steps_mean": {
+      "full": 389.3,
+      "dirty_es": 177.8,
+      "ondemand": 112.2,
+      "readundo": 112.2
+    },
+    "ms_p50": {
+      "full": 11.46,
+      "dirty_es": 5.98,
+      "ondemand": 0.73,
+      "readundo": 0.0
+    },
+    "ms_p95": {
+      "full": 36.91,
+      "dirty_es": 67.37,
+      "ondemand": 60.97,
+      "readundo": 60.24
+    },
+    "ms_mean": {
+      "full": 15.19,
+      "dirty_es": 14.66,
+      "ondemand": 9.41,
+      "readundo": 8.94
+    },
+    "idx_build_us_per_read": 35.74,
+    "read_base_us_per_read": 43.96,
+    "ram_mb_full_snaps": 41.46,
+    "ram_mb_sparse_plus_idx": 0.24,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 15.19,
+        "dirty_es": 14.66,
+        "ondemand": 9.41,
+        "readundo": 44.68
+      },
+      "0.01": {
+        "full": 151.93,
+        "dirty_es": 146.61,
+        "ondemand": 94.07,
+        "readundo": 125.15
+      },
+      "0.05": {
+        "full": 759.66,
+        "dirty_es": 733.03,
+        "ondemand": 470.33,
+        "readundo": 482.75
+      },
+      "0.1": {
+        "full": 1519.32,
+        "dirty_es": 1466.06,
+        "ondemand": 940.66,
+        "readundo": 929.76
+      }
+    }
+  },
+  {
+    "dataset": "scifact",
+    "T": 2500,
+    "mode": "zipf",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 12,
+    "skipped": 20,
+    "converged": 20,
+    "steps_mean": {
+      "full": 1200.0,
+      "dirty_es": 640.2,
+      "ondemand": 503.1,
+      "readundo": 503.1
+    },
+    "ms_p50": {
+      "full": 42.7,
+      "dirty_es": 23.63,
+      "ondemand": 3.09,
+      "readundo": 1.22
+    },
+    "ms_p95": {
+      "full": 86.75,
+      "dirty_es": 169.41,
+      "ondemand": 162.03,
+      "readundo": 167.23
+    },
+    "ms_mean": {
+      "full": 45.24,
+      "dirty_es": 50.13,
+      "ondemand": 39.6,
+      "readundo": 39.84
+    },
+    "idx_build_us_per_read": 32.04,
+    "read_base_us_per_read": 37.39,
+    "ram_mb_full_snaps": 103.66,
+    "ram_mb_sparse_plus_idx": 0.59,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 45.24,
+        "dirty_es": 50.13,
+        "ondemand": 39.6,
+        "readundo": 71.88
+      },
+      "0.01": {
+        "full": 452.36,
+        "dirty_es": 501.29,
+        "ondemand": 395.96,
+        "readundo": 430.43
+      },
+      "0.05": {
+        "full": 2261.8,
+        "dirty_es": 2506.47,
+        "ondemand": 1979.79,
+        "readundo": 2023.96
+      },
+      "0.1": {
+        "full": 4523.6,
+        "dirty_es": 5012.94,
+        "ondemand": 3959.59,
+        "readundo": 4015.88
+      }
+    }
+  },
+  {
+    "dataset": "scifact",
+    "T": 2500,
+    "mode": "bursty",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 17,
+    "skipped": 19,
+    "converged": 17,
+    "steps_mean": {
+      "full": 1200.0,
+      "dirty_es": 702.5,
+      "ondemand": 432.0,
+      "readundo": 432.0
+    },
+    "ms_p50": {
+      "full": 40.52,
+      "dirty_es": 33.45,
+      "ondemand": 2.55,
+      "readundo": 1.35
+    },
+    "ms_p95": {
+      "full": 81.08,
+      "dirty_es": 169.09,
+      "ondemand": 108.8,
+      "readundo": 112.82
+    },
+    "ms_mean": {
+      "full": 42.08,
+      "dirty_es": 52.94,
+      "ondemand": 33.31,
+      "readundo": 32.75
+    },
+    "idx_build_us_per_read": 37.52,
+    "read_base_us_per_read": 44.2,
+    "ram_mb_full_snaps": 103.66,
+    "ram_mb_sparse_plus_idx": 0.59,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 42.08,
+        "dirty_es": 52.94,
+        "ondemand": 33.31,
+        "readundo": 70.27
+      },
+      "0.01": {
+        "full": 420.8,
+        "dirty_es": 529.37,
+        "ondemand": 333.14,
+        "readundo": 364.98
+      },
+      "0.05": {
+        "full": 2104.0,
+        "dirty_es": 2646.87,
+        "ondemand": 1665.71,
+        "readundo": 1674.81
+      },
+      "0.1": {
+        "full": 4208.01,
+        "dirty_es": 5293.74,
+        "ondemand": 3331.42,
+        "readundo": 3312.1
+      }
+    }
+  },
+  {
+    "dataset": "scifact",
+    "T": 5000,
+    "mode": "zipf",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 14,
+    "skipped": 12,
+    "converged": 21,
+    "steps_mean": {
+      "full": 2400.4,
+      "dirty_es": 1202.0,
+      "ondemand": 1164.1,
+      "readundo": 1164.1
+    },
+    "ms_p50": {
+      "full": 83.19,
+      "dirty_es": 34.3,
+      "ondemand": 35.63,
+      "readundo": 34.31
+    },
+    "ms_p95": {
+      "full": 173.77,
+      "dirty_es": 360.44,
+      "ondemand": 362.2,
+      "readundo": 344.64
+    },
+    "ms_mean": {
+      "full": 87.11,
+      "dirty_es": 93.32,
+      "ondemand": 90.73,
+      "readundo": 88.96
+    },
+    "idx_build_us_per_read": 34.99,
+    "read_base_us_per_read": 44.48,
+    "ram_mb_full_snaps": 207.32,
+    "ram_mb_sparse_plus_idx": 1.19,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 87.11,
+        "dirty_es": 93.32,
+        "ondemand": 90.73,
+        "readundo": 123.95
+      },
+      "0.01": {
+        "full": 871.08,
+        "dirty_es": 933.19,
+        "ondemand": 907.35,
+        "readundo": 924.59
+      },
+      "0.05": {
+        "full": 4355.42,
+        "dirty_es": 4665.96,
+        "ondemand": 4536.73,
+        "readundo": 4483.02
+      },
+      "0.1": {
+        "full": 8710.84,
+        "dirty_es": 9331.91,
+        "ondemand": 9073.46,
+        "readundo": 8931.04
+      }
+    }
+  },
+  {
+    "dataset": "scifact",
+    "T": 5000,
+    "mode": "bursty",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 6,
+    "skipped": 33,
+    "converged": 32,
+    "steps_mean": {
+      "full": 2400.4,
+      "dirty_es": 468.9,
+      "ondemand": 315.3,
+      "readundo": 315.3
+    },
+    "ms_p50": {
+      "full": 77.33,
+      "dirty_es": 5.6,
+      "ondemand": 0.62,
+      "readundo": 0.0
+    },
+    "ms_p95": {
+      "full": 171.25,
+      "dirty_es": 131.52,
+      "ondemand": 102.86,
+      "readundo": 119.05
+    },
+    "ms_mean": {
+      "full": 85.66,
+      "dirty_es": 34.16,
+      "ondemand": 24.01,
+      "readundo": 25.23
+    },
+    "idx_build_us_per_read": 31.08,
+    "read_base_us_per_read": 35.61,
+    "ram_mb_full_snaps": 207.32,
+    "ram_mb_sparse_plus_idx": 1.18,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 85.66,
+        "dirty_es": 34.16,
+        "ondemand": 24.01,
+        "readundo": 56.31
+      },
+      "0.01": {
+        "full": 856.62,
+        "dirty_es": 341.64,
+        "ondemand": 240.14,
+        "readundo": 283.38
+      },
+      "0.05": {
+        "full": 4283.09,
+        "dirty_es": 1708.2,
+        "ondemand": 1200.69,
+        "readundo": 1292.6
+      },
+      "0.1": {
+        "full": 8566.17,
+        "dirty_es": 3416.4,
+        "ondemand": 2401.37,
+        "readundo": 2554.11
+      }
+    }
+  },
+  {
+    "dataset": "nfcorpus",
+    "T": 1000,
+    "mode": "zipf",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 17,
+    "skipped": 16,
+    "converged": 18,
+    "steps_mean": {
+      "full": 452.1,
+      "dirty_es": 280.2,
+      "ondemand": 230.0,
+      "readundo": 230.0
+    },
+    "ms_p50": {
+      "full": 15.22,
+      "dirty_es": 18.1,
+      "ondemand": 10.35,
+      "readundo": 10.95
+    },
+    "ms_p95": {
+      "full": 33.22,
+      "dirty_es": 64.09,
+      "ondemand": 62.41,
+      "readundo": 60.02
+    },
+    "ms_mean": {
+      "full": 17.65,
+      "dirty_es": 23.94,
+      "ondemand": 19.66,
+      "readundo": 19.9
+    },
+    "idx_build_us_per_read": 37.27,
+    "read_base_us_per_read": 47.61,
+    "ram_mb_full_snaps": 29.06,
+    "ram_mb_sparse_plus_idx": 0.19,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 17.65,
+        "dirty_es": 23.94,
+        "ondemand": 19.66,
+        "readundo": 57.17
+      },
+      "0.01": {
+        "full": 176.45,
+        "dirty_es": 239.36,
+        "ondemand": 196.58,
+        "readundo": 236.29
+      },
+      "0.05": {
+        "full": 882.27,
+        "dirty_es": 1196.78,
+        "ondemand": 982.91,
+        "readundo": 1032.35
+      },
+      "0.1": {
+        "full": 1764.55,
+        "dirty_es": 2393.56,
+        "ondemand": 1965.82,
+        "readundo": 2027.43
+      }
+    }
+  },
+  {
+    "dataset": "nfcorpus",
+    "T": 1000,
+    "mode": "bursty",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 13,
+    "skipped": 24,
+    "converged": 16,
+    "steps_mean": {
+      "full": 452.1,
+      "dirty_es": 303.1,
+      "ondemand": 172.3,
+      "readundo": 172.3
+    },
+    "ms_p50": {
+      "full": 15.8,
+      "dirty_es": 15.1,
+      "ondemand": 1.64,
+      "readundo": 0.0
+    },
+    "ms_p95": {
+      "full": 34.77,
+      "dirty_es": 69.46,
+      "ondemand": 67.07,
+      "readundo": 61.87
+    },
+    "ms_mean": {
+      "full": 18.14,
+      "dirty_es": 25.18,
+      "ondemand": 15.28,
+      "readundo": 14.23
+    },
+    "idx_build_us_per_read": 37.62,
+    "read_base_us_per_read": 46.6,
+    "ram_mb_full_snaps": 29.06,
+    "ram_mb_sparse_plus_idx": 0.19,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 18.14,
+        "dirty_es": 25.18,
+        "ondemand": 15.28,
+        "readundo": 51.85
+      },
+      "0.01": {
+        "full": 181.41,
+        "dirty_es": 251.83,
+        "ondemand": 152.79,
+        "readundo": 179.9
+      },
+      "0.05": {
+        "full": 907.04,
+        "dirty_es": 1259.16,
+        "ondemand": 763.97,
+        "readundo": 748.99
+      },
+      "0.1": {
+        "full": 1814.07,
+        "dirty_es": 2518.31,
+        "ondemand": 1527.95,
+        "readundo": 1460.36
+      }
+    }
+  },
+  {
+    "dataset": "nfcorpus",
+    "T": 2500,
+    "mode": "zipf",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 11,
+    "skipped": 17,
+    "converged": 27,
+    "steps_mean": {
+      "full": 1188.4,
+      "dirty_es": 417.3,
+      "ondemand": 376.7,
+      "readundo": 376.7
+    },
+    "ms_p50": {
+      "full": 39.46,
+      "dirty_es": 7.28,
+      "ondemand": 3.48,
+      "readundo": 2.59
+    },
+    "ms_p95": {
+      "full": 82.68,
+      "dirty_es": 128.93,
+      "ondemand": 121.59,
+      "readundo": 122.84
+    },
+    "ms_mean": {
+      "full": 40.89,
+      "dirty_es": 30.62,
+      "ondemand": 28.02,
+      "readundo": 26.96
+    },
+    "idx_build_us_per_read": 31.86,
+    "read_base_us_per_read": 37.62,
+    "ram_mb_full_snaps": 72.66,
+    "ram_mb_sparse_plus_idx": 0.47,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 40.89,
+        "dirty_es": 30.62,
+        "ondemand": 28.02,
+        "readundo": 58.82
+      },
+      "0.01": {
+        "full": 408.93,
+        "dirty_es": 306.25,
+        "ondemand": 280.21,
+        "readundo": 301.47
+      },
+      "0.05": {
+        "full": 2044.67,
+        "dirty_es": 1531.23,
+        "ondemand": 1401.07,
+        "readundo": 1379.95
+      },
+      "0.1": {
+        "full": 4089.34,
+        "dirty_es": 3062.47,
+        "ondemand": 2802.13,
+        "readundo": 2728.03
+      }
+    }
+  },
+  {
+    "dataset": "nfcorpus",
+    "T": 2500,
+    "mode": "bursty",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 8,
+    "skipped": 25,
+    "converged": 29,
+    "steps_mean": {
+      "full": 1188.4,
+      "dirty_es": 332.5,
+      "ondemand": 230.2,
+      "readundo": 230.2
+    },
+    "ms_p50": {
+      "full": 42.48,
+      "dirty_es": 6.06,
+      "ondemand": 0.94,
+      "readundo": 0.0
+    },
+    "ms_p95": {
+      "full": 75.91,
+      "dirty_es": 98.87,
+      "ondemand": 89.57,
+      "readundo": 87.64
+    },
+    "ms_mean": {
+      "full": 41.73,
+      "dirty_es": 24.44,
+      "ondemand": 17.39,
+      "readundo": 16.73
+    },
+    "idx_build_us_per_read": 40.41,
+    "read_base_us_per_read": 46.62,
+    "ram_mb_full_snaps": 72.66,
+    "ram_mb_sparse_plus_idx": 0.47,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 41.73,
+        "dirty_es": 24.44,
+        "ondemand": 17.39,
+        "readundo": 57.14
+      },
+      "0.01": {
+        "full": 417.34,
+        "dirty_es": 244.37,
+        "ondemand": 173.91,
+        "readundo": 207.69
+      },
+      "0.05": {
+        "full": 2086.68,
+        "dirty_es": 1221.87,
+        "ondemand": 869.57,
+        "readundo": 876.79
+      },
+      "0.1": {
+        "full": 4173.36,
+        "dirty_es": 2443.73,
+        "ondemand": 1739.13,
+        "readundo": 1713.16
+      }
+    }
+  },
+  {
+    "dataset": "nfcorpus",
+    "T": 5000,
+    "mode": "zipf",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 11,
+    "skipped": 18,
+    "converged": 27,
+    "steps_mean": {
+      "full": 2417.9,
+      "dirty_es": 1029.2,
+      "ondemand": 829.1,
+      "readundo": 829.1
+    },
+    "ms_p50": {
+      "full": 92.38,
+      "dirty_es": 16.78,
+      "ondemand": 5.82,
+      "readundo": 5.01
+    },
+    "ms_p95": {
+      "full": 151.92,
+      "dirty_es": 256.23,
+      "ondemand": 262.71,
+      "readundo": 257.25
+    },
+    "ms_mean": {
+      "full": 85.1,
+      "dirty_es": 77.3,
+      "ondemand": 62.26,
+      "readundo": 61.8
+    },
+    "idx_build_us_per_read": 33.15,
+    "read_base_us_per_read": 38.11,
+    "ram_mb_full_snaps": 145.32,
+    "ram_mb_sparse_plus_idx": 0.94,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 85.1,
+        "dirty_es": 77.3,
+        "ondemand": 62.26,
+        "readundo": 94.95
+      },
+      "0.01": {
+        "full": 850.98,
+        "dirty_es": 773.03,
+        "ondemand": 622.63,
+        "readundo": 651.12
+      },
+      "0.05": {
+        "full": 4254.91,
+        "dirty_es": 3865.15,
+        "ondemand": 3113.15,
+        "readundo": 3122.98
+      },
+      "0.1": {
+        "full": 8509.82,
+        "dirty_es": 7730.31,
+        "ondemand": 6226.31,
+        "readundo": 6212.8
+      }
+    }
+  },
+  {
+    "dataset": "nfcorpus",
+    "T": 5000,
+    "mode": "bursty",
+    "w_rec": 0.15,
+    "n_sample_d": 40,
+    "mismatches": 0,
+    "ora_state_wrong": 9,
+    "skipped": 24,
+    "converged": 26,
+    "steps_mean": {
+      "full": 2417.9,
+      "dirty_es": 924.5,
+      "ondemand": 863.0,
+      "readundo": 863.0
+    },
+    "ms_p50": {
+      "full": 91.22,
+      "dirty_es": 6.4,
+      "ondemand": 0.85,
+      "readundo": 0.0
+    },
+    "ms_p95": {
+      "full": 178.34,
+      "dirty_es": 293.9,
+      "ondemand": 290.32,
+      "readundo": 312.32
+    },
+    "ms_mean": {
+      "full": 91.48,
+      "dirty_es": 72.8,
+      "ondemand": 68.69,
+      "readundo": 71.61
+    },
+    "idx_build_us_per_read": 35.21,
+    "read_base_us_per_read": 40.46,
+    "ram_mb_full_snaps": 145.32,
+    "ram_mb_sparse_plus_idx": 0.93,
+    "amort_ms_per_1k_reads": {
+      "0.001": {
+        "full": 91.48,
+        "dirty_es": 72.8,
+        "ondemand": 68.69,
+        "readundo": 106.82
+      },
+      "0.01": {
+        "full": 914.78,
+        "dirty_es": 728.02,
+        "ondemand": 686.92,
+        "readundo": 751.28
+      },
+      "0.05": {
+        "full": 4573.9,
+        "dirty_es": 3640.1,
+        "ondemand": 3434.62,
+        "readundo": 3615.59
+      },
+      "0.1": {
+        "full": 9147.8,
+        "dirty_es": 7280.21,
+        "ondemand": 6869.25,
+        "readundo": 7195.97
+      }
+    }
+  }
+]

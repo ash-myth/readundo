@@ -1,0 +1,102 @@
+[
+  {
+    "dataset": "locomo",
+    "method": "readundo_unit_w0.10",
+    "tot": 756,
+    "mismatches": 0,
+    "pure_dense_full_hit4": 0.495,
+    "skip_rate": 0.738,
+    "ora_state_wrong": 188,
+    "ora_set_wrong": 4,
+    "ora_hit_diff": 0,
+    "speedup_steps": 5.37,
+    "speedup_ms": 3.63
+  },
+  {
+    "dataset": "locomo",
+    "method": "readundo_unit_w0.20",
+    "tot": 756,
+    "mismatches": 0,
+    "pure_dense_full_hit4": 0.495,
+    "skip_rate": 0.563,
+    "ora_state_wrong": 319,
+    "ora_set_wrong": 19,
+    "ora_hit_diff": 4,
+    "speedup_steps": 3.07,
+    "speedup_ms": 2.16
+  },
+  {
+    "dataset": "locomo",
+    "method": "readundo_realclock_w0.20",
+    "tot": 756,
+    "mismatches": 0,
+    "pure_dense_full_hit4": 0.495,
+    "skip_rate": 0.44,
+    "ora_state_wrong": 412,
+    "ora_set_wrong": 18,
+    "ora_hit_diff": 0,
+    "speedup_steps": 2.21,
+    "speedup_ms": 1.53
+  },
+  {
+    "dataset": "locomo",
+    "method": "frequndo_w0.10",
+    "tot": 760,
+    "mismatches": 0,
+    "skip_rate": 0.595,
+    "vuln_event_frac": 0.97,
+    "avg_cand_checks_per_event": 0.41,
+    "speedup_steps": 3.27,
+    "speedup_ms": 3.25
+  },
+  {
+    "dataset": "longmemeval",
+    "method": "readundo_unit_w0.10",
+    "tot": 756,
+    "mismatches": 0,
+    "pure_dense_full_hit4": 0.498,
+    "skip_rate": 0.803,
+    "ora_state_wrong": 144,
+    "ora_set_wrong": 1,
+    "ora_hit_diff": 0,
+    "speedup_steps": 7.47,
+    "speedup_ms": 4.34
+  },
+  {
+    "dataset": "longmemeval",
+    "method": "readundo_unit_w0.20",
+    "tot": 756,
+    "mismatches": 0,
+    "pure_dense_full_hit4": 0.498,
+    "skip_rate": 0.687,
+    "ora_state_wrong": 233,
+    "ora_set_wrong": 10,
+    "ora_hit_diff": 0,
+    "speedup_steps": 4.51,
+    "speedup_ms": 2.73
+  },
+  {
+    "dataset": "longmemeval",
+    "method": "readundo_realclock_w0.20",
+    "tot": 756,
+    "mismatches": 0,
+    "pure_dense_full_hit4": 0.498,
+    "skip_rate": 0.552,
+    "ora_state_wrong": 331,
+    "ora_set_wrong": 9,
+    "ora_hit_diff": 0,
+    "speedup_steps": 2.59,
+    "speedup_ms": 1.6
+  },
+  {
+    "dataset": "longmemeval",
+    "method": "frequndo_w0.10",
+    "tot": 760,
+    "mismatches": 0,
+    "skip_rate": 0.688,
+    "vuln_event_frac": 0.964,
+    "avg_cand_checks_per_event": 0.32,
+    "speedup_steps": 4.42,
+    "speedup_ms": 4.33
+  }
+]
