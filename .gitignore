@@ -16,6 +16,9 @@ kaggle_readundo_llm_dataset/
 kaggle_readundo_llm_kernel/
 kaggle_readundo_llm_out/
 
+# Local archives
+*.zip
+
 # Credentials and secrets
 .env
 kaggle.json

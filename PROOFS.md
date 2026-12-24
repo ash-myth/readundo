@@ -150,15 +150,16 @@ When document identifiers are arbitrary or sparse ($N \gg Tk$), `first_changes_c
 
 **Remark (Algorithmic boundaries).** `FreqUndo-Reverse` is **offline**: it requires a completed trace (or reverse pass over stored shortlist rows). Bounds exclude original retrieval, shortlist extraction (`O(T \cdot |C_t| \log |C_t|)` if not already cached), suffix replay after the cut, and online maintenance after live deletions. Unlike forward `FreqUndo` (Proposition 2b), it eliminates the $\Theta(T^2)$ worst case for fixed $k$; unlike `ReadUndo` (Theorem 1), it handles arbitrary non-decreasing cumulative frequency rules without overwrite-reset semantics.
 
-### 4-Way Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
+### 5-Way Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
 
-| Algorithm | Family | Mode | Build Time | Auxiliary Space | Empirical Role |
-|---|---|---|---|---|---|
-| `ReadUndo` (Theorem 1) | Overwrite-reset | Online | $O(Tk)$ expected | $O(T)$ index (+ delta log) | Default for recency/overwrite-reset |
-| `FreqUndo` forward (Thm 2, Prop 2b) | Cumulative $f(c)$ | Online | $O(Tk)$ cleanup; $\Theta(T^2)$–$O(T^2k)$ checks | $O(Tk)$ posting lists | Fastest & smallest on typical real workloads ($k \ge 4$, low `chk/ev`) |
-| `FreqUndo-Reverse` dense (Thm 4) | Cumulative $f(c)$ | Offline | $O(N + Tk^2)$ worst case | $O(Nk + T)$ | Fastest on worst-case traces (`223.5x` at $T=2{,}400$) and $k=1..2$ |
-| `FreqUndo-Reverse` compact (Thm 4) | Cumulative $f(c)$ | Offline | $O(Tk^2)$ expected (incl. remap) | $O(Tk^2)$ | Cuts memory `2.7x–3.9x` when $N \gg Tk$ |
-| `FreqUndo-Online` (Thm 5) | Cumulative $f(c)$ | Online | $O(Tk^2)$ expected amortized ($\le T(k(k-1)+1)$ visits) | $O(Tk + Uk) \le O(Tk^2)$ | Removes $\Theta(T^2)$ barrier **online** (`112.5x` at $T=2{,}400$); ~2x Python constant overhead |
+| Algorithm | Family | Mode | Build / Append Time | Query `first(d)` | Auxiliary Space | Practical Role |
+|---|---|---|---|---|---|---|
+| `ReadUndo` (Theorem 1) | Overwrite-reset | Online | $O(Tk)$ expected total | $O(1)$ | $O(T)$ index (+ delta log) | Default for recency/overwrite-reset |
+| `FreqUndo` forward (Thm 2, Prop 2b) | Cumulative $f(c)$ | Online | $O(Tk)$ cleanup; $\Theta(T^2)$–$O(T^2k)$ checks | $O(1)$ | $O(Tk)$ posting lists | Fastest & smallest on typical real workloads (`k=4..16`) |
+| `FreqUndo-Reverse` dense (Thm 4) | Cumulative $f(c)$ | Offline | $O(N + Tk^2)$ worst case | $O(1)$ | $O(Nk + T)$ | Fastest on worst-case traces & `k=1..2` |
+| `FreqUndo-Reverse` compact (Thm 4) | Cumulative $f(c)$ | Offline | $O(Tk^2)$ expected (incl. remap) | $O(1)$ | $O(Tk^2)$ | Cuts memory `2.7x–3.9x` when $N \gg Tk$ |
+| `FreqUndo-Online` (Thm 5, Prop 5b) | Cumulative $f(c)$ | Online eager | $O(Tk^2)$ expected amort. (tight $\Theta(Tk^2)$ tests; $\Omega(T)$ spike) | $O(1)$ | $O(Tk + Uk) \le O(Tk^2)$ | Online eager without quadratic total |
+| `FreqUndo-Lazy` (Thm 6) | Cumulative $f(c)$ | Online lazy | **$O(k^2)$ deterministic worst case / append** | **$O(k^2)$ deterministic** | $O(N + H + Tk^2)$ (tight $\Theta(Tk^2)$) | Strict per-append & per-query worst-case bound; high dense memory |
 
 ---
 
@@ -195,6 +196,32 @@ If `label` is present in `past[w]` with cursor $p$, then `(w, label)` was alread
 Summing across the $r$ seeds alone gives at least $r(k(k-1)+1)$ tests over $T = r + k + 1$ events, so the ratio to $T(k(k-1)+1)$ is at least $\frac{r}{r + k + 1} \to 1$ as $r \to \infty$. A second construction (`mode="log1p"` in `src/eval_freq_undo_online_tightness.py`) proves the exact same bound holds for the concave bonus $f(c) = 0.1\log(1+c)$ used in the retrieval experiments, using $k-1$ high-score filler documents $B$ and $\Delta_{r+1} > \Delta_r / 2 \iff \bigl(1 + \frac{1}{r+1}\bigr)^2 > 1 + \frac{1}{r} \iff r^2 + r - 1 > 0$ for all $r \ge 1$. Both constructions pass `3,565` brute-force first-change checks each (`0` mismatches; at $r=512$: `linear` hits $k=1 \to 99.61\%$, $k=2 \to 99.55\%$, $k=4 \to 99.27\%$, $k=8 \to 98.87\%$, $k=16 \to 98.12\%$; `log1p` hits $k=1 \to 99.81\%$, $k=2 \to 99.48\%$, $k=4 \to 99.05\%$, $k=8 \to 98.28\%$, $k=16 \to 96.79\%$). $\square$
 
 *Scope:* Proposition 5b establishes tightness for `OnlineFreqUndo`'s worst-case membership-test count, **not** a universal lower bound over all possible online exact first-change algorithms.
+
+---
+
+## 6d. Theorem 6 (`FreqUndo-Lazy`: Deterministic $O(k^2)$ Worst-Case Append and Query)
+
+*Provenance:* Integrated verbatim from the independent prototype preserved in `docs/FREQUNDO_LAZY_NOTE.md` (`FreqUndoLazy.zip`, 24 December 2026) and implemented in `src/freq_undo_lazy.py`.
+
+**Theorem 6 (`FreqUndo-Lazy`, online lazy).** *For an append-only cumulative-frequency trace with dense IDs in $[0, N)$, precomputed ranked top-$\min(2k, |C_t|)$ rows `(id, K, D)` (with `id >= 0`, sentinel `-1`), and preallocated history capacity $H$ ($O(N + H)$ init), `LazyFreqUndo` supports both `append(row)` and `first(d)` in **deterministic worst-case $O(k^2)$** word operations per call, returning the exact earliest later event $t > d$ whose unordered top-$k$ set differs (or `None` if none has occurred yet). After $T$ appends, storage is $O(N + H + Tk^2)$ words (tight $\Theta(Tk^2)$ worst case).*
+
+**Proof.**  
+*Label reduction:* Identical 3-case partition as Theorems 4 and 5: for each winner $w \in W_t$ and loser $x \in L_t$ (descending $K$), stop at $K(x) \le D(w)$; emit sentinel `-1` alone if $D(x) > D(w)$; otherwise emit conditional label $x$. All emitted labels for $w$ at event $t$ are distinct and none equals $w$.
+
+*Shared-cell LRU slots & suffix lemma:* For each document $w$, maintain $k$ slots ordered most-recently-used first, each holding `(label, cell)` where `cell` is an initially empty mutable 1-element cell `[None]`. On event $t$'s distinct batch of $\le k$ labels for $w$, `_advance` marks the batch in `self.mark`, partitions the old $k$ slots into `used` (hits, keeping relative order) and `free` (untouched, keeping relative order), writes `(x, t)` into each hit's cell and replaces it with a fresh empty cell `[None]`, then for each remaining marked miss pops the **oldest** slot from the back of `free`, writes `(x, t)` into its cell, and installs a fresh empty cell `[None]`, placing `slots = used + free`. After processing $w$'s batch at event $d$, the snapshot saved in `history[d]` stores references to the current $k$ cells (never reordered or replaced in place).
+
+Fix any snapshot $S_0$ for $w$. By induction on subsequent events, until $k$ distinct labels occur strictly after $S_0$, if $j < k$ distinct labels have occurred so far, they occupy the $j$ front (most recently used) slots, each with its original $S_0$ cell permanently filled with its earliest post-$S_0$ timestamp, while the $k - j$ back slots remain untouched $S_0$ cells. When a batch at $t$ introduces $h_{\text{new}}$ resident new labels and $m$ non-resident new labels:
+- Resident new labels sit in the back untouched region (since they have not appeared since $S_0$), so processing hits first fills their original $S_0$ cells with `(x, t)` and swaps in fresh cells.
+- Already-seen repeats hit inside the front $j$ region and only fill fresh (non-$S_0$) cells.
+- Non-resident misses pop from the **back** of `free`, where all remaining untouched $S_0$ cells reside. Thus the first $\min(m, k - j - h_{\text{new}})$ misses fill the remaining untouched $S_0$ cells with `(x, t)`; any overflow misses only touch already-replaced fresh cells.
+
+After $k$ distinct labels have occurred post-$S_0$, all $k$ captured cells are permanently filled with $k$ distinct labels (none equal to $w$), each at its earliest post-$S_0$ timestamp. Because $|A_d| \le k$ and $w \in A_d$, at most $k - 1$ distinct labels can belong to $A_d$, so at least one captured cell carries a label outside $A_d$ (and sentinel `-1` is never in $A_d$). Taking the minimum timestamp among filled cells with `x not in A_d` over all $w \in A_d$ returns exact `first(d)` at every prefix.
+
+*Worst-case bounds:* Each `append` marks at most $k$ labels, scans at most $k$ losers, partitions $k$ slots, and saves $k$ snapshot references per winner ($O(k)$ per winner, **$O(k^2)$ deterministic worst case**). Each `first(d)` marks $A_d$, reads at most $k^2$ cells, and unmarks $A_d$ (**$O(k^2)$ deterministic worst case**). No operation scans past events, chases update chains, or clears an $N$-element array.
+
+*Tight $\Theta(Tk^2)$ space:* With $2k$ documents ($k$ winners, $k$ rivals) and linear bonus where every winner emits all $k$ rivals on every event, every append replaces and retains $k^2$ new cells ($\Theta(Tk^2)$ words). Empirically confirmed in `results/frequndo_4way_results.json` ($T=400, k=16$: `19,166.54 KB` vs `36.30 KB` forward and `26.91 KB` reverse; `191.67–267.19 B/Tk^2`). Conversely, sparse events with no emitted labels reuse existing `slots` lists with zero cell allocation. $\square$
+
+*Scope:* Shared cells eliminate the eager $\Omega(T)$ single-append output write (e.g., `r=100,000` simultaneous flips fill **one** shared cell), though enumerating all affected $d$ still costs $\Omega(T)$ output time. Replay from `first(d)` and live committed deletions remain outside the bound.
 
 ---
 
@@ -245,3 +272,15 @@ Summing across the $r$ seeds alone gives at least $r(k(k-1)+1)$ tests over $T = 
 | Real-corpus $k$ sweep (`SciFact`/`NFCorpus`, `k in {1,2,4,8,16}`) | `src/eval_freq_undo_online.py` | 7,650 | 0 |
 
 **Phase 3 totals (verified by script):** `83,044` verification/fuzz checks + `17,033` brute-force checks = **`100,077`** checks, `0` mismatches (`max visits / [T(k(k-1)+1)] = 0.433` on random/adversarial fuzzing). Separate **tightness validation** (`src/eval_freq_undo_online_tightness.py`, Proposition 5b): **`3,565`** `linear` + **`3,565`** `log1p` = **`7,130`** brute-force first-change comparisons, `0` mismatches, hitting **`98.12%–99.61%`** (`linear`) and **`96.79%–99.81%`** (`log1p`) of `T(k(k-1)+1)` at $r=512$. (Original standalone verification output is preserved separately in `results/frequndo_online_astra_results.txt`.)
+
+### Phase 4 Addendum: Online `FreqUndo-Lazy` & Controlled 4-Way Benchmark (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Slot-cache suffix invariant (`k=1,2,3`) | `src/verify_freq_undo_lazy.py` | 290,909 | 0 |
+| Theorem 6 exhaustive tied prefix queries (`k=2, T=5`) | `src/verify_freq_undo_lazy.py` | 116,640 | 0 |
+| Theorem 6 random prefix queries (6 bonus fns, `k in {1,2,4,8,16}`) | `src/verify_freq_undo_lazy.py` | 270,000 | 0 |
+| Theorem 6 tightness final queries (`linear` + `log1p`) | `src/verify_freq_undo_lazy.py` | 7,130 | 0 |
+| 4-way benchmark (`block`, `BEIR` x 3, `LoCoMo`/`LongMemEval`, `k` sweep) | `src/eval_freq_undo_4way.py` | 16,826 | 0 |
+
+**Phase 4 totals (verified by script):** `684,679` standalone/slot/prefix/tightness checks + `16,826` 4-way brute-force checks = **`701,505`** checks, `0` mismatches (plus `r=100,000` simultaneous-flip spike: `4` pending cells, `1` filled, `100,000` answers updated). (Original preserved captures: `results/frequndo_lazy_astra_results.txt`, `results/frequndo_lazy_astra_visits.txt`.)

@@ -286,3 +286,75 @@ Two independent $T = r + k + 1$ constructions (`3,565` brute-force first-change 
 ### Key Takeaway (Phase 3)
 
 Once `forward_idx_fair` pre-caches `read_docs[d]`, both corpora cross over consistently between `k=4` and `k=8` (`rev` wins at `k=1..2`, ties near `k=4`, loses at `k=8..16`). `OnlineFreqUndo` closes the theoretical gap cleanly (**online**, tight $\Theta(Tk^2)$ worst-case membership tests, `98.36x` faster than identical-path inline forward on `T=2,400` block worst case), while paying `~2x` Python `OrderedDict` constant overhead and **`2.18x–2.56x`** peak memory vs forward across the 8 `k=4` real-corpus rows (up to `3.89x` at `scifact k=16`), plus possible `O(T)` single-append spikes.
+
+---
+
+## Priority 11 (Phase 4 Addendum): `FreqUndo-Lazy` & Controlled 4-Way Benchmark (`src/eval_freq_undo_4way.py` -> `results/frequndo_4way_results.json`)
+
+Benchmarks all four cumulative-frequency exact indexers on identical precomputed top-$2k$ shortlist rows (`gc.collect()` + warmup + `7` repeats; `5` for `T>=1,200`), keeping all Phases 1-3 result files unchanged. Verification totals: **`684,679`** checks in `src/verify_freq_undo_lazy.py` + **`16,826`** brute-force checks in `src/eval_freq_undo_4way.py` = **`701,505`** checks, `0` mismatches.
+
+*Provenance:* Core `LazyFreqUndo` preserved verbatim from `FreqUndoLazy.zip` (`docs/FREQUNDO_LAZY_NOTE.md`, `results/frequndo_lazy_astra_results.txt`, `results/frequndo_lazy_astra_visits.txt`).
+
+### 1. Synthetic Block Worst Case (`k=2`, `4`-way)
+
+| T | Fwd Idx (ms) | Rev Dense (ms) | Eager (ms) | Lazy Build (ms) | Lazy + 100% Qry (ms) | Fwd/Rev | Fwd/Eager | Fwd/Lazy_b | Peak KB (Fwd / Rev / Eager / Lazy) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 30 | 0.2170 | 0.0783 | 0.1272 | 0.0876 | 0.1200 | 2.77x | 1.71x | 2.48x | 13.00 / 1.91 / 12.34 / 11.69 |
+| 120 | 1.8090 | 0.1892 | 0.3523 | 0.2436 | 0.3391 | 9.56x | 5.13x | 7.43x | 42.60 / 2.22 / 40.32 / 37.99 |
+| 300 | 9.5665 | 0.4230 | 0.7138 | 0.5655 | 0.8062 | 22.62x | 13.40x | 16.92x | 86.15 / 4.29 / 104.77 / 92.97 |
+| 600 | 32.3271 | 0.7961 | 1.2134 | 1.1195 | 1.5432 | 40.61x | 26.64x | 28.88x | 192.89 / 10.74 / 214.86 / 187.70 |
+| 1,200 | 135.0154 | 1.5439 | 2.8691 | 2.1538 | 3.0885 | 87.45x | 47.06x | 62.69x | 357.14 / 21.69 / 432.60 / 375.21 |
+| 2,400 | 533.1096 | 3.1706 | 5.4366 | 4.4225 | 6.1857 | **168.14x** | **98.06x** | **120.54x** | 782.98 / 42.00 / 870.71 / 748.64 |
+
+### 2. Simultaneous-Flip Spike (`Eager` vs `Lazy`, `k=2`)
+
+| r (changed answers) | Eager `max` (us) | Eager `p50` (us) | Eager `max/p50` | Lazy `max` (us) | Lazy `p50` (us) | Lazy Query `p50` (us) | Peak KB (Eager / Lazy) |
+|---:|---:|---:|---:|---:|---:|---:|---|
+| 500 | 182.0 | 1.0 | 182.0x | 51.9 | 0.8 | 0.6 | 224.06 / 104.32 |
+| 2,000 | 926.4 | 1.3 | 712.6x | 55.0 | 1.0 | 0.6 | 908.21 / 408.59 |
+| 10,000 | 3,965.9 | 1.0 | **3,965.9x** | 419.0 | 1.1 | 0.8 | 4,289.21 / 2,033.59 |
+
+*(At `r=100,000` in `src/verify_freq_undo_lazy.py`, `LazyFreqUndo` held `4` pending cells and updated all `100,000` answers by filling `1` shared cell.)*
+
+### 3. Dense $\Theta(Tk^2)$ Space Witness (`2k` docs, `T=400`)
+
+| k | `Tk^2` | Fwd (KB) | Rev (KB) | Eager (KB) | Lazy (KB) | Lazy `B/Tk^2` |
+|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 1,600 | 32.36 | 9.09 | 14.07 | 417.49 | 267.19 |
+| 4 | 6,400 | 32.38 | 9.75 | 15.50 | 1,366.50 | 218.64 |
+| 8 | 25,600 | 34.00 | 13.47 | 22.19 | 5,001.61 | 200.06 |
+| 16 | 102,400 | 36.30 | 26.91 | 42.49 | **19,166.54** | 191.67 |
+
+### 4. Real Corpora (`BEIR` x 3 embeddings, `LoCoMo`, `LongMemEval`, `k=4`)
+
+| Dataset / Embedding | Fwd (ms) | Rev (ms) | Eager (ms) | Lazy Build (ms) | Lazy + 100% Qry (ms) | Peak KB (Fwd / Rev / Eager / Lazy) |
+|---|---:|---:|---:|---:|---:|---|
+| `scifact/bge-small-en-v1.5` | **0.6916** | 0.9097 | 1.5126 | 1.6455 | 1.8641 | 99.07 / 184.66 / 268.21 / 352.55 |
+| `scifact/multilingual-e5-small` | **0.6860** | 0.9025 | 1.5336 | 1.4823 | 1.7481 | 75.28 / 171.07 / 195.83 / 295.36 |
+| `scifact/all-MiniLM-L6-v2` | **0.6208** | 0.7824 | 1.2656 | 1.5039 | 1.7388 | 136.06 / 170.95 / 309.03 / 373.72 |
+| `nfcorpus/bge-small-en-v1.5` | **0.6806** | 0.7820 | 1.4297 | 1.4409 | 1.6370 | 89.50 / 138.19 / 233.98 / 293.76 |
+| `nfcorpus/multilingual-e5-small` | **0.6686** | 0.8077 | 1.4272 | 1.3919 | 1.6217 | 67.43 / 128.30 / 171.26 / 248.19 |
+| `nfcorpus/all-MiniLM-L6-v2` | **0.6786** | 0.8263 | 1.3100 | 1.5163 | 1.7494 | 125.14 / 136.87 / 291.17 / 336.01 |
+| `locomo` (`N=5,879, T=96`) | **0.5207** | 0.7914 | 1.1625 | 1.4252 | 1.5493 | 89.86 / 190.92 / 238.62 / 306.66 |
+| `longmemeval` (`N=10,864, T=96`) | **0.4869** | 0.9119 | 1.1515 | 1.5608 | 1.6616 | 97.38 / 309.37 / 254.20 / 393.69 |
+
+### 5. Real-Corpus `k` Sweep (`T=256`, `bge-small-en-v1.5`)
+
+| Dataset | k | Fwd (ms) | Rev (ms) | Eager (ms) | Lazy Build (ms) | Lazy + 100% Qry (ms) | Peak KB (Fwd / Rev / Eager / Lazy) |
+|---|---:|---:|---:|---:|---:|---:|---|
+| `scifact` | 1 | 0.5562 | **0.5359** | 0.7454 | 0.7610 | 0.8666 | 106.84 / 142.31 / 193.94 / 161.05 |
+| `scifact` | 2 | 0.8180 | **0.7966** | 1.2844 | 1.3126 | 1.5252 | 127.67 / 166.32 / 274.02 / 253.28 |
+| `scifact` | 4 | **1.3518** | 1.5425 | 2.7316 | 2.7378 | 3.2120 | 161.88 / 214.82 / 421.79 / 528.95 |
+| `scifact` | 8 | **2.4220** | 2.9948 | 5.5600 | 6.6488 | 8.3390 | 253.28 / 336.07 / 733.32 / 1,321.21 |
+| `scifact` | 16 | **3.6952** | 6.2695 | 11.4473 | 16.6110 | 22.8026 | 354.02 / 691.83 / 1,418.76 / 3,559.88 |
+| `nfcorpus` | 1 | 0.5603 | **0.5225** | 0.7418 | 0.7212 | 0.8276 | 93.02 / 103.42 / 161.23 / 130.77 |
+| `nfcorpus` | 2 | 0.8401 | **0.7783** | 1.2292 | 1.1900 | 1.3799 | 109.20 / 119.89 / 213.86 / 207.25 |
+| `nfcorpus` | 4 | **1.2693** | 1.4194 | 2.5300 | 2.3606 | 2.9012 | 139.27 / 158.92 / 334.62 / 439.46 |
+| `nfcorpus` | 8 | **2.1900** | 2.7062 | 4.8549 | 5.4093 | 6.7590 | 223.57 / 251.89 / 601.35 / 1,050.93 |
+| `nfcorpus` | 16 | **3.8334** | 5.2371 | 9.9114 | 13.8083 | 18.0816 | 319.38 / 529.23 / 1,154.48 / 2,834.83 |
+
+### 4-Way Synthesis
+
+- **Practical default on typical real corpora (`k=4..16`):** original forward `FreqUndo` wins **8/8** `k=4` rows and both `k=8, 16` rows in both build time and peak memory.
+- **Offline worst-case winner:** `FreqUndo-Reverse` (`168.14x` vs forward at `T=2,400`, `42.00 KB` peak).
+- **Online strict per-call SLA winner:** `FreqUndo-Lazy` eliminates the $\Omega(T)$ eager single-append spike (`max=51.9-55.0 us` at `r=500..2,000` vs eager `182.0-926.4 us`, `419.0 us` vs `3,965.9 us` at `r=10,000`, `qry_p50=0.6-0.8 us`), beating `eager` on the block worst case (`4.42` vs `5.44 ms`), at the real cost of **`2.69x–4.04x`** memory at `k=4`, `8.9x–10.1x` at `k=16`, and **`528x–712x`** on the dense $\Theta(Tk^2)$ space witness (`19.2 MB` at `T=400, k=16`).
