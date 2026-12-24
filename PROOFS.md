@@ -150,7 +150,7 @@ When document identifiers are arbitrary or sparse ($N \gg Tk$), `first_changes_c
 
 **Remark (Algorithmic boundaries).** `FreqUndo-Reverse` is **offline**: it requires a completed trace (or reverse pass over stored shortlist rows). Bounds exclude original retrieval, shortlist extraction (`O(T \cdot |C_t| \log |C_t|)` if not already cached), suffix replay after the cut, and online maintenance after live deletions. Unlike forward `FreqUndo` (Proposition 2b), it eliminates the $\Theta(T^2)$ worst case for fixed $k$; unlike `ReadUndo` (Theorem 1), it handles arbitrary non-decreasing cumulative frequency rules without overwrite-reset semantics.
 
-### 6-Way Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
+### 8-Variant Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
 
 | Algorithm | Family | Mode | Build / Append Time | Query `first(d)` | Auxiliary Space | Practical Role |
 |---|---|---|---|---|---|---|
@@ -160,7 +160,9 @@ When document identifiers are arbitrary or sparse ($N \gg Tk$), `first_changes_c
 | `FreqUndo-Reverse` compact (Thm 4) | Cumulative $f(c)$ | Offline | $O(Tk^2)$ expected (incl. remap) | $O(1)$ | $O(Tk^2)$ | Cuts memory `2.7x–3.9x` when $N \gg Tk$ |
 | `FreqUndo-Online` (Thm 5, Prop 5b) | Cumulative $f(c)$ | Online eager | $O(Tk^2)$ expected amort. (tight $\Theta(Tk^2)$ tests; $\Omega(T)$ spike) | $O(1)$ | $O(Tk + Uk) \le O(Tk^2)$ | Online eager without quadratic total |
 | `FreqUndo-Lazy` (Thm 6) | Cumulative $f(c)$ | Online lazy | **$O(k^2)$ deterministic worst case / append** | **$O(k^2)$ deterministic** | $O(N + H + Tk^2)$ (tight $\Theta(Tk^2)$) | Strict per-append & per-query bound; high dense memory |
-| `FreqUndo-Archive` (Thm 7) | Cumulative $f(c)$ | Online lazy + compaction | **$O(k^2)$ deterministic** (default $L \le 2$) | **$O(k^2)$ deterministic** | $O(N + H + M + \min(Mk, Uk^{3/2}))$ | Preserves both $O(k^2)$ bounds while cutting dense repeated-winner memory up to `9.65x` |
+| `FreqUndo-Archive` (Thm 7) | Cumulative $f(c)$ | Online lazy + compaction | **$O(k^2)$ deterministic** (default $L \le 2$) | **$O(k^2)$ deterministic** | $O(N + H + M + \min(Mk, Uk^{3/2}))$ | Cuts repeated-winner memory up to `9.65x`; loses under high churn |
+| `FreqUndo-Budget` $B=k$ (Thm 8) | Cumulative $f(c)$ | Online lazy + budget | **$O(k^2)$ deterministic** | **$O(k^2)$ deterministic** | $O(N + H + Tk + P)$ | Cuts high-churn memory ~`12x` vs Archive; $\Theta(Tk^2)$ on alternating rivals |
+| `FreqUndo-Budget` $B=k^2$ (Thm 8, Prop 8b) | Cumulative $f(c)$ | Online lazy + budget | **$O(k^2)$ deterministic** | $O(k^3)$ (tight $\Omega(k^3)$) | **Unconditional $O(N + H + Tk)$** | Linear history on every trace; trades worst-case lookup ($k^3$) |
 
 ---
 
@@ -250,6 +252,43 @@ Then advance $w$'s lazy slots via Theorem 6, store the new `[w, slots]` entry in
 
 ---
 
+## 6f. Theorem 8 (`FreqUndo-Budget`: Parameterized $O(k^2)$ / $O(kB)$ / $O(Tk + kP/B)$ Trade-Off) & Proposition 8b
+
+*Provenance:* Integrated verbatim from the independent prototype preserved in `docs/FREQUNDO_BUDGET_NOTE.md` (`FreqUndoBudget.zip`, 24 December 2026) and implemented in `src/freq_undo_budget.py`.
+
+**Theorem 8 (`FreqUndo-Budget`, bounded raw scan between lazy checkpoints).** *Let $T \le H$, $k \ge 1$, $M = \sum_{t=0}^{T-1}|W_t| \le Tk$, and fix an integer budget $B \in [k, k^2]$. Under the dense-ID word model of Theorem 6 (distinct IDs in $[0, N)$, precomputed top-$\min(2k, |C_t|)$ rows `(id, K, D)`, `id >= 0`, sentinel `-1`, preallocated `history` of capacity $H$, sequential calls), `BudgetFreqUndo(n, k, H, B)` maintains:*
+- *Initialization:* $O(N + H)$ words and time (`self.mark` length $N+1$, `self.slots` and `self.tail` length $N$, `self.history` length $H$).
+- *Worst-case `append(row)`:* deterministic **$O(k^2)$** word operations (independent of $B$).
+- *Worst-case `first(d)`:* deterministic **$O(kB)$** word operations.
+- *Live space (including directories):* **$O\bigl(N + H + Tk + k \sum_w \lfloor P_w / B \rfloor\bigr) \le O(N + H + Tk + kP/B)$**, where $P = \sum_w P_w$ is the sum of non-terminal scan charges `max(1, b - a)` defined below ($P \le (k-1)(M - U) \le Tk(k-1)$).
+
+In particular:
+- **`Budget B = k^2` (`BudgetFreqUndo` default):** $O(k^2)$ `append`, $O(k^3)$ `first(d)`, and **unconditional $O(N + H + Tk)$** live space (history term $O(Tk)$ for every trace).
+- **`Budget B = k` (`QuadraticTimeFreqUndo`):** $O(k^2)$ `append`, $O(k^2)$ `first(d)`, and $O(N + H + Tk + P)$ live space (linear history whenever $P = O(Tk)$).
+- **Two-appearance winners:** If every winner appears at most twice, each winner emits at most one non-terminal batch with charge $\le k - 1 < B$, creating **zero checkpoints** and giving $O(Tk)$ history space even at $B = k$ and large $P$.
+
+**Proof.**  
+*Prefix sharing & terminal collapse:* Fix any event $t$ and winner $w \in W_t$. Scanning the at most $k$ losers in descending original key $K$ and stopping when $K(x) \le D(w)$ yields a prefix of the shared per-event loser-ID tuple `ids`. If any scanned loser has $D(x) > D(w)$ (unconditional flip) or if $k$ distinct conditional losers are emitted (forced flip since $w \in A_d$ and $|A_d| \le k$ cannot contain all $k$ losers), the batch collapses to a single terminal record `(t, (), 0, 0, 0, None, None)`. Any active `self.slots[w]` from an earlier checkpoint receives sentinel `-1` via `_advance(w, [-1])` and is then dropped (`self.slots[w] = None`); by Theorem 6's suffix lemma, every earlier checkpoint with fewer than $k$ distinct post-checkpoint labels captures `(-1, t)` (and any checkpoint that already saw $k$ distinct labels is already decided outside $A_d$). Notice for $k = 1$, every nonempty batch is immediately terminal (`size == 1 == k`).
+
+*Shared tail links & interval trimming:* Each winner $w$ maintains `state = (link, spent, prev_ids, prev_width)`, where `link = [None]` is a single mutable tail cell. First appearances create an empty state (no older omission contains $w$). Zero-label events reuse `link`. The next nonempty batch writes one record through `link[0]` and installs a fresh `nxt = [None]`. For a non-terminal conditional batch $L$ (`size < k`) following a non-terminal batch $R$ (`prev_ids[:prev_width]`) for the same winner since the last terminal reset, `_span` marks $R$, trims the longest prefix and suffix of $L$ contained in $R$, and stores `[a, b)` covering every label of $L$ outside $R$ (or `[0, size)` if no $R$ exists). It charges `max(1, b - a)` to `spent` (and to $P_w$). Note `prev_ids` can be retained across a checkpoint because a query starting after a checkpoint always executes `initial=True` and scans its first batch in full.
+
+*Checkpointing:* If `self.slots[w]` is already active, `_advance(w, ids[:size])` updates it with the **full** untrimmed batch (never the trimmed interval). Once `spent >= B`, the record attaches `checkpoint = self.slots[w]` (initializing an empty $k$-slot cache if `None`), sets `nxt = None` to terminate the raw chain, and resets `spent = 0`. (On terminal collapse, `spent = 0` discards partial credit $< B$, so actual checkpoints satisfy $\le \sum_w \lfloor P_w / B \rfloor$.)
+
+*Correctness:* For any omission $d$ and winner $w \in A_d$, `first(d)` marks $A_d$ and walks from the tail captured at $d$. The first nonempty batch (`initial=True`) scans `[0, size)` in full. Reaching any later batch along the chain proves every label of the preceding non-terminal batch $R$ lies in $A_d$ (even across intervening zero-label events for $w$), so checking only `[a, b)` finds an outside label if and only if `[0, size)` contains one. Encountering a terminal record (`size == 0`) or an attached `checkpoint` (verified by Theorem 6's suffix lemma, since the cache saw every full batch strictly after the checkpoint) returns the exact minimum hit time for $w$. Taking the minimum over $w \in A_d$ (breaking early when `t >= best`) is exact at every prefix.
+
+*Complexity:*
+- `append`: One tuple `ids` of length $\le k$ is shared across all winners in event $t$. Per winner: loser scan ($\le k$), `_span` ($O(k)$), optional `_advance` ($O(k)$), and at most one checkpoint capture ($O(k)$) give $O(k)$ per winner and **$O(k^2)$ worst case** per append (independent of $B$).
+- `first(d)`: For each winner $w \in A_d$, the raw chain stops at the first checkpoint (or terminal/empty tail). Every skipped node advances `spent` by at least `max(1, b - a) >= 1`, so there are $< B$ nodes before the crossing batch, with total raw label checks $< B$ plus $\le k$ for the initial full scan, $\le k$ for the crossing batch, and $\le k$ for the checkpoint. Hence $O(B + k) = O(B)$ per winner and **$O(kB)$ worst case** overall.
+- Space: Event tuples `ids` ($\le k$ words each, shared per event), winner arrays, mutable `link` cells, and chain records occupy $O(Tk)$ words total. Each checkpoint and its single active `self.slots[w]` hold $O(k)$ words (no cell references any earlier snapshot). Since each checkpoint consumes $\ge B$ disjoint charge units, total checkpoint/cache space is $O(k \sum_w \lfloor P_w / B \rfloor) \le O(kP/B)$, plus $O(N + H)$ directories. $\square$
+
+**Proposition 8b (Matching $\Omega(kB)$ traversal lower bound and $B=k$ space witness).** *For odd $k \ge 3$ and any $B \in [k, k^2]$, there exists a realizable linear-bonus history (static relevance offsets determined strictly from original counts) on which `BudgetFreqUndo(n, k, H, B)` executes exactly $k \cdot h \cdot \lceil B / h \rceil = \Theta(kB)$ raw label checks in `first(0)` before reaching checkpoints, where $h = (k - 1)/2$. Furthermore, for even $k$ and $B = k$, alternating two disjoint $\approx k/2$-rival halves across a fixed $k$-winner group triggers a fresh checkpoint every two events, yielding $\Theta(Tk^2)$ live space for `QuadraticTimeFreqUndo`.*
+
+**Proof sketch.** Seed event $0$ with $A_0 = \{0, \dots, k-1\}$. For each $w \in A_0$ separately, run $\lceil B / h \rceil$ events in which $w$ wins alongside $k - 1$ strong fillers (original key $3$, decremented key $2$ once count $\ge 1$, or $3$ on first win), $w$ has $(1, 0)$, and conditional losers alternate between two disjoint $h$-element subsets of $A_0 \setminus \{w\}$ with $(0.5, -0.5)$. Because adjacent batches are disjoint, `_span` performs no trimming (`b - a = h`), every batch lies inside $A_0$ so `first(0)` remains `None`, and each winner inspects $h \cdot \lceil B / h \rceil$ raw labels before checkpointing (`src/stress_freq_undo_budget.py`: at $k=65$, `6,240` checks at $B=k$ and `276,640` at $B=k^2$). A final zero-count rival triggers the checkpoint. $\square$
+
+*Scope:* Proposition 8b lower-bounds this specific traversal; it does not rule out a different data structure achieving unconditional $O(Tk)$ space with $O(k^2)$ `append` and $O(k^2)$ `first(d)` simultaneously (that question remains open).
+
+---
+
 ## 7. Empirical Verification Summary
 
 ### Core Suite (Frozen Phase 1, Unchanged)
@@ -322,3 +361,17 @@ Then advance $w$'s lazy slots via Theorem 6, store the new `[w, slots]` entry in
 | 5-way real-corpus brute-force checks (`BEIR` x 3 + `LoCoMo`/`LongMemEval` + `k` sweep) | `src/eval_freq_undo_5way.py` | 3,502 | 0 |
 
 **Phase 5 totals (verified by script):** `512,604` full-replay checks + `214,944` reranking stress checks + `3,502` real-corpus brute-force spot checks = **`731,050`** checks, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `4` pending cells, `1` filled, and exact 5-way agreement across `churn_sweep` and `block_worstcase`). (Original preserved captures: `results/frequndo_archive_astra_results.txt`, `results/frequndo_archive_astra_stress.txt`, `results/frequndo_archive_astra_bench.txt`.)
+
+### Phase 6 Addendum: Online `FreqUndo-Budget` & Controlled 7-Way Real-Corpus Benchmark (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Theorem 8 tied prefix queries (per endpoint; run on both $B=k^2$ and $B=k$) | `src/verify_freq_undo_budget.py` | 116,640 | 0 |
+| Theorem 8 random prefix queries (per endpoint) | `src/verify_freq_undo_budget.py` | 270,000 | 0 |
+| Theorem 8 long prefix queries (per endpoint) | `src/verify_freq_undo_budget.py` | 118,834 | 0 |
+| Theorem 8 tightness final queries (`linear` + `log1p`, per endpoint) | `src/verify_freq_undo_budget.py` | 7,130 | 0 |
+| Direct one-step reranking stress ($B \in \{k^2, 2k, k\}$) | `src/stress_freq_undo_budget.py` | 214,944 | 0 |
+| Prop 8b matching query adversary ($k \in \{5,9,17,33,65\}$, both endpoints) | `src/stress_freq_undo_budget.py` | 10 traces (`30..276,640` checks) | exact $k h \lceil B/h \rceil$ |
+| 7-way real-corpus brute-force checks (BEIR x 3 + Conv + $k$-sweep + `T=1,000` probe) | `src/eval_freq_undo_7way.py` | 5,500 | 0 |
+
+**Phase 6 totals (verified by script):** `512,604` full-replay checks **per endpoint** (`1,025,208` across both endpoints) + `214,944` reranking stress checks + `5,500` real-corpus brute-force spot checks (`762` BEIR + `190` conversational + `2,550` $k$-sweep + `1,998` `T=1,000` probe) = **`733,048` per-endpoint** / **`1,245,652` across both endpoints**, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `2` pending cells, `1` filled, and exact 7-way agreement on `synthetic_sweep`, `alternating_scaling`, and `block_worstcase`). (Original preserved captures: `results/frequndo_budget_astra_results.txt`, `results/frequndo_budget_astra_stress.txt`, `results/frequndo_budget_astra_bench.txt`.)

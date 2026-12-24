@@ -1,0 +1,12 @@
+Tied prefix queries 116640
+Random prefix queries 270000
+Long prefix queries 118834
+Tightness final queries linear 3565
+Tightness final queries log1p 3565
+Spike r=100, distinct pending cells=2, filled=1, changed answers=100
+Spike r=100, distinct pending cells=2, filled=1, changed answers=100
+Spike r=2000, distinct pending cells=2, filled=1, changed answers=2000
+Spike r=2000, distinct pending cells=2, filled=1, changed answers=2000
+Spike r=100000, distinct pending cells=2, filled=1, changed answers=100000
+Spike r=100000, distinct pending cells=2, filled=1, changed answers=100000
+All checks passed

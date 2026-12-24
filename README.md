@@ -12,6 +12,7 @@ This repository introduces:
 - **`FreqUndo-Online` (`Theorem 5` & `Proposition 5b`, online eager):** Tracks per-rival LRU-$k$ cursors over live active omissions, eliminating the quadratic worst case **online** (append-only) with tight $\Theta(Tk^2)$ worst-case membership tests ($\le T(k(k-1)+1)$; at $r=512$, `linear` hits `98.12%–99.61%` and concave `0.1*log1p` hits `96.79%–99.81%`), $O(Tk^2)$ expected amortized total time, $O(1)$ lookup, and $O(Tk + Uk) \le O(Tk^2)$ live space.
 - **`FreqUndo-Lazy` (`Theorem 6`, online lazy):** Shares immutable snapshot references to mutable LRU cells, giving **deterministic worst-case $O(k^2)$ `append` and $O(k^2)$ `first(d)`** under dense IDs and preallocated capacity $H$, eliminating the $\Omega(T)$ eager single-append spike at a tight $\Theta(Tk^2)$ worst-case storage trade-off.
 - **`FreqUndo-Archive` (`Theorem 7`, online lazy with progressive compaction):** Adds a $k$-entry per-winner ring and radix-$\lceil\sqrt{k}\rceil$ boundary checkpoints ($L \le 2$), preserving deterministic worst-case **$O(k^2)$ `append` and $O(k^2)$ `first(d)`** while reducing live history space to $O(Tk + Uk^{3/2})$ (cutting `Lazy` peak memory up to `9.65x` when winners repeat; still $O(Tk^2)$ in the unrestricted worst case).
+- **`FreqUndo-Budget` (`Theorem 8` & `Proposition 8b`, parameterized lazy + scan budget):** Shares per-event loser tuples, mutable tail links, and interval-trimmed scans, checkpointing only after charge $B \in [k, k^2]$: deterministic **$O(k^2)$ `append`**, **$O(kB)$ `first(d)`** (matching $\Omega(kB)$ traversal lower bound), and **$O(N + H + Tk + kP/B)$** space. `B=k` cuts high-churn memory `11.99x` vs `Archive`; `B=k^2` achieves **unconditional $O(Tk)$ history space** (trading `O(k^3)` worst-case lookup) and beats `Archive` by `4.75x-5.40x` in peak memory on real `k=16` corpora.
 - **Multi-read & sequential bounds (`Theorem 3`, `Corollary 1`):** Exact generalization to conversation deletion ($m$ reads, $(m+1)k$ shortlist) and live sequential deletions with incremental shortlist refresh.
 
 ## Verification Summary
@@ -40,6 +41,8 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 5 addendum (`FreqUndo-Archive` & controlled 5-way benchmark, kept separate; `src/verify_freq_undo_archive.py`, `src/stress_freq_undo_archive.py`, `src/eval_freq_undo_5way.py`):* **`512,604`** full-replay checks + **`214,944`** direct one-step reranking checks + **`3,502`** real-corpus brute-force checks = **`731,050`** checks, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `4` pending cells, `1` filled).
 
+*Phase 6 addendum (`FreqUndo-Budget` & controlled 7-way real-corpus benchmark, kept separate; `src/verify_freq_undo_budget.py`, `src/stress_freq_undo_budget.py`, `src/eval_freq_undo_7way.py`):* **`512,604`** full-replay checks per endpoint (`1,025,208` both endpoints) + **`214,944`** reranking stress checks + **`5,500`** real-corpus brute-force checks = **`733,048` per-endpoint / `1,245,652` total**, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `2` pending cells, `1` filled, and exact matching lookup adversary counts up to `k=65`).
+
 ## Headline Findings
 
 - **Displacement persists at strong dense retrieval quality (`BAAI/bge-small-en-v1.5`):**
@@ -52,7 +55,7 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 - **Honest systems trade-offs:**
   - **Low deletion rates & sequential live streams:** zero-index on-demand scanning beats prebuilt `ReadUndo` on total amortized cost at low deletion rates (`f=0.1%-5%`) and on back-to-back sequential deletions (`2.99-4.66 ms/del` vs `8.27-13.97 ms/del` incremental patch and `4.70-5.00 ms/del` full replay).
   - **Multi-read crossover (`4,000` trials):** hybrid scanning beats full replay on contiguous `m=1-2` (`1.02x-2.48x`) and scattered `m=1-16` (`1.00x-2.32x`), while contiguous `m>=4` flips to `0.64x-0.93x` (switch straight to vectorized replay).
-  - **`FreqUndo` 5-way trade-off (`results/frequndo_4way_results.json`, `results/frequndo_5way_results.json`):** on the $\Theta(T^2)$ block worst case (`T=2,400, k=2`), `Rev` is `215.59x` faster than `forward` (`2.50 ms`, `42 KiB`), `Lazy` is `178.13x` (`3.03 ms` build), `Eager` is `132.95x` (`4.06 ms`), and `Archive` is `75.11x` (`7.18 ms`, `725 KiB`) vs `forward` (`539.11 ms`). On simultaneous-flip spikes (`r=10,000`), flip-event latency stays flat for `Lazy` (`15.1 us`) and `Archive` (`20.2 us`) vs `3,903.4 us` `eager`. On the repeated-winner synthetic witness (`U=2k, T=400`), `Archive` cuts `Lazy` peak memory **`1.55x-9.65x`** (`19,152.5 -> 1,984.8 KiB` at `k=16`) and `lookup_all` **`4.79x`**. On low-reuse real corpora (`k=4`, `M/U=1.23-3.48`), however, `Archive` uses **`18.6%-44.1%` MORE peak memory** than `Lazy` (`0.69x-0.84x`), only breaking even at **`M/U=5.43`** (`nfcorpus T=256, k=16`, `1.00x`), and **original forward `FreqUndo` wins all 8/8 `k=4` rows** in build time (`0.297-0.453 ms`) and memory (`67.4-136.1 KiB`).
+  - **`FreqUndo` 7-way trade-off (`results/frequndo_5way_results.json`, `results/frequndo_7way_results.json`):** on the $\Theta(T^2)$ block worst case (`T=2,400, k=2`), `Rev` is `199.17x` faster than `forward` (`2.72 ms`, `42 KiB`), `Lazy`/`Eager` `~125x`, `Budget B=k^2` `103.26x`, `Budget B=k` `98.48x`, and `Archive` `61.93x` vs `forward` (`541.59 ms`). On simultaneous-flip spikes (`r=10,000`), flip-event latency stays flat at **`5.4 us` (`B=k^2`), `7.4 us` (`B=k`), `14.8 us` (`Lazy`), `19.7 us` (`Archive`)** vs **`9,311.2 us` (`Eager`)**. On high-churn synthetic (`T=400, k=16`), `Budget B=k` uses **`11.99x` less** peak memory than `Archive` (`17,899.7 -> 1,493.4 KiB`). **On real corpora, `Budget` closes the gap:** across all 8 `k=4` rows `B=k^2` fires `0` checkpoints, checks `0.19-0.46` mean raw labels/query, cuts `Archive` peak memory `1.70x-2.56x`, and matches or beats `forward` build time on `4/8` rows; at `k=16` (`T=256`) it cuts `Archive` peak memory **`5.40x`** (`SciFact`) / **`4.75x`** (`NFCorpus`); and on `T=1,000` uniform/Zipfian real streams it beats `forward` build time on `3/6` rows (up to `1.49x` faster) while narrowing peak memory to **`+3.7%` over `forward`** (`nfcorpus zipf w=0.3`). Original `forward` still uses the least peak memory across all real rows (`1.04x-3.42x` smaller; `longmemeval`'s `O(N)` dense arrays dominate at `N=10,864`).
 - **Downstream LLM answer impact (`results/llm_eval_summary.json`, Kaggle dual-T4):**
   - *Conditional on displacement (`beir_displaced`, `n=56` unique queries):* `Qwen2.5-1.5B` `16/56` exact diffs (`8` abstention flips); `Qwen2.5-7B` `8/56` (`2` abstention flips); `Mistral-7B-v0.3` `39/56` (`6` abstention flips); `Phi-3.5-mini` `42/56` (`4` abstention flips).
   - *Conditional on displacement (`conv_displaced`, `n=11`):* unanimous 3/3-family flip on `LoCoMo` (`"What did John do to help his community last year in his hometown?"`): **5K charity run for veterans** (`== ReadUndo`) vs **renovating a rundown community center** (oracle local restore).
@@ -75,7 +78,8 @@ readundo/
 │   ├── FREQUNDO_ONLINE_NOTE.md            # Independent online LRU-cursor addendum (provenance)
 │   ├── FREQUNDO_LAZY_NOTE.md              # Independent online lazy shared-cell addendum (provenance)
 │   ├── FREQUNDO_ARCHIVE_NOTE.md           # Independent online archive compaction addendum (provenance)
-│   └── FREQUNDO_ARCHIVE_PROOF_REVIEW.md   # Six proof/reporting corrections applied in Phase 5
+│   ├── FREQUNDO_ARCHIVE_PROOF_REVIEW.md   # Six proof/reporting corrections applied in Phase 5
+│   └── FREQUNDO_BUDGET_NOTE.md            # Independent parameterized scan-budget addendum (provenance)
 ├── src/                                   # Main experiment scripts
 │   ├── eval_real_embeddings.py            # BEIR SciFact & NFCorpus gate
 │   ├── bench_scale_and_cost.py            # Long histories (T=1k-5k), RAM, amortized cost
@@ -97,7 +101,11 @@ readundo/
 │   ├── freq_undo_archive.py               # Online ArchiveFreqUndo (O(k^2) + O(Tk+Uk^1.5) space)
 │   ├── verify_freq_undo_archive.py        # 512,604 full-replay + tightness + spike checks
 │   ├── stress_freq_undo_archive.py        # 214,944 direct one-step reranking checks
-│   └── eval_freq_undo_5way.py             # Controlled 5-way benchmark + reuse/churn sweep
+│   ├── eval_freq_undo_5way.py             # Controlled 5-way benchmark + reuse/churn sweep
+│   ├── freq_undo_budget.py                # Online BudgetFreqUndo (O(k^2)/O(kB)/O(Tk+kP/B))
+│   ├── verify_freq_undo_budget.py         # 512,604 full-replay checks/endpoint + spike
+│   ├── stress_freq_undo_budget.py         # 214,944 stress + matching Omega(kB) adversary
+│   └── eval_freq_undo_7way.py             # Controlled 7-way real-corpus + T=1,000 probe
 │   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
 │   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
 │   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
@@ -135,6 +143,9 @@ python src/eval_freq_undo_4way.py
 python src/verify_freq_undo_archive.py
 python src/stress_freq_undo_archive.py
 python src/eval_freq_undo_5way.py
+python src/verify_freq_undo_budget.py
+python src/stress_freq_undo_budget.py
+python src/eval_freq_undo_7way.py
 python src/eval_real_embeddings.py
 python src/bench_scale_and_cost.py
 python src/bench_real_vectordb.py

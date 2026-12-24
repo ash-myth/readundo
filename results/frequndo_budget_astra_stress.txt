@@ -1,0 +1,7 @@
+Prefix comparisons against direct one-step reranking 214944
+k raw_checks_at_B=k raw_checks_at_B=k_squared
+5 30 130
+9 108 756
+17 408 5032
+33 1584 36432
+65 6240 276640

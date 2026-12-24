@@ -436,3 +436,95 @@ Evaluates all five cumulative-frequency exact indexers (`forward`, `reverse_dens
 - **Low-reuse real corpora (negative result):** Across all 8 `k=4` real-corpus rows (`M/U = 1.23-3.48`, median retired pointers `1.4%-13.6%`), `Archive` uses **`18.6%-44.1%` MORE peak memory** than `Lazy` (`Lazy/Arch = 0.69x-0.84x`) and builds **`1.62x-1.91x` slower**. It only breaks even in peak memory at **`M/U = 5.43`** (`nfcorpus T=256, k=16`: `2,834.83 -> 2,821.12 KiB`, `13.71 KiB` saved, `1.0049x`), matching the theorem's $O(Tk + Uk^{3/2})$ regime.
 - **Practical default on real corpora (`k=4..16`):** original forward `FreqUndo` still wins **all 8/8** `k=4` rows in build time (`0.297-0.453 ms`) and memory (`67.43-136.06 KiB`), and all `k=4..16` sweep rows.
 - **Proof-review corrections applied (Phase 5):** all 6 issues documented in `docs/FREQUNDO_ARCHIVE_PROOF_REVIEW.md` were fixed in `PROOFS.md` and `docs/RESULTS.md` (Prop 2b sentinel & uniform `s(u)`, short-pool & `tau_0` notation, `max(0, c-1)` & 0-based dense IDs, Thm 6 seed/reuse/directory accounting, and the Phase 4 `2/4` `k=1..2` reporting fix + separate `flip_event_us`).
+
+---
+
+## Priority 13 (Phase 6 Addendum): `FreqUndo-Budget` & Controlled 7-Way Real-Corpus Benchmark (`src/eval_freq_undo_7way.py` -> `results/frequndo_7way_results.json`)
+
+Evaluates all seven cumulative-frequency exact indexers (`forward`, `reverse_dense`, `online_eager`, `online_lazy`, `online_archive`, `budget_k` [$B=k$], `budget_k2` [$B=k^2$]) on identical precomputed top-$2k$ shortlist rows (`7` repeats on short/medium streams, `5` on `T>=500`/`T>=1,200`), keeping all Phases 1-5 result files unchanged. Verification totals: **`512,604`** full-replay checks per endpoint (`src/verify_freq_undo_budget.py`, run on both $B=k^2$ and $B=k$) + **`214,944`** direct one-step reranking checks (`src/stress_freq_undo_budget.py`) + **`5,500`** real-corpus brute-force spot checks (`src/eval_freq_undo_7way.py`) = **`733,048` per-endpoint / `1,245,652` across both endpoints**, `0` mismatches.
+
+*Provenance:* Core `BudgetFreqUndo` and `QuadraticTimeFreqUndo` preserved verbatim from `FreqUndoBudget.zip` (`docs/FREQUNDO_BUDGET_NOTE.md`, `results/frequndo_budget_astra_results.txt`, `results/frequndo_budget_astra_stress.txt`, `results/frequndo_budget_astra_bench.txt`).
+
+### 1. Synthetic Churn / Reuse / 15-Rival / Alternating-Rival Sweep (`T=400`, `k in {4, 16}`, peak KiB)
+
+| k | Run | Width | `P` | Ckpt (`B=k` / `B=k^2`) | Term (`uncond`/`k_cond`) | Fwd | Lazy | Archive | Budget `B=k` | Budget `B=k^2` |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 4 | 2 | 4 | 0 | 0 / 0 | 0 / 796 | 275.4 | 1,205.2 | 1,503.3 | 380.0 | 378.1 |
+| 4 | 2 | 3 | 2,388 | 0 / 0 | 0 / 0 | 275.0 | 1,108.7 | 1,408.7 | 403.1 | 402.6 |
+| 4 | 399 | 4 | 0 | 0 / 0 | 0 / 1,592 | 33.7 | 1,365.6 | 476.1 | 407.7 | 407.7 |
+| 4 | 399 | 3 | 1,600 | 400 / 100 | 0 / 0 | 33.7 | 1,179.1 | 428.4 | 667.4 | 470.6 |
+| 4 | 399 | 0 (alt) | 3,184 | 796 / 196 | 0 / 0 | 33.7 | 992.5 | 474.3 | 1,016.6 | 555.9 |
+| 16 | 2 | 16 | 0 | 0 / 0 | 0 / 3,184 | 993.3 | 16,414.2 | 17,899.7 | **1,493.4** | **1,493.4** |
+| 16 | 2 | 15 | 47,760 | 0 / 0 | 0 / 0 | 993.3 | 16,041.0 | 17,526.5 | **1,490.2** | **1,490.2** |
+| 16 | 399 | 16 | 0 | 0 / 0 | 0 / 6,368 | 41.2 | 19,152.5 | 1,984.8 | **1,495.4** | **1,495.4** |
+| 16 | 399 | 15 | 6,592 | 400 / 16 | 0 / 0 | 41.2 | 18,406.3 | 1,930.4 | 2,653.1 | **1,573.0** |
+| 16 | 399 | 0 (alt) | 50,944 | 3,184 / 192 | 0 / 0 | 41.2 | 13,182.4 | 1,939.6 | 10,785.6 | 2,067.8 |
+
+*(On high churn `k=16, run=2, w=16`, `Budget B=k` uses **`11.99x` less** peak memory than `Archive` and **`10.99x` less** than `Lazy`. On alternating rivals `w=0`, `Budget B=k` hits $\Theta(Tk^2)$ space, scaling linearly with `T` at `k=16`: `T=200 -> 5,361.4 KiB`, `T=400 -> 10,785.6 KiB`, `T=800 -> 21,637.0 KiB` [`ckpt=1,584/3,184/6,384`], while `Budget B=k^2` stays **`5.27x` smaller** at `T=800` [`4,106.9 KiB`, `ckpt=384`] and `Archive` is `3,650.6 KiB`.)*
+
+### 2. Simultaneous-Flip Spike (`5` online variants, `flip_event_us` separate from `max_us`)
+
+| r | Eager `flip` / `max` (us) | Lazy `flip` / `max` (us) | Archive `flip` / `max` (us) | `Budget B=k` `flip` / `max` (us) | `Budget B=k^2` `flip` / `max` (us) |
+|---:|---:|---:|---:|---:|---:|
+| 500 | 211.1 / 211.1 | 5.8 / 7.7 | 14.4 / 114.4 | **4.4** / 7.7 | **3.2** / 3.6 |
+| 2,000 | 764.6 / 764.6 | 7.2 / 9.1 | 17.1 / 98.5 | **4.9** / 10.2 | **3.9** / 8.1 |
+| 10,000 | 9,311.2 / 9,311.2 | 14.8 / 131.7 | 19.7 / 69.2 | **7.4** / 17.2 | **5.4** / 14.8 |
+
+*(Both `Budget` endpoints keep `qry_p50_us = 0.6 us` across all three spike sizes.)*
+
+### 3. Block Worst Case (`k=2`, `7`-way)
+
+| T | Fwd (ms) | Rev (ms) | Eager (ms) | Lazy (ms) | Archive (ms) | `Budget B=k` Bld+Lkp (ms) | `Budget B=k^2` Bld+Lkp (ms) | Peak KiB (`Fwd` / `Rev` / `Bk` / `Bk^2`) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 300 | 9.39 | 0.27 | 0.50 | 0.33 | 1.03 | 0.69 + 0.41 | 0.74 + 0.44 | 86.6 / 4.7 / 108.9 / 101.5 |
+| 600 | 32.18 | 0.78 | 1.24 | 0.89 | 2.15 | 1.54 + 0.80 | 1.45 + 1.01 | 192.9 / 10.7 / 218.8 / 204.0 |
+| 1,200 | 138.01 | 1.46 | 2.62 | 1.94 | 4.83 | 2.97 + 1.54 | 3.16 + 2.34 | 357.1 / 21.7 / 437.6 / 407.9 |
+| 2,400 | 541.59 | 2.72 | 4.34 | 4.34 | 8.75 | 5.50 + 3.22 | 5.24 + 3.70 | 783.0 / 42.0 / 873.5 / 814.1 |
+
+*(At `T=2,400`: `Fwd/Rev = 199.17x`, `Fwd/Lazy = 124.82x`, `Fwd/Eager = 124.68x`, `Fwd/Bk2 = 103.26x`, `Fwd/Bk = 98.48x`, `Fwd/Arch = 61.93x`.)*
+
+### 4. Real Corpora (`BEIR` x 3 embeddings `T=128`, `LoCoMo`/`LongMemEval` `T=96`, `k=4`)
+
+| Dataset / Embedding | `M/U` | `P` med | Ckpt (`k`/`k^2`) | Raw/Qry (`mean`/`max`) | Build ms (`Fwd` / `Rev` / `Bk` / `Bk^2`) | Peak KiB (`Fwd` / `Lazy` / `Arch` / `Bk` / `Bk^2`) |
+|---|---:|---:|---:|---:|---|---|
+| `scifact/bge-small-en-v1.5` | 1.64 | 81.0 | 3.5 / **0.0** | 0.36 / 3 | 0.445 / 0.527 / 0.458 / **0.425** | 99.1 / 352.6 / 473.2 / 223.1 / 220.7 |
+| `scifact/multilingual-e5-small` | 2.96 | 86.0 | 4.0 / **0.0** | 0.43 / 3 | **0.393** / 0.505 / 0.444 / 0.432 | 75.3 / 295.4 / 361.3 / 209.8 / 207.1 |
+| `scifact/all-MiniLM-L6-v2` | 1.23 | 39.5 | 0.0 / **0.0** | 0.19 / 3 | **0.339** / 0.384 / 0.389 / 0.385 | 136.1 / 373.7 / 538.5 / 224.2 / 224.1 |
+| `nfcorpus/bge-small-en-v1.5` | 2.04 | 89.5 | 4.0 / **0.0** | 0.46 / 3 | 0.441 / 0.469 / 0.392 / **0.384** | 89.5 / 293.8 / 381.7 / 180.6 / 177.0 |
+| `nfcorpus/multilingual-e5-small` | 3.48 | 86.5 | 5.5 / **0.0** | 0.46 / 3 | **0.405** / 0.487 / 0.497 / 0.418 | 67.4 / 248.2 / 294.2 / 169.2 / 165.8 |
+| `nfcorpus/all-MiniLM-L6-v2` | 1.35 | 54.5 | 2.0 / **0.0** | 0.28 / 4 | 0.422 / 0.415 / 0.359 / **0.357** | 125.1 / 336.0 / 477.1 / 187.2 / 186.2 |
+| `locomo` (`N=5,879, T=96`) | 1.39 | 47.0 | 0.5 / **0.0** | 0.29 / 3 | 0.355 / 0.489 / 0.289 / **0.288** | 89.9 / 306.7 / 433.7 / 214.6 / 214.4 |
+| `longmemeval` (`N=10,864, T=96`) | 1.25 | 36.0 | 1.0 / **0.0** | 0.21 / 4 | **0.325** / 0.544 / 0.412 / 0.395 | 97.4 / 393.7 / 567.2 / 333.6 / 333.2 |
+
+### 5. Real-Corpus `k` Sweep (`T=256`, `bge-small-en-v1.5`)
+
+| Dataset | k | `M/U` | `P` med | Ckpt (`k`/`k^2`) | Raw/Qry (`mean`/`max`) | Build ms (`Fwd` / `Rev` / `Bk` / `Bk^2`) | Peak KiB (`Fwd` / `Lazy` / `Arch` / `Bk` / `Bk^2`) | Lkp ms (`Arch` / `Bk^2`) |
+|---|---:|---:|---:|---:|---:|---|---|---|
+| `scifact` | 1 | 1.43 | 0.0 | 0 / 0 | 0.00 / 0 | 0.316 / **0.257** / 0.332 / 0.313 | 106.8 / 161.1 / 250.4 / 201.0 / 201.0 | 0.150 / 0.099 |
+| `scifact` | 2 | 1.75 | 21.0 | 2 / 0 | 0.11 / 2 | 0.601 / **0.563** / 0.585 / 0.570 | 127.7 / 253.3 / 370.3 / 227.4 / 226.4 | 0.263 / 0.205 |
+| `scifact` | 4 | 2.30 | 211.0 | 12 / 0 | 0.56 / 4 | 1.086 / 0.995 / 1.075 / **0.973** | 161.9 / 529.0 / 664.3 / 312.6 / 300.8 | 0.533 / 0.313 |
+| `scifact` | 8 | 3.10 | 869.0 | 25 / 0 | 1.05 / 7 | 1.699 / 2.064 / 1.654 / **1.626** | 253.3 / 1,321.2 / 1,470.2 / 476.7 / 443.9 | 1.160 / 0.651 |
+| `scifact` | 16 | 3.99 | 2,979.0 | 20 / 0 | 1.52 / 6 | 3.178 / 5.090 / 2.984 / **2.959** | 354.0 / 3,559.8 / 3,662.5 / **725.4** / **678.5** | 5.041 / **0.905** |
+| `nfcorpus` | 1 | 1.92 | 0.0 | 0 / 0 | 0.00 / 0 | 0.406 / **0.271** / 0.410 / 0.313 | 93.0 / 130.8 / 198.5 / 160.7 / 160.7 | 0.166 / 0.115 |
+| `nfcorpus` | 2 | 2.49 | 37.0 | 6 / 1 | 0.30 / 2 | 0.613 / 0.524 / 0.462 / **0.443** | 109.2 / 207.2 / 287.8 / 183.2 / 181.2 | 0.220 / 0.187 |
+| `nfcorpus` | 4 | 3.05 | 177.0 | 16 / 0 | 0.55 / 3 | 1.015 / 0.951 / 1.030 / **0.910** | 139.3 / 439.5 / 521.0 / 259.6 / 248.6 | 0.450 / 0.347 |
+| `nfcorpus` | 8 | 4.17 | 708.0 | 19 / 0 | 1.04 / 4 | **1.433** / 1.963 / 1.461 / **1.433** | 223.6 / 1,050.6 / 1,145.5 / 399.4 / 374.6 | 1.146 / 0.642 |
+| `nfcorpus` | 16 | 5.43 | 2,621.0 | 21 / 0 | 1.45 / 7 | **3.161** / 3.958 / 3.179 / 3.315 | 319.4 / 2,834.8 / 2,821.1 / **640.4** / **593.4** | 3.829 / **1.033** |
+
+### 6. Longer-History & Skewed-Reuse Real Probe (`T=1,000, k=4`, `bge-small-en-v1.5`)
+
+| Workload | `M/U` | `fwd_checks` | `P` med | Ckpt (`k`/`k^2`) | Build ms (`Fwd` / `Rev` / `Bk` / `Bk^2`) | Peak KiB (`Fwd` / `Rev` / `Arch` / `Bk` / `Bk^2`) |
+|---|---:|---:|---:|---:|---|---|
+| `scifact`, uniform replace, `w=0.1` | 9.56 | 536.0 | 407.0 | 29 / **0** | 3.868 / 3.133 / 3.222 / **2.604** | 423.2 / 226.6 / 988.8 / 639.1 / 616.7 |
+| `scifact`, Zipf(1.2), `w=0.1` | 14.10 | 177.0 | 122.0 | 8 / **0** | 2.811 / **1.985** / 2.380 / 2.419 | 501.0 / 187.4 / 802.5 / 551.9 / 547.9 |
+| `scifact`, Zipf(1.2), `w=0.3` | 20.34 | 191.0 | 109.0 | 5 / **0** | 2.360 / **1.952** / 2.449 / 2.433 | 486.3 / 190.5 / 723.7 / 546.1 / 542.9 |
+| `nfcorpus`, uniform replace, `w=0.1` | 13.13 | 556.0 | 314.0 | 31 / **0** | 3.136 / **2.204** / 3.423 / 2.543 | 380.2 / 164.7 / 815.0 / 573.1 / 548.7 |
+| `nfcorpus`, Zipf(1.2), `w=0.1` | 17.83 | 263.0 | 160.0 | 8 / **0** | 2.638 / **2.178** / 2.823 / 3.031 | 479.5 / 144.9 / 711.6 / 518.6 / 512.8 |
+| `nfcorpus`, Zipf(1.2), `w=0.3` | 25.48 | 185.0 | 122.0 | 6 / **0** | 2.726 / **1.759** / 2.796 / 2.804 | 487.9 / 143.5 / 646.5 / 508.7 / 506.1 |
+
+### 7-Way Synthesis (When Stronger Worst-Case Guarantees Pay Off)
+
+- **Big real-corpus breakthrough:** `FreqUndo-Budget` completely flips the real-corpus story compared to `Lazy` and `Archive`. Across all 8 `k=4` real rows, `Budget B=k^2` triggers **`0.0` checkpoints**, checks only **`0.19-0.46` mean raw labels/query** (`max=3-4`), cuts peak memory **`1.18x-1.80x` below `Lazy`** and **`1.70x-2.56x` below `Archive`**, and matches or beats `Forward` in build time on **`4/8` rows**. At `k=16` (`T=256`), it cuts `Archive` peak memory **`5.40x`** on `SciFact` (`3,662.5 -> 678.5 KiB`) and **`4.75x`** on `NFCorpus` (`2,821.1 -> 593.4 KiB`) and beats `Archive` in `lookup_all` by **`5.57x`** on `SciFact` (`5.041 -> 0.905 ms`).
+- **When `Forward` actually loses on real data:** On `T=1,000` uniform/Zipfian real streams (`M/U=9.56-25.48`), `Budget B=k^2` still fires **`0` checkpoints on 6/6 rows**, beats `Forward` in build time on **`3/6` rows** (up to **`1.49x` faster**: `3.868 -> 2.604 ms` on `scifact uniform w=0.1`), and narrows peak memory to **`+3.7%` over `Forward`** on `nfcorpus zipf w=0.3` (`487.9 -> 506.1 KiB`, vs `Archive`'s `+32.5%`).
+- **Where `Forward` and `Reverse` still win (honest trade-offs):** `Forward` still uses the least peak memory on all real rows (`1.04x-3.42x` smaller than `Budget`; the `3.42x` gap on `longmemeval` comes from `O(N)` dense arrays `slots`/`tail`/`mark` at `N=10,864, T=96`), and offline `FreqUndo-Reverse` wins **all 6/6** `T=1,000` rows in memory (`143.5-226.6 KiB`) and `5/6` in build time, plus the `T=2,400` block worst case (`2.72 ms`, `42.0 KiB`, `199.17x` vs `Forward`).
+- **Exact worst-case cost of `B=k^2`:** Linear $O(Tk)$ history space comes at a proven tight **`O(k^3)` worst-case lookup** (`Proposition 8b`: `276,640` raw checks at `k=65` vs `6,240` for `B=k`). On `B=k`, `O(k^2)` lookup holds, but alternating disjoint rivals force $\Theta(Tk^2)$ space (`T=200/400/800` at `k=16` -> `5,361/10,786/21,637 KiB`).
