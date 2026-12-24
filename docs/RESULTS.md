@@ -1,6 +1,6 @@
 # ReadUndo: Real-Embedding Results (Priorities 1-5)
 
-Updated: 2026-12-24. All experiments below ran locally on an RTX 3050 (zero Kaggle quota) using real human-query IR benchmarks (`BEIR scifact` and `BEIR nfcorpus` via Hugging Face `datasets`) and real dense embeddings.
+Updated: 2026-12-24. Priorities 1-7 and the Phase 2/3 addenda ran locally on an RTX 3050 (zero Kaggle quota); Priority 8 (multi-family 3.8B-7B LLM evaluation) ran on Kaggle dual-T4 (`1,152s`). All retrieval benchmarks use real human-query IR/conversational datasets (`BEIR SciFact`, `BEIR NFCorpus`, `LoCoMo`, `LongMemEval`) and real dense embeddings.
 
 ## Headline Go/No-Go Check (`src/eval_real_embeddings.py` -> `results/beir_gate_results.json`)
 - **Pure dense `BAAI/bge-small-en-v1.5` quality (reconciled):**
@@ -219,7 +219,9 @@ Fixes the Phase 2 measurement discrepancy (where `forward_on_rows` rebuilt `old 
 
 ### 1. Synthetic Block Worst Case (`k=2`, controlled GC + pre-cached `forward_idx_fair`)
 
-| T | Fwd Checks | Online Visits | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Rev / Fwd | Onl / Fwd | Fwd E2E (ms) | Peak KB (Fwd / Rev / Onl) |
+*Note on ratio columns:* `Fwd / Rev` and `Fwd / Onl` equal `forward_ms / alternative_ms` (`>1.0x` means the alternative is faster; `<1.0x` means forward is faster).
+
+| T | Fwd Checks | Online Visits | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Fwd / Rev | Fwd / Onl | Fwd E2E (ms) | Peak KB (Fwd / Rev / Onl) |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | 9 | 11 | 5 | 0.1099 | 0.0623 | 0.0986 | 1.76x | 1.11x | 0.4936 | 6.32 / 1.75 / 6.98 |
 | 30 | 109 | 19 | 0.3805 | 0.0983 | 0.1969 | 3.87x | 1.93x | 1.0350 | 13.35 / 1.52 / 12.16 |
@@ -230,13 +232,20 @@ Fixes the Phase 2 measurement discrepancy (where `forward_on_rows` rebuilt `old 
 | 1,200 | 160,399 | 799 | 265.4329 | 2.4549 | 4.9073 | 108.12x | 54.09x | 196.4647* | 373.54 / 21.69 / 432.90 |
 | 2,400 | 640,799 | 1,599 | 875.7322 | 3.9182 | 7.7812 | **223.50x** | **112.54x** | 875.9010 | 815.21 / 42.00 / 871.01 |
 
-*\*At `T=1,200`, `forward_idx_fair` (`265.43 ms`) still exceeded `build_freq_undo_index` (`196.46 ms`) because `forward_idx_fair` allocates a Python generator expression inside `any(...)` on each of `160,399` candidate checks, whereas `build_freq_undo_index` uses an inline loop. At `T=2,400` and all `T <= 600`, `e2e >= idx` holds.*
+*\*At `T=1,200`, `forward_idx_fair` (`265.43 ms`) exceeded `build_freq_undo_index` (`196.46 ms`) because `forward_idx_fair` used a generator inside `any(...)`. Resolved below using the **identical inline code path** for both boundaries (`results/frequndo_inline_timing_fix.json`):*
+
+| T | Fwd Idx Inline (ms) | Fwd E2E Inline (ms) | E2E >= Idx | Rev Dense (ms) | Online (ms) | Fwd / Rev | Fwd / Onl |
+|---:|---:|---:|---|---:|---:|---:|---:|
+| 300 | 9.4375 | 12.0713 | True | 0.3978 | 0.7343 | 23.72x | 12.85x |
+| 600 | 33.9013 | 40.2757 | True | 0.8148 | 1.3685 | 41.61x | 24.77x |
+| 1,200 | 137.0710 | 145.0416 | True | 1.5205 | 2.7017 | **90.15x** | **50.74x** |
+| 2,400 | 513.9724 | 541.4108 | True | 3.1359 | 5.2254 | **163.90x** | **98.36x** |
 
 **Single-append spike test (`T=2,000, k=2`):** total visits = `1,999` (amortized `0.9995`/read, bound `6,000`); `append_us p50 = 1.3`, `p95 = 1.8`, **`max = 995.6` (`765.8x` spike over `p50`)**, confirming Theorem 5 bounds cumulative work, not per-append tail latency.
 
 ### 2. Controlled Real-Corpus 3-Way Comparison (`k=4`, `w_freq=0.10`)
 
-| Dataset / Embedding | N | T | fchk/ev | ovis/ev | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Rev / Fwd | Onl / Fwd | Peak KB (Fwd / Rev / Onl) |
+| Dataset / Embedding | N | T | fchk/ev | ovis/ev | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Fwd / Rev | Fwd / Onl | Peak KB (Fwd / Rev / Onl) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | `scifact/bge-small-en-v1.5` | 5,183 | 128 | 0.55 | 0.57 | 0.9716 | 1.1046 | 1.9270 | **0.88x** | **0.50x** | 104.75 / 184.66 / 268.62 |
 | `scifact/multilingual-e5-small` | 5,183 | 128 | 0.59 | 0.61 | 1.3003 | 1.4895 | 2.6266 | **0.87x** | **0.50x** | 80.17 / 171.07 / 196.24 |
@@ -249,7 +258,7 @@ Fixes the Phase 2 measurement discrepancy (where `forward_on_rows` rebuilt `old 
 
 ### 3. Controlled Real-Corpus `k` Sweep (`T=256`, `bge-small-en-v1.5`)
 
-| Dataset | k | fchk/ev | ovis/ev | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Rev / Fwd | Onl / Fwd | Peak KB (Fwd / Rev / Onl) |
+| Dataset | k | fchk/ev | ovis/ev | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Fwd / Rev | Fwd / Onl | Peak KB (Fwd / Rev / Onl) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
 | `scifact` | 1 | 0.15 | 0.15 | 0.6401 | 0.4715 | 0.7471 | 1.36x | **0.86x** | 114.35 / 142.31 / 194.29 |
 | `scifact` | 2 | 0.36 | 0.37 | 0.9519 | 0.7332 | 1.3621 | 1.30x | **0.70x** | 133.95 / 166.32 / 274.43 |
@@ -262,6 +271,18 @@ Fixes the Phase 2 measurement discrepancy (where `forward_on_rows` rebuilt `old 
 | `nfcorpus` | 8 | 0.74 | 0.76 | 2.3307 | 2.6116 | 4.8975 | **0.89x** | **0.48x** | 231.12 / 251.89 / 601.79 |
 | `nfcorpus` | 16 | 0.82 | 0.84 | 3.3196 | 4.9435 | 9.4565 | **0.67x** | **0.35x** | 328.53 / 529.23 / 1155.13 |
 
+### 4. Tightness Validation (Proposition 5b, `src/eval_freq_undo_online_tightness.py` -> `results/frequndo_online_tightness_results.json`)
+
+Independent $T = r + k + 1$ construction (`3,565` brute-force first-change comparisons, `0` mismatches; `tests[:r] == [k*(k-1)+1]*r` and `max(tests) == k*(k-1)+1`):
+
+| k | r | T | Bound `k(k-1)+1` | Total Tests | Utilization |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 512 | 514 | 1 | 512 | 99.61% |
+| 2 | 512 | 515 | 3 | 1,538 | 99.55% |
+| 4 | 512 | 517 | 13 | 6,672 | 99.27% |
+| 8 | 512 | 521 | 57 | 29,360 | 98.87% |
+| 16 | 512 | 529 | 241 | 125,088 | 98.12% |
+
 ### Key Takeaway (Phase 3)
 
-Once `forward_idx_fair` pre-caches `read_docs[d]`, both corpora cross over consistently between `k=4` and `k=8` (`rev` wins at `k=1..2`, ties near `k=4`, loses at `k=8..16`). `OnlineFreqUndo` closes the theoretical gap cleanly (**online**, deterministic $\le T(k(k-1)+1)$ visits, `112.54x` faster than forward on `T=2,400` block worst case), while paying `~2x` Python `OrderedDict` constant overhead and `2x-4x` higher peak memory than original forward `FreqUndo` on typical real workloads (plus possible `O(T)` single-append spikes).
+Once `forward_idx_fair` pre-caches `read_docs[d]`, both corpora cross over consistently between `k=4` and `k=8` (`rev` wins at `k=1..2`, ties near `k=4`, loses at `k=8..16`). `OnlineFreqUndo` closes the theoretical gap cleanly (**online**, tight $\Theta(Tk^2)$ worst-case membership tests, `98.36x` faster than identical-path inline forward on `T=2,400` block worst case), while paying `~2x` Python `OrderedDict` constant overhead and **`2.18x–2.56x`** peak memory vs forward across the 8 `k=4` real-corpus rows (up to `3.89x` at `scifact k=16`), plus possible `O(T)` single-append spikes.

@@ -184,6 +184,18 @@ If `label` is present in `past[w]` with cursor $p$, then `(w, label)` was alread
 
 *Limitation (amortized vs worst-case per append):* A single append can finalize $\Theta(T)$ accumulated reads (`results/frequndo_online_results.json`: at $T=2{,}000$, `p50=1.3 us`, `max=995.6 us`, a `765.8x` spike, while total visits stay `1,999`). The guarantee covers cumulative work on an append-only history, not per-append latency or live committed deletions.
 
+**Proposition 5b (Tight $\Omega(Tk^2)$ Lower Bound for `OnlineFreqUndo`'s Worst-Case Membership Tests).**  
+*For every $k \ge 1$ and $r \ge 1$, there exists a valid append-only trace of length $T = r + k + 1$ with linear bonus $f(c) = c$ on which `OnlineFreqUndo` executes exactly $k(k-1) + 1$ membership tests on each of the first $r$ reads, achieving total utilization approaching $100\%$ of the upper bound $T(k(k-1)+1)$ as $r \to \infty$ (hence $\Omega(Tk^2)$ worst-case membership tests for this algorithm).*
+
+**Proof.** Construct three phases over $S = \{0, \dots, k-1\}$, fresh dummy items $u_j = k + 1 + j$ ($0 \le j < k$), and zero-count finalizer $z = k$:
+1. **Seed phase ($r$ events, $t = 0, \dots, r-1$):** Present $[(i, 1.0) : i \in S]$. Every seed returns $A_d = S$ and raises every count in $S$ to $r$.
+2. **Rotation phase ($k$ events, $j = 0, \dots, k-1$):** Present dummy winner $(u_j, 1000.0)$, the $k-1$ winners $w \in S \setminus \{j\}$ with base score $1.0 - c_w$ (so $K(w) = 1.0$, $D(w) = 0.0$), and single loser $l_j = j$ with base score $0.5 - c_j$ (so $K(l_j) = 0.5$, $D(l_j) = -0.5$). For every $w \in S \setminus \{j\}$, $D(l_j) \le D(w) < K(l_j)$, so `(w, l_j)` emits conditional label $l_j \in S$. All $r$ seed reads pass all $k-1$ tests without finalizing; across $j = 0, \dots, k-1$, every label $l_j$ is distinct, so each seed accumulates exactly $k(k-1)$ passing tests.
+3. **Finalizer ($1$ event, $t = r + k$):** Present $[(w, 1.0 - c_w) : w \in S]$ plus zero-count loser $(z, 0.5)$. Because $K(z) = D(z) = 0.5 > 0.0 = D(w)$, the very first winner emits sentinel $\bot$, finalizing all $r$ seeds in $+1$ test each (total $k(k-1) + 1$ per seed).
+
+Summing across the $r$ seeds alone gives at least $r(k(k-1)+1)$ tests over $T = r + k + 1$ events, so the ratio to $T(k(k-1)+1)$ is at least $\frac{r}{r + k + 1} \to 1$ as $r \to \infty$. Verified identically in `src/eval_freq_undo_online_tightness.py` (`3,565` brute-force first-change checks, `0` mismatches; at $r=512$: $k=1 \to 99.61\%$, $k=2 \to 99.55\%$, $k=4 \to 99.27\%$, $k=8 \to 98.87\%$, $k=16 \to 98.12\%$). $\square$
+
+*Scope:* Proposition 5b establishes tightness for `OnlineFreqUndo`'s worst-case membership-test count, **not** a universal lower bound over all possible online exact first-change algorithms.
+
 ---
 
 ## 7. Empirical Verification Summary
@@ -232,4 +244,4 @@ If `label` is present in `past[w]` with cursor $p$, then `(w, label)` was alread
 | Real `LoCoMo` & `LongMemEval` (index + final state vs brute force) | `src/eval_freq_undo_online.py` | 1,520 | 0 |
 | Real-corpus $k$ sweep (`SciFact`/`NFCorpus`, `k in {1,2,4,8,16}`) | `src/eval_freq_undo_online.py` | 7,650 | 0 |
 
-**Phase 3 totals (verified by script):** `83,044` verification/fuzz checks + `17,033` brute-force checks = **`100,077`** checks, `0` mismatches (`max visits / [T(k(k-1)+1)] = 0.433`). (Original standalone verification output is preserved separately in `results/frequndo_online_astra_results.txt`.)
+**Phase 3 totals (verified by script):** `83,044` verification/fuzz checks + `17,033` brute-force checks = **`100,077`** checks, `0` mismatches (`max visits / [T(k(k-1)+1)] = 0.433` on random/adversarial fuzzing). Separate **tightness validation** (`src/eval_freq_undo_online_tightness.py`, Proposition 5b): **`3,565`** brute-force first-change comparisons, `0` mismatches, hitting **`98.12%–99.61%`** of `T(k(k-1)+1)` at $r=512$. (Original standalone verification output is preserved separately in `results/frequndo_online_astra_results.txt`.)
