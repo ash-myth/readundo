@@ -114,6 +114,14 @@ Summing over $j = 0, \dots, r-1$, probe $0$ performs $r$ checks and each probe $
 
 ---
 
+## 6. Corollary 1 (Sequential Deletions)
+
+**Corollary 1.** *After applying deletion $d_1$ using Theorem 1 and replaying the suffix from $t^*(d_1)$ until convergence (producing the exact trace $\mathcal{H}^{(1)}$ identical to omitting $d_1$ from scratch), rebuilding the first-change index on $\mathcal{H}^{(1)}$ restores all preconditions of Theorem 1 for the next deletion $d_2$, yielding exact unlearning across any arbitrary sequence $(d_1, \dots, d_R)$.*
+
+*(Note: when $t^*(d_1) = \infty$, event sets do not change, though timestamps of items with $o(i) = d_1$ shift downward, which can change future `first_idx[d']` values for $d' = o_{\mathrm{prev}}(i)$. Re-indexing over the affected suffix guarantees exactness. Incremental maintenance in `src/eval_sequential_fast.py` tracks inverted shortlist posting lists `in_short[i]` (events whose top-$2k$ contains $i$) and refreshes only events in the modified suffix or containing a touched document, matching full brute-force rebuilds identically with `0` drift across `20/20` seeds and `400` sequential deletions (`src/eval_sequential_fast.py`).)*
+
+---
+
 ## 6b. Theorem 4 (`FreqUndo-Reverse`: Offline Exact Indexing in $O(N + Tk^2)$)
 
 *Provenance:* Adapted from the independent offline reverse-scan prototype preserved verbatim in `docs/FREQUNDO_REVERSE_NOTE.md` (24 December 2026). Dense-ID logic is preserved in `src/freq_undo_reverse.py:first_changes`; compact-ID remapping is implemented separately in `src/freq_undo_reverse.py:first_changes_compact`.
@@ -142,14 +150,39 @@ When document identifiers are arbitrary or sparse ($N \gg Tk$), `first_changes_c
 
 **Remark (Algorithmic boundaries).** `FreqUndo-Reverse` is **offline**: it requires a completed trace (or reverse pass over stored shortlist rows). Bounds exclude original retrieval, shortlist extraction (`O(T \cdot |C_t| \log |C_t|)` if not already cached), suffix replay after the cut, and online maintenance after live deletions. Unlike forward `FreqUndo` (Proposition 2b), it eliminates the $\Theta(T^2)$ worst case for fixed $k$; unlike `ReadUndo` (Theorem 1), it handles arbitrary non-decreasing cumulative frequency rules without overwrite-reset semantics.
 
-### 3-Way Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
+### 4-Way Complexity Comparison (Given Precomputed Top-$2k$ Shortlists)
 
-| Algorithm | Family | Mode | Build Time (worst case) | Auxiliary Space | Empirical Note |
+| Algorithm | Family | Mode | Build Time | Auxiliary Space | Empirical Role |
 |---|---|---|---|---|---|
-| `ReadUndo` (Theorem 1) | Overwrite-reset | Online | $O(Tk)$ expected | $O(T)$ index (+ delta log) | Fast online & $O(1)$ lookup |
-| `FreqUndo` forward (Thm 2, Prop 2b) | Cumulative $f(c)$ | Online | $O(Tk)$ cleanup; $\Theta(T^2)$–$O(T^2k)$ checks | $O(Tk)$ posting lists | Beats reverse when `chk/ev` $< 0.45$, $N \gg Tk$, or $k \ge 8$ |
-| `FreqUndo-Reverse` dense (Thm 4) | Cumulative $f(c)$ | Offline | $O(N + Tk^2)$ | $O(Nk + T)$ | Linear in $T$; `104x–172x` faster on block worst case |
-| `FreqUndo-Reverse` compact (Thm 4) | Cumulative $f(c)$ | Offline | $O(Tk^2)$ expected (incl. remap) | $O(Tk^2)$ | Cuts memory `2.7x–3.9x` when $N \gg Tk$; slower for small $N$ or large $k$ |
+| `ReadUndo` (Theorem 1) | Overwrite-reset | Online | $O(Tk)$ expected | $O(T)$ index (+ delta log) | Default for recency/overwrite-reset |
+| `FreqUndo` forward (Thm 2, Prop 2b) | Cumulative $f(c)$ | Online | $O(Tk)$ cleanup; $\Theta(T^2)$–$O(T^2k)$ checks | $O(Tk)$ posting lists | Fastest & smallest on typical real workloads ($k \ge 4$, low `chk/ev`) |
+| `FreqUndo-Reverse` dense (Thm 4) | Cumulative $f(c)$ | Offline | $O(N + Tk^2)$ worst case | $O(Nk + T)$ | Fastest on worst-case traces (`223.5x` at $T=2{,}400$) and $k=1..2$ |
+| `FreqUndo-Reverse` compact (Thm 4) | Cumulative $f(c)$ | Offline | $O(Tk^2)$ expected (incl. remap) | $O(Tk^2)$ | Cuts memory `2.7x–3.9x` when $N \gg Tk$ |
+| `FreqUndo-Online` (Thm 5) | Cumulative $f(c)$ | Online | $O(Tk^2)$ expected amortized ($\le T(k(k-1)+1)$ visits) | $O(Tk + Uk) \le O(Tk^2)$ | Removes $\Theta(T^2)$ barrier **online** (`112.5x` at $T=2{,}400$); ~2x Python constant overhead |
+
+---
+
+## 6c. Theorem 5 (`FreqUndo-Online`: Online Amortized $O(Tk^2)$ via Per-Rival LRU-$k$ Cursors)
+
+*Provenance:* Adapted from the independent online prototype preserved verbatim in `docs/FREQUNDO_ONLINE_NOTE.md` (24 December 2026) and implemented in `src/freq_undo_online.py`.
+
+**Theorem 5 (`FreqUndo-Online`, online append-only).** *Under the same cumulative-frequency model as Theorem 4 (fixed candidates without duplicates, deterministic total tie order, any non-decreasing bonus $f(c)$, unit increment on winners, precomputed ranked top-$\min(2k, |C_t|)$ rows `(id, K, D)` with non-negative IDs), maintaining an insertion-ordered live list `active[w]` of unfinalized omissions per winner $w$ and an LRU cache `past[w]` of at most $k$ recently processed rival labels (storing the last event index $p$ at which `(w, label)` was processed) computes exact `first[d]` after every append $t \in \{0, \dots, T-1\}$ with:*
+1. *At most $|A_d|(|A_d|-1) + 1 \le k(k-1) + 1 \le k^2$ membership tests charged to each deletion $d$ (deterministic total $\le T(k(k-1)+1) \le Tk^2$).*
+2. *$O(Tk^2)$ expected amortized total auxiliary indexing time over $T$ appends (assuming $O(1)$ expected hash-map and doubly-linked-list operations; individual appends may still perform $\Theta(T)$ work).*
+3. *$O(Tk + Uk) \le O(Tk^2)$ live auxiliary space for $U \le \min(N, Tk)$ distinct winners.*
+
+**Proof.**  
+*Exactness:* By the same 3-case partition as Theorem 4, an emitted pair `(w, label)` at event $t$ (with sentinel $\bot \notin \mathbb{D}$ when $D_t(\ell) > D_t(w)$, else conditional label $\ell \in L_t$) finalizes precisely those active omissions $d < t$ with $w \in A_d$ and $\mathrm{label} \notin A_d$. Because `append` inserts $t$ at the end of `active[w]` *after* scanning event $t$, traversing `active[w]` in reverse yields live omissions in strictly descending order of $d$.
+
+If `label` is present in `past[w]` with cursor $p$, then `(w, label)` was already processed at event $p$ against every omission $d < p$ then active (since $p$ itself had not yet been inserted). Any omission $d < p$ still alive must therefore satisfy $\mathrm{label} \in A_d$ permanently (membership in $A_d$ never changes). Hence stopping once $d < p$ (note: **inclusive** of $d = p$) skips zero failing tests.
+
+*LRU-$k$ eviction invariant:* Suppose `label` was processed at event $p$ and later evicted from `past[w]` before reappearing at $t$. Eviction requires at least $k$ **other distinct** labels $\ell_1, \dots, \ell_k$ (all distinct from `label` and from $w$, since winners and losers are disjoint) to be processed for $w$ between $p$ and $t$. Any omission $d < p$ surviving both `(w, label)` and all $k$ intervening labels would have to contain $\{w, \mathrm{label}, \ell_1, \dots, \ell_k\}$ — at least $k + 2$ distinct documents (or survive sentinel $\bot$), contradicting $|A_d| \le k$. Thus no surviving $d < p$ remains active when `label` reappears, so forgetting its cursor never repeats a passing membership test `(d, w, label)`.
+
+*Deterministic visit bound:* Each omission $d$ can pass at most $|A_d| - 1$ distinct conditional labels for each of its $|A_d|$ winners, plus at most $1$ failing test that finalizes and removes $d$ from all lists in $O(|A_d|) = O(k)$ time: at most $|A_d|(|A_d|-1) + 1 \le k(k-1) + 1 \le k^2$ visits per omission, hence $\le T(k(k-1)+1) \le Tk^2$ total.
+
+*Time and space:* Each append emits at most $k^2$ `(w, label)` pairs and performs at most one cursor-break check per emitted pair ($O(Tk^2)$ total). Charging each passing membership test and the single finalizing test to $d$ yields $O(Tk^2)$ expected amortized time over $T$ appends. Active lists and `unresolved` hold at most $Tk$ entries total; `past` holds at most $k$ entries per winner ($O(Uk)$ with $U \le \min(N, Tk)$). $\square$
+
+*Limitation (amortized vs worst-case per append):* A single append can finalize $\Theta(T)$ accumulated reads (`results/frequndo_online_results.json`: at $T=2{,}000$, `p50=1.3 us`, `max=995.6 us`, a `765.8x` spike, while total visits stay `1,999`). The guarantee covers cumulative work on an append-only history, not per-append latency or live committed deletions.
 
 ---
 
@@ -186,3 +219,17 @@ When document identifiers are arbitrary or sparse ($N \gg Tk$), `first_changes_c
 | Real-corpus $k$ sweep (`SciFact`/`NFCorpus`, `k in {1,2,4,8,16}`) | `src/eval_freq_undo_reverse.py` | 7,650 | 0 |
 
 **Addendum totals (verified by script):** `74,880` exhaustive/random checks + `17,073` brute-force checks against actual `src/eval_freq_undo.py` = **`91,953`** checks, `0` mismatches. (Original prototype verification output is preserved separately in `results/frequndo_reverse_astra_verification.txt`.)
+
+### Phase 3 Addendum: Online `FreqUndo-Online` & Controlled 3-Way Re-Benchmark (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Theorem 5 exhaustive 3-doc tied (`k=2, T=5`) | `src/verify_freq_undo_online.py` | 38,880 | 0 |
+| Theorem 5 random sparse (6 bonus fns, `k in {1,2,4,8,16}`) | `src/verify_freq_undo_online.py` | 21,600 | 0 |
+| Theorem 5 adversarial fuzzer (LRU eviction, plateaus, ties, prefix checks) | `src/verify_freq_undo_online.py` | 22,564 | 0 |
+| Controlled 3-way block worst case (`T=9..2,400`, vs actual `eval_freq_undo.py`) | `src/eval_freq_undo_online.py` | 243 | 0 |
+| Real `BEIR` x 3 embeddings (index + final state vs brute force) | `src/eval_freq_undo_online.py` | 7,620 | 0 |
+| Real `LoCoMo` & `LongMemEval` (index + final state vs brute force) | `src/eval_freq_undo_online.py` | 1,520 | 0 |
+| Real-corpus $k$ sweep (`SciFact`/`NFCorpus`, `k in {1,2,4,8,16}`) | `src/eval_freq_undo_online.py` | 7,650 | 0 |
+
+**Phase 3 totals (verified by script):** `83,044` verification/fuzz checks + `17,033` brute-force checks = **`100,077`** checks, `0` mismatches (`max visits / [T(k(k-1)+1)] = 0.433`). (Original standalone verification output is preserved separately in `results/frequndo_online_astra_results.txt`.)

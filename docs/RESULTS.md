@@ -206,5 +206,62 @@ Repeated timing medians over `7` runs (`5` for `T >= 1,200`). Both index-only an
 ### Honest Crossover & Limitation Summary
 
 1. **Where `FreqUndo-Reverse` wins clearly:** offline batch indexing on worst-case or high-contention traces (`104x–172x` index-only speedup at `T=600–1,200`, `min_ms` `5.46 ms` vs `3,421.82 ms` at `T=2,400`), and small `k` (`k=1..2`: `1.31x–1.65x` index-only on real BEIR).
-2. **Where forward `FreqUndo` wins (negative results preserved):** online/streaming mode (reverse requires a completed trace), low-check real traces (`scifact/all-MiniLM-L6-v2`, `LoCoMo`, `LongMemEval`: `0.72x–0.95x` index-only, `0.76x–0.90x` E2E), and larger `k` (`scifact k=8, 16`: `0.72x–0.94x` index-only, `0.78x–0.80x` E2E).
+2. **Where forward `FreqUndo` wins (negative results preserved):** online/streaming mode (reverse requires a completed trace), low-check real traces (`scifact/all-MiniLM-L6-v2`, `LoCoMo`, `LongMemEval`: `0.72x–0.95x` index-only, `0.76x–0.90x` E2E), and on `SciFact` at larger `k` (`k=8`: `0.94x` idx / `0.80x` E2E; `k=16`: `0.72x` idx / `0.78x` E2E). Larger `k` is dataset-dependent: on `NFCorpus`, `reverse_dense` stayed ahead in index-only time at `k=8` (`1.12x` idx, `1.03x` E2E) and `k=16` (`1.05x` idx, `0.81x` E2E).
 3. **Compact-ID space & copy trade-off:** `first_changes_compact` uses $O(Tk^2)$ auxiliary space (corrected from $O(Tk)$). It cuts peak memory `2.7x–3.9x` when $N \gg Tk$ (`LongMemEval`: `270.99 -> 70.10 KB`; `N=100k`: `2,424.37 -> 886.23 KB`), but materializing `compact_trace` inflates peak memory `3x–12x` when $N$ is small or $k$ is large (`BLOCK T=1,200`: `254.86` vs `20.81 KB`; `scifact k=16`: `1,094.60` vs `577.86 KB`) and adds `~33%` remapping overhead.
+
+---
+
+## Priority 10 (Phase 3 Addendum): Controlled 3-Way Benchmark with `FreqUndo-Online` (`src/eval_freq_undo_online.py` -> `results/frequndo_online_results.json`)
+
+Fixes the Phase 2 measurement discrepancy (where `forward_on_rows` rebuilt `old = set(...)` inside the inner loop, making `forward_idx` slower than `build_freq_undo_index` at `T=1,200`). Phase 3 pre-caches `read_docs[d]` once per event, runs `gc.collect()` plus a warmup pass before `7` timed repeats (`5` for `T >= 1,200`), and verifies exactness of all three builders and reconstructed final counts against brute-force replay (`0` mismatches across **`83,044`** exhaustive/random/adversarial checks + **`17,033`** brute-force checks = **`100,077`** checks, kept separate from Phases 1 and 2).
+
+*Provenance:* Core `OnlineFreqUndo` adapted from the independent prototype preserved verbatim in `docs/FREQUNDO_ONLINE_NOTE.md`; original standalone verification output preserved in `results/frequndo_online_astra_results.txt`.
+
+### 1. Synthetic Block Worst Case (`k=2`, controlled GC + pre-cached `forward_idx_fair`)
+
+| T | Fwd Checks | Online Visits | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Rev / Fwd | Onl / Fwd | Fwd E2E (ms) | Peak KB (Fwd / Rev / Onl) |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 9 | 11 | 5 | 0.1099 | 0.0623 | 0.0986 | 1.76x | 1.11x | 0.4936 | 6.32 / 1.75 / 6.98 |
+| 30 | 109 | 19 | 0.3805 | 0.0983 | 0.1969 | 3.87x | 1.93x | 1.0350 | 13.35 / 1.52 / 12.16 |
+| 60 | 419 | 39 | 0.7052 | 0.1261 | 0.2636 | 5.59x | 2.68x | 1.9981 | 21.87 / 1.75 / 21.52 |
+| 120 | 1,639 | 79 | 2.7166 | 0.2833 | 0.5770 | 9.59x | 4.71x | 4.8603 | 45.08 / 2.22 / 40.59 |
+| 300 | 10,099 | 199 | 16.3281 | 0.7407 | 1.3054 | 22.04x | 12.51x | 26.6828 | 90.30 / 4.29 / 105.05 |
+| 600 | 40,199 | 399 | 61.2287 | 1.1795 | 2.5058 | 51.91x | 24.43x | 67.5880 | 200.71 / 10.74 / 215.16 |
+| 1,200 | 160,399 | 799 | 265.4329 | 2.4549 | 4.9073 | 108.12x | 54.09x | 196.4647* | 373.54 / 21.69 / 432.90 |
+| 2,400 | 640,799 | 1,599 | 875.7322 | 3.9182 | 7.7812 | **223.50x** | **112.54x** | 875.9010 | 815.21 / 42.00 / 871.01 |
+
+*\*At `T=1,200`, `forward_idx_fair` (`265.43 ms`) still exceeded `build_freq_undo_index` (`196.46 ms`) because `forward_idx_fair` allocates a Python generator expression inside `any(...)` on each of `160,399` candidate checks, whereas `build_freq_undo_index` uses an inline loop. At `T=2,400` and all `T <= 600`, `e2e >= idx` holds.*
+
+**Single-append spike test (`T=2,000, k=2`):** total visits = `1,999` (amortized `0.9995`/read, bound `6,000`); `append_us p50 = 1.3`, `p95 = 1.8`, **`max = 995.6` (`765.8x` spike over `p50`)**, confirming Theorem 5 bounds cumulative work, not per-append tail latency.
+
+### 2. Controlled Real-Corpus 3-Way Comparison (`k=4`, `w_freq=0.10`)
+
+| Dataset / Embedding | N | T | fchk/ev | ovis/ev | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Rev / Fwd | Onl / Fwd | Peak KB (Fwd / Rev / Onl) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `scifact/bge-small-en-v1.5` | 5,183 | 128 | 0.55 | 0.57 | 0.9716 | 1.1046 | 1.9270 | **0.88x** | **0.50x** | 104.75 / 184.66 / 268.62 |
+| `scifact/multilingual-e5-small` | 5,183 | 128 | 0.59 | 0.61 | 1.3003 | 1.4895 | 2.6266 | **0.87x** | **0.50x** | 80.17 / 171.07 / 196.24 |
+| `scifact/all-MiniLM-L6-v2` | 5,183 | 128 | 0.22 | 0.23 | 1.1830 | 1.2685 | 2.1777 | **0.93x** | **0.54x** | 141.82 / 171.09 / 309.45 |
+| `nfcorpus/bge-small-en-v1.5` | 3,633 | 128 | 0.57 | 0.59 | 1.2789 | 1.3683 | 2.5125 | **0.93x** | **0.51x** | 94.89 / 138.19 / 234.38 |
+| `nfcorpus/multilingual-e5-small` | 3,633 | 128 | 0.58 | 0.60 | 1.2723 | 1.3657 | 2.5430 | **0.93x** | **0.50x** | 72.10 / 128.25 / 171.50 |
+| `nfcorpus/all-MiniLM-L6-v2` | 3,633 | 128 | 0.38 | 0.39 | 1.2850 | 1.2630 | 2.3637 | 1.02x | **0.54x** | 130.53 / 136.87 / 291.57 |
+| `locomo` (real sessions) | 5,879 | 96 | 0.41 | 0.45 | 0.9970 | 1.2902 | 2.0339 | **0.77x** | **0.49x** | 95.34 / 190.92 / 238.99 |
+| `longmemeval` (real sessions) | 10,864 | 96 | 0.32 | 0.34 | 0.7299 | 0.9951 | 1.4066 | **0.73x** | **0.52x** | 102.38 / 309.37 / 254.49 |
+
+### 3. Controlled Real-Corpus `k` Sweep (`T=256`, `bge-small-en-v1.5`)
+
+| Dataset | k | fchk/ev | ovis/ev | Fwd Idx (ms) | Rev Dense (ms) | Online (ms) | Rev / Fwd | Onl / Fwd | Peak KB (Fwd / Rev / Onl) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| `scifact` | 1 | 0.15 | 0.15 | 0.6401 | 0.4715 | 0.7471 | 1.36x | **0.86x** | 114.35 / 142.31 / 194.29 |
+| `scifact` | 2 | 0.36 | 0.37 | 0.9519 | 0.7332 | 1.3621 | 1.30x | **0.70x** | 133.95 / 166.32 / 274.43 |
+| `scifact` | 4 | 0.63 | 0.67 | 1.5247 | 1.4172 | 2.8060 | 1.08x | **0.54x** | 170.35 / 214.82 / 422.22 |
+| `scifact` | 8 | 0.75 | 0.80 | 2.2930 | 2.7647 | 5.4293 | **0.83x** | **0.42x** | 260.41 / 336.34 / 733.75 |
+| `scifact` | 16 | 0.83 | 0.88 | 3.4181 | 5.6620 | 11.0901 | **0.60x** | **0.31x** | 364.45 / 691.83 / 1419.03 |
+| `nfcorpus` | 1 | 0.23 | 0.23 | 0.6633 | 0.4452 | 0.7571 | 1.49x | **0.88x** | 98.24 / 103.14 / 161.58 |
+| `nfcorpus` | 2 | 0.51 | 0.51 | 0.9834 | 0.7151 | 1.2662 | 1.38x | **0.78x** | 113.92 / 119.89 / 214.27 |
+| `nfcorpus` | 4 | 0.63 | 0.65 | 1.3952 | 1.3680 | 2.5140 | 1.02x | **0.55x** | 146.97 / 158.92 / 334.89 |
+| `nfcorpus` | 8 | 0.74 | 0.76 | 2.3307 | 2.6116 | 4.8975 | **0.89x** | **0.48x** | 231.12 / 251.89 / 601.79 |
+| `nfcorpus` | 16 | 0.82 | 0.84 | 3.3196 | 4.9435 | 9.4565 | **0.67x** | **0.35x** | 328.53 / 529.23 / 1155.13 |
+
+### Key Takeaway (Phase 3)
+
+Once `forward_idx_fair` pre-caches `read_docs[d]`, both corpora cross over consistently between `k=4` and `k=8` (`rev` wins at `k=1..2`, ties near `k=4`, loses at `k=8..16`). `OnlineFreqUndo` closes the theoretical gap cleanly (**online**, deterministic $\le T(k(k-1)+1)$ visits, `112.54x` faster than forward on `T=2,400` block worst case), while paying `~2x` Python `OrderedDict` constant overhead and `2x-4x` higher peak memory than original forward `FreqUndo` on typical real workloads (plus possible `O(T)` single-append spikes).

@@ -9,6 +9,7 @@ This repository introduces:
 - **`FreqUndo` (`Theorem 2`):** Exact vulnerable-winner inverted-posting-list indexing for cumulative frequency-based rules ($\phi(c) = w_{\mathrm{freq}}\log(1+c)$), where naive overwrite-reset indexing fails (`184 / 6,048` silently missed flips, **Proposition 2a**).
 - **Tight worst-case bound (`Proposition 2b`):** Proof and exact construction showing `FreqUndo` cleanup is strictly $O(Tk)$ while worst-case unresolved candidate checks are $O(T^2 k)$ and $\Omega(T^2)$ (exact closed form $r^2 + r - 1$ for $r = \lfloor T/3 \rfloor$).
 - **`FreqUndo-Reverse` (`Theorem 4`, offline addendum):** Reverses the scan to track at most $k$ distinct future rival labels per document, eliminating the quadratic worst case **offline** in $O(N + Tk^2)$ worst-case time / $O(Nk + T)$ space for dense IDs, or $O(Tk^2)$ expected time / **$O(Tk^2)$ auxiliary space** with compact IDs (corrected from $O(Tk)$, including ID remapping costs).
+- **`FreqUndo-Online` (`Theorem 5`, online addendum):** Tracks per-rival LRU-$k$ cursors over live active omissions, eliminating the quadratic worst case **online** (append-only) with deterministic $\le T(k(k-1)+1) \le Tk^2$ membership visits, $O(Tk^2)$ expected amortized total time, and $O(Tk + Uk) \le O(Tk^2)$ live space.
 - **Multi-read & sequential bounds (`Theorem 3`, `Corollary 1`):** Exact generalization to conversation deletion ($m$ reads, $(m+1)k$ shortlist) and live sequential deletions with incremental shortlist refresh.
 
 ## Verification Summary
@@ -31,6 +32,8 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 2 addendum (`FreqUndo-Reverse`, kept separate; `src/verify_freq_undo_reverse.py` & `src/eval_freq_undo_reverse.py`):* **`74,880`** exhaustive/random checks + **`17,073`** brute-force checks (first-change index and final state) against actual `src/eval_freq_undo.py` = **`91,953`** checks, `0` mismatches.
 
+*Phase 3 addendum (`FreqUndo-Online` & controlled 3-way re-benchmark, kept separate; `src/verify_freq_undo_online.py` & `src/eval_freq_undo_online.py`):* **`83,044`** exhaustive/random/adversarial checks + **`17,033`** brute-force checks = **`100,077`** checks, `0` mismatches.
+
 ## Headline Findings
 
 - **Displacement persists at strong dense retrieval quality (`BAAI/bge-small-en-v1.5`):**
@@ -43,7 +46,7 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 - **Honest systems trade-offs:**
   - **Low deletion rates & sequential live streams:** zero-index on-demand scanning beats prebuilt `ReadUndo` on total amortized cost at low deletion rates (`f=0.1%-5%`) and on back-to-back sequential deletions (`2.99-4.66 ms/del` vs `8.27-13.97 ms/del` incremental patch and `4.70-5.00 ms/del` full replay).
   - **Multi-read crossover (`4,000` trials):** hybrid scanning beats full replay on contiguous `m=1-2` (`1.02x-2.48x`) and scattered `m=1-16` (`1.00x-2.32x`), while contiguous `m>=4` flips to `0.64x-0.93x` (switch straight to vectorized replay).
-  - **`FreqUndo` vs `FreqUndo-Reverse` crossover (`results/frequndo_reverse_results.json`):** forward `FreqUndo` is **online** with strictly $O(Tk)$ cleanup and $\Theta(T^2)$ worst-case checks, yet fast empirically (`0.22-0.59` checks/event on `BEIR`, `0.32-0.41` on conversational memory). Offline `FreqUndo-Reverse` eliminates the quadratic barrier (`104x-172x` index-only speedup on the block worst case at `T=600-1,200`; `1.31x-1.65x` on real `BEIR` at `k=1-2`), whereas forward `FreqUndo` wins on low-check real traces (`scifact/all-MiniLM`, `LoCoMo`, `LongMemEval`: `0.72x-0.95x` index-only) and `scifact` at `k=8-16` (`0.72x-0.94x`). Compact-ID remapping cuts peak memory `2.7x-3.9x` when $N \gg Tk$ (`LongMemEval`, `N=100,000`), but its $O(Tk^2)$ auxiliary space and `compact_trace` copy inflate peak memory when $N$ is small or $k$ is large.
+  - **`FreqUndo` 3-way trade-off (`results/frequndo_online_results.json`, controlled GC + pre-cached forward):** on the $\Theta(T^2)$ block worst case (`T=2,400`), `FreqUndo-Reverse` hits **`223.50x`** (`3.92 ms`) and `FreqUndo-Online` hits **`112.54x`** (`7.78 ms`) vs forward (`875.73 ms`, `640,799` checks vs `1,599` online visits). Under controlled pre-cached timing on real corpora (`BEIR`, `LoCoMo`, `LongMemEval`, `k=4`), forward `FreqUndo` wins 7/8 rows vs reverse (`0.73x-0.93x`; `nfcorpus/all-MiniLM` `1.02x`) and 8/8 vs online (`0.49x-0.54x`, `~2x-4x` lower peak memory). Both `SciFact` and `NFCorpus` cross over between `k=4` and `k=8` (`rev` wins `1.30x-1.49x` at `k=1-2`, loses `0.60x-0.89x` at `k=8-16`). Online appends remain amortized (`T=2,000` spike: `p50=1.3 us`, `max=995.6 us`). *(Note: earlier Phase 2 uncached `forward_on_rows` showed `NFCorpus k=8` `1.12x` / `k=16` `1.05x` due to inner-loop set reconstruction.)*
 - **Downstream LLM answer impact (`results/llm_eval_summary.json`, Kaggle dual-T4):**
   - *Conditional on displacement (`beir_displaced`, `n=56` unique queries):* `Qwen2.5-1.5B` `16/56` exact diffs (`8` abstention flips); `Qwen2.5-7B` `8/56` (`2` abstention flips); `Mistral-7B-v0.3` `39/56` (`6` abstention flips); `Phi-3.5-mini` `42/56` (`4` abstention flips).
   - *Conditional on displacement (`conv_displaced`, `n=11`):* unanimous 3/3-family flip on `LoCoMo` (`"What did John do to help his community last year in his hometown?"`): **5K charity run for veterans** (`== ReadUndo`) vs **renovating a rundown community center** (oracle local restore).
@@ -62,7 +65,8 @@ readundo/
 ├── docs/
 │   ├── RESULTS.md                         # Complete experiment-by-experiment tables & trade-offs
 │   ├── PILOT_NOTE.md                      # Original exploratory pandas TF-IDF pilot note
-│   └── FREQUNDO_REVERSE_NOTE.md           # Independent offline reverse-scan addendum (provenance)
+│   ├── FREQUNDO_REVERSE_NOTE.md           # Independent offline reverse-scan addendum (provenance)
+│   └── FREQUNDO_ONLINE_NOTE.md            # Independent online LRU-cursor addendum (provenance)
 ├── src/                                   # Main experiment scripts
 │   ├── eval_real_embeddings.py            # BEIR SciFact & NFCorpus gate
 │   ├── bench_scale_and_cost.py            # Long histories (T=1k-5k), RAM, amortized cost
@@ -73,6 +77,9 @@ readundo/
 │   ├── freq_undo_reverse.py               # Offline FreqUndo-Reverse (dense + compact-ID)
 │   ├── verify_freq_undo_reverse.py        # 74,880 exhaustive + random verification checks
 │   ├── eval_freq_undo_reverse.py          # Forward vs Reverse real/synthetic/k-sweep benchmark
+│   ├── freq_undo_online.py                # Online FreqUndo-Online (per-rival LRU-k cursors)
+│   ├── verify_freq_undo_online.py         # 83,044 exhaustive + random + adversarial checks
+│   └── eval_freq_undo_online.py           # Controlled 3-way benchmark (fwd / rev / online)
 │   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
 │   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
 │   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
@@ -101,6 +108,8 @@ python -m pip install -r requirements.txt
 python src/eval_frequndo_worstcase.py
 python src/verify_freq_undo_reverse.py
 python src/eval_freq_undo_reverse.py
+python src/verify_freq_undo_online.py
+python src/eval_freq_undo_online.py
 python src/eval_real_embeddings.py
 python src/bench_scale_and_cost.py
 python src/bench_real_vectordb.py
