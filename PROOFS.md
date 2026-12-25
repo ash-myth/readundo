@@ -359,6 +359,26 @@ To prove $r \le m$, pair $W_q(c) \setminus W_q(d)$ and $W_q(d) \setminus W_q(c)$
 
 **Proposition 13 (Directed & Mutual Query-Pair Criterion on Unmodified Scores).** *For common candidate pools, zero initial counts, $f(c) = w\ln(1+c)$ ($h = w\ln 2$), and distinct static top-$k$ sets $X$ (for $B$) and $Y$ (for $A$), if $\min_{i \in X} s_A(i) + h > \max_{j \notin X} s_A(j)$, then `Left = B A B A^{T-3}` and `Right = B B A A^{T-3}` end at identical original counts, while omitting index $0$ leaves post-omission $\ell_1$ gap $2((T-2)|Y \setminus X| + |Z \setminus X|)$ (where $Z$ is $B$'s winners after $Y$) and oracle local-repair error half that amount. When the reverse inequality also holds (mutual pair), every continuation in $\{A, B\}^{T-3}$ yields $\ell_1$ gap $2|Y \setminus X|(T-1)$ and local-repair error $|Y \setminus X|(T-1)$.*
 
+**Proof.** The directed inequality guarantees that $A$ returns $X$ once every member of $X$ has count $\ge 1$ and every outsider has count $0$. Further $X$ wins only increase that advantage (preserving $X$ on both $A$ and $B$). Both clean histories and the deleted `Right` history therefore select $X$ throughout. In the deleted `Left` history, the first retained $A$ selects $Y$, then $B$ selects some $Z$; thereafter every member of $Y$ has count $\ge 1$ and every outsider has count $\le 1$, so every remaining $A$ selects $Y$ (since $A$'s static top-$k$ is $Y$). Total mass outside $X$ is $(T-2)|Y \setminus X| + |Z \setminus X|$, which equals oracle local-repair error after restoring $X$; the $\ell_1$ gap vs `Right` is twice that amount (equal total mass, `Right` holding $T-1$ on every $x \in X$). Under mutuality, $Z = Y$ and every continuation over $\{A, B\}$ preserves the initial pair in both histories. Re-querying repeated probe $B$ on the exact `Left` state yields $Y$ (by mutuality), whereas oracle local repair boosts only $X \cap Y$ and yields $X$. $\square$
+
+---
+
+## 6i. Bounded Frequency Bonuses (`CapIndex`, Quality Certificate & Matching $\Omega(N\log T)$-Bit Bound)
+
+*Provenance:* Integrated from the independent proofs preserved in `docs/PHASE10_PROPOSITIONS.md` (`Phase9Review.zip`, 25 December 2026) and implemented in `src/cap_index.py`, `src/cap_quality.py`, `src/capped_swap.py`, and `src/check_cap_*.py`.
+
+Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h) = C$ for all $c \ge h$ (e.g., $f(c) = \min(w\ln(1+c), C)$), with raw counts kept intact even after saturation and fixed candidate pools / total tie order.
+
+**Proposition 14 (Bounded-Bonus Quality Certificate & High-Quality Cascade).** *When every candidate's additive bonus lies in $[0, C]$, let $L(q)$ be binary `Hit@k` after boosting **only non-gold** candidates by $C$, and let $U(q)$ be binary `Hit@k` after boosting **only gold** candidates by $C$. Then for every reachable state $c$, $L(q) \le \mathrm{Hit}_c(q) \le U(q)$, and $\mathrm{mean}(U - L)$ upper-bounds the fraction of probes whose hit status can differ between any two states. Moreover, a dense $k$-th vs $(k+1)$-st gap strictly above $C$ certifies winner-set invariance across all $[0, C]^N$ states. On the synthetic construction of `src/capped_swap.py` ($C = 0.04$, $w \in \{0.02, 0.10\}$, $T = 100,000$, $100$ frozen probes), both deleted histories retain `98%` `Hit@2` (`L=96%`, `U=100%`) while all `99,999` retained `Left` reads and all `100/100` unseen top-2 sets differ (`4` gold hit flips: `2` gains, `2` losses).*
+
+**Theorem 15 (Saturation Bound & `CapIndex`).** *Write $W_t$ for the original winners, $c_t$ for pre-event raw counts, $D_t = \{i \in W_t : c_t(i) < h\}$, and $M = \sum_t |D_t| = \sum_i \min(c_{\mathrm{final}}(i), h) \le \min(Tk, Nh)$.*
+1. *If $D_d = \emptyset$, deleting event $d$ leaves every subsequent ranking and winner set identical (at event $d+1$, every $i \in W_d$ has $c_{d+1}(i) - 1 \ge h$, so its bonus stays $f(h)$; induction preserves all later winners). Thus at most $M$ omissions can ever cause a winner-set change (uniform probability $\le \min(1, M/T)$), and the order $h(N - k)$ is tight.*
+2. *`CapIndex` (`src/cap_index.py`) posts each event $d$ only to documents $w \in D_d$ (sharing one `frozenset` $D_d$), scans $w$'s postings at event $t$ only when $1 \le c_t(w) \le h$ and decrementing $w$ drops it below the leading original loser, and reranks using the original top-$2k$ shortlist. Because $|D_d| \le k$, whenever $|W_t \cap D_d| \ge 1$, at least one item in the top-$k$ losers is untouched and retains rank $\ge 2k$, so top-$2k$ suffices to detect the exact first change. Total posting visits satisfy $\le Nh(h+1)/2$, storage is **$O(N + M) = O(N + \min(Tk, Nh))$ words** (bounded independently of $T$ for fixed $N, h$), expected work is $O(Tk + Nkh^2)$ with precomputed top-$2k$ rows, and lookup is expected $O(1)$.*
+
+**Theorem 16 (Matching $\Omega(N \log T)$-Bit Lower Bound for Fixed Saturation Threshold).** *For $m \ge 2$, $L \ge m$, $h \ge 1$, $N = 2m + 2$, $T = m + hL$, $k = 2$, and strictly increasing bonus steps $f(j) = 0.04\ln(1+j)/\ln(1+h)$ capped at $h$, there exist $(L!/(L-m)!)^h$ unit-cosine histories sharing identical final counts and query multisets whose exact single-omission first-change answers decode the entire assignment. Hence any deterministic exact system without post-preprocessing trace access requires at least $h\log_2(L!/(L-m)!)$ bits; for fixed $h$ and $L = \Theta(T/h)$, this is $\Omega(N\log T)$ bits, matching `CapIndex`'s $O(N)$ word storage ($\Theta(\log T)$-bit words) on this family.*
+
+**Proof sketch.** Use basis documents $x_i, y_i$ ($i=1,\dots,m$), anchor $z$, and dummy $u$. Seed $m$ events picking $\{z, x_i\}$. In each round $j = 1,\dots,h$, place $m$ labeled queries (scoring $x_i=0.10$, $y_i=0.10+(f(j-1)+f(j))/2$, $z=0.40$) into distinct slots of a block of length $L$ padded with dummy queries ($u=0.20$). Clean runs always pick $\{z, x_i\}$; omitting the seed reveals round-1 slot $p_{i,1}$, omitting $p_{i,1}$ reveals $p_{i,2}$, and so on inductively across all $h$ rounds and $m$ pairs. $\square$
+
 ---
 
 ## 7. Empirical Verification Summary
@@ -496,3 +516,17 @@ To prove $r \le m$, pair $W_q(c) \setminus W_q(d)$ and $W_q(d) \setminus W_q(c)$
 | Local `Qwen2.5-1.5B-Instruct` unseen-query LLM check | `src/eval_phase9_downstream.py` | `36` unseen displaced queries | 0 errors |
 
 *(Outputs: `results/phase9_downstream_results.json`.)*
+
+### Phase 10 Addendum: Bounded Frequency Bonuses (`CapIndex`, Quality Certificate & Matching $\Omega(N\log T)$-Bit Bound)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Theorem 15 exhaustive `CapIndex` omissions | `src/check_cap_index.py` | 41,472 | 0 |
+| Theorem 15 random `CapIndex` omissions | `src/check_cap_index.py` | 13,997 | 0 |
+| Theorem 15 `h(N-k)` tightness constructions | `src/check_cap_index.py` | 12 | 0 |
+| Theorem 16 decoded schedules (same clean endpoint) | `src/check_cap_positions.py` | 1,172 | 0 |
+| Proposition 14 bounded-perturbation quality certificates | `src/check_cap_quality.py` | 17,496 | 0 |
+| Proposition 14 `T=100,000` capped vs uncapped demos | `src/capped_swap.py` | 3 configs (`12` replays) | 0 |
+| Real-embedding Phase 10 protocol (curves, prevalence, isolated swaps, `CapIndex` `T=10k`) | `src/eval_phase10_capped.py` | `4` curves + `12` prev + `36` swap cells + `4` `CapIndex` | 0 |
+
+*(Preserved captures: `results/phase10_astra_*.txt`. Real-embedding outputs: `results/phase10_capped_results.json`.)*

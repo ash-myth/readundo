@@ -1,0 +1,9 @@
+w 0.1 cap 0.04 T 100000 gap 199998 changed retained reads left/right 99999 0
+exact left vs exact right {'dense': 100, 'floor': 96, 'ceiling': 100, 'left': 98, 'right': 98, 'gain': 2, 'loss': 2, 'changed': 100, 'replaced': 100, 'ordered': 100}
+oracle left vs exact left {'dense': 100, 'floor': 96, 'ceiling': 100, 'left': 100, 'right': 98, 'gain': 0, 'loss': 2, 'changed': 98, 'replaced': 98, 'ordered': 98}
+w 0.02 cap 0.04 T 100000 gap 199998 changed retained reads left/right 99999 0
+exact left vs exact right {'dense': 100, 'floor': 96, 'ceiling': 100, 'left': 98, 'right': 98, 'gain': 2, 'loss': 2, 'changed': 100, 'replaced': 100, 'ordered': 100}
+oracle left vs exact left {'dense': 100, 'floor': 96, 'ceiling': 100, 'left': 100, 'right': 98, 'gain': 0, 'loss': 2, 'changed': 98, 'replaced': 98, 'ordered': 98}
+w 0.1 cap inf T 100000 gap 199998 changed retained reads left/right 99999 0
+exact left vs exact right {'dense': 100, 'floor': 0, 'ceiling': 100, 'left': 0, 'right': 0, 'gain': 0, 'loss': 0, 'changed': 100, 'replaced': 100, 'ordered': 100}
+oracle left vs exact left {'dense': 100, 'floor': 0, 'ceiling': 100, 'left': 100, 'right': 0, 'gain': 0, 'loss': 100, 'changed': 100, 'replaced': 100, 'ordered': 100}

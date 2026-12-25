@@ -1,0 +1,4 @@
+exhaustive omissions 41472
+random omissions 13997
+tightness constructions 12
+bounded perturbations checked 17496

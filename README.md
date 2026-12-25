@@ -54,7 +54,9 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 8 addendum (single-swap constant margin, $\ell_1$ noncontraction & real-corpus collision/pair search; `src/balanced_swap.py`, `src/verify_swap_audit.py`, `src/eval_real_swap_audit.py`):* **`64`** perturbation corners + `T=100,000` (`99,999` vs `0`), **`144,342`** $\ell_1$ transition checks (corrected exact identity $\Delta\ell_1 = 2(m-r)$ incl. `21,420` zero-diff unmatched cases), **`176,418`** two-event equivalences, **`16,500`** full swap/omission replays (`447` witnesses), **`13,920`** directed pair checks (`5,606` hits), **`782`** real-schedule exact identical-state witnesses (`42/76` cells), and **`11,540`/`1,719`** (`w=0.10`) + **`597,631`/`127,150`** (`w=0.30`) strict/mutual pair-by-configuration hits (`16/16` cells, `0` mismatches).
 
-*Phase 9 addendum (Phase 8 review, Theorem 12 correction, downstream unseen-query cascades, strict per-conversation `LoCoMo` isolation & local LLM check; `src/check_phase8_bound.py`, `src/test_phase8_audit.py`, `src/eval_phase9_downstream.py`):* **`734,832`** finite transitions (`99,120` equality cases growing by `2`) + sharp `1,980` witness, **`9`** real identical-state witnesses replayed end-to-end (up to `495/495` changed reads & `1,502/1,502` unseen-query flips; `9` gold `Hit@k` flips on `NFCorpus`), **`10/10`** strictly isolated `LoCoMo` conversations positive (`376` witnesses at `k=4`, `37/39` unseen flips in `conv=7`), and **`5/36`** answer diffs (`2` abstention flips) on `Qwen2.5-1.5B-Instruct` unseen displaced queries.
+*Phase 9 addendum (Phase 8 review, Theorem 12 correction, downstream unseen-query cascades, strict per-conversation `LoCoMo` isolation & local LLM check; `src/check_phase8_bound.py`, `src/test_phase8_audit.py`, `src/eval_phase9_downstream.py`):* **`734,832`** finite transitions (`99,120` equality cases growing by `2`) + sharp `1,980` witness, **`9`** real identical-state witnesses replayed end-to-end (up to `495/495` changed reads & `1,502/1,502` unseen-query flips; `13` gold `Hit@k` flips: `7` gains + `6` losses, missed by the `36`-query LLM sample), **`10/10`** strictly isolated `LoCoMo` conversations positive (`376` witnesses at `k=4`, `37/39` unseen flips in `conv=7`), and **`5/36`** answer diffs (`2` abstention flips) on `Qwen2.5-1.5B-Instruct` unseen displaced queries.
+
+*Phase 10 addendum (bounded frequency bonuses `CapIndex`, quality certificate & matching $\Omega(N\log T)$-bit bound; `src/check_cap_*.py`, `src/capped_swap.py`, `src/eval_phase10_capped.py`):* **`41,472`** exhaustive + **`13,997`** random `CapIndex` checks + **`12`** tightness + **`1,172`** decoded schedules + **`17,496`** bounded-perturbation certificates + `T=100,000` capped `98%` Hit@2 demos + real-embedding protocol (`31.2%-50.0%` unfiltered deletion prevalence under `C=0.04`; `10/10` isolated `LoCoMo` convs positive at `h=1`, `4/10` with unseen flips preserving `Hit@4`; `CapIndex` `3.2x-9.9x` faster lookup & up to `3.15x` lower RAM at `T=10,000`, `0` mismatches).
 
 ## Headline Findings
 
@@ -99,7 +101,9 @@ readundo/
 │   ├── ORDER_EFFECT_NOTE.md               # Order sensitivity & Ω(T)-bit note (provenance)
 │   ├── SWAP_AUDIT_PROOF.md                # Theorems 11-12, Cor 2, Prop 13 note (provenance)
 │   ├── SWAP_AUDIT_NOTE.md                 # Adjacent-swap & pair-search note (provenance)
-│   └── PHASE8_REVIEW.md                   # Independent Phase 8 review & 1,980 bound proof
+│   ├── PHASE8_REVIEW.md                   # Independent Phase 8 review & 1,980 bound proof
+│   ├── PHASE10_PROPOSITIONS.md            # Bounded-bonus Propositions 14-16 (provenance)
+│   └── PHASE10_NOTE.md                    # Phase 10 protocol & related-work note (provenance)
 ├── src/                                   # Main experiment scripts
 │   ├── eval_real_embeddings.py            # BEIR SciFact & NFCorpus gate
 │   ├── bench_scale_and_cost.py            # Long histories (T=1k-5k), RAM, amortized cost
@@ -145,7 +149,14 @@ readundo/
 │   ├── check_phase8_bound.py              # 734,832 ΔL1=2(m-r) checks & sharp 1,980 witness
 │   ├── replay_witness.py                  # Standalone full replay CLI for swap witnesses
 │   ├── test_phase8_audit.py               # Verifies sharp 1,980 & T=10 two-query witnesses
-│   └── eval_phase9_downstream.py          # Unseen-query cascades, isolated LoCoMo & 1.5B LLM
+│   ├── eval_phase9_downstream.py          # Unseen-query cascades, isolated LoCoMo & 1.5B LLM
+│   ├── cap_index.py                       # Bounded-bonus CapIndex (O(N+min(Tk,Nh)) words)
+│   ├── cap_quality.py                     # Bounded-bonus [L, U] Hit@k quality certificate
+│   ├── capped_swap.py                     # T=100,000 capped 98% Hit@2 vs uncapped 0% demo
+│   ├── check_cap_index.py                 # 41,472 exh + 13,997 rand + 12 tightness checks
+│   ├── check_cap_positions.py             # 1,172 Theorem 16 decoded schedules
+│   ├── check_cap_quality.py               # 17,496 bounded-perturbation checks
+│   └── eval_phase10_capped.py             # Real-embedding Phase 10 capped protocol
 │   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
 │   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
 │   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
@@ -199,6 +210,11 @@ python src/balanced_swap.py
 python src/verify_swap_audit.py
 python src/eval_real_swap_audit.py
 python src/eval_phase9_downstream.py
+python src/check_cap_index.py
+python src/check_cap_positions.py
+python src/check_cap_quality.py
+python src/capped_swap.py
+python src/eval_phase10_capped.py
 python src/eval_real_embeddings.py
 python src/bench_scale_and_cost.py
 python src/bench_real_vectordb.py

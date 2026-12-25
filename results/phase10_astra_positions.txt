@@ -1,0 +1,4 @@
+m h L 2 1 5 distinct decoded schedules 20 same clean endpoint
+m h L 2 3 3 distinct decoded schedules 216 same clean endpoint
+m h L 3 2 4 distinct decoded schedules 576 same clean endpoint
+m h L 4 1 6 distinct decoded schedules 360 same clean endpoint

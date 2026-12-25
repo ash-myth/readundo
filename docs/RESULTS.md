@@ -736,6 +736,8 @@ Full counterfactual replay of both deleted histories (`H_orig - {d}` vs `H_swap(
 
 *Mechanistic caveat (critical):* Notice the low absolute `Hit@k` (`0.000–0.055`) at `T=256–512` under uncapped cumulative `w * log1p(c)`. Because popular documents quickly accumulate large counts (`bonus >> cosine margin`), **one early adjacent swap redirects which document captures the runaway feedback loop** (`2 -> 12 -> 88 -> 188 -> 488 -> 988`), flipping `100%` of genuinely unseen queries onto a different runaway winner. Small-gap `wor` witnesses (`2 -> 2, 4, 26`) stay localized (`0` unseen flips).
 
+*(Confirmed exact Phase 9 gold `Hit@k` transition breakdown from `results/phase9_downstream_results.json`: **`13` flips = `7` gains + `6` losses** — `B_locomo_m015_interleaved`: `1 -> 3` [`2` gains, `0` losses]; `B_nfcorpus_m015_shuffle0`: `16 -> 15` [`4` gains, `5` losses]; `A_longmemeval_grouped`: `1 -> 1` [`1` gain, `1` loss]; all other six witnesses `0`. The 36-query local LLM sample missed all 13.)*
+
 ### 2. Strict Per-Conversation Memory Isolation (`LoCoMo`, All `10 / 10` Conversations Positive)
 
 Zero cross-conversation pooling (`without_replacement`, `80%` schedule / `20%` genuinely unseen queries, `sample=32` deletions/conv, `w=0.10`):
@@ -747,3 +749,55 @@ Zero cross-conversation pooling (`without_replacement`, `80%` schedule / `20%` g
 Greedy decoding (`do_sample=False, max_new_tokens=64`), conditional on genuinely unseen queries whose top-`k` set differed between `H_orig - {d}` and `H_swap(t) - {d}`:
 - **Total:** **`5 / 36` (`13.9%`)** exact answer diffs, **`2 / 36` (`5.6%`)** abstention flips (`locomo`: `2/18` diffs, `1` abstain flip; `nfcorpus`: `2/6` diffs, `1` abstain flip; `longmemeval`: `1/6` diff; `scifact`: `0/6`).
 - *Limitations:* `hit_flips=0` inside the `36`-query sample (the `2` `locomo` and `9` `nfcorpus` gold-evidence flips occurred past the first `8` unseen queries capped before sorting); small 1.5B model with partial CPU offload under `device_map="auto"`. Multi-family 7B evaluation on Kaggle remains a clean follow-up.
+
+---
+
+## Priority 18 (Phase 10): Bounded Frequency Bonuses, High-Quality Real Cascades & `CapIndex` (`src/eval_phase10_capped.py` -> `results/phase10_capped_results.json`)
+
+*Provenance:* Theorems 14-16 and standalone verification preserved verbatim from `Phase9Review.zip` (`docs/PHASE10_PROPOSITIONS.md`, `docs/PHASE10_NOTE.md`, `results/phase10_astra_*.txt`), independently audited (all proofs airtight) and reproduced locally (`41,472` exhaustive, `13,997` random, `12` tightness, `1,172` decoded schedules, `17,496` bounded perturbations, and `T=100,000` capped `98%` Hit@2 demos, `0` mismatches).
+
+### 1. Quality-Certificate Curve (`f(c) = min(w * log1p(c), C)`, `k=4`, Frozen Unseen Probes)
+
+| Dataset (`T` / probes / `dense Hit@4`) | `w=0.02, C=0.04 (h=7)` (`L` / `Hit` / `U`) | `w=0.10, C=0.04 (h=1)` (`L` / `Hit` / `U`) | `w=0.10, C=0.12 (h=3)` (`L` / `Hit` / `U`) | `w=0.10, C=inf` (`L` / `Hit` / `U`) |
+|---|---|---|---|---|
+| `scifact` (`240` / `60` / **`0.667`**) | `0.467` / **`0.617`** / `0.917` | `0.467` / **`0.583`** / `0.917` | `0.117` / `0.467` / `1.000` | `0.000` / **`0.000`** / `1.000` |
+| `nfcorpus` (`258` / `65` / **`0.554`**) | `0.354` / **`0.569`** / `0.785` | `0.354` / **`0.554`** / `0.785` | `0.061` / `0.369` / `0.969` | `0.000` / **`0.000`** / `1.000` |
+| `locomo_c0` (`121` / `31` / **`0.548`**) | `0.161` / **`0.484`** / `0.774` | `0.161` / **`0.452`** / `0.774` | `0.032` / `0.290` / `0.935` | `0.000` / **`0.065`** / `1.000` |
+| `locomo_c7` (`152` / `39` / **`0.410`**) | `0.256` / **`0.410`** / `0.641` | `0.256` / **`0.410`** / `0.641` | `0.051` / `0.205` / `0.974` | `0.000` / **`0.000`** / `1.000` |
+
+*(Under the proposed 95% lower-bound rule `L >= 0.95 * dense`, only `C=0.01` on `locomo_c0` and `locomo_c7` passed; `scifact` and `nfcorpus` fell back to `0`.)*
+
+### 2. Unfiltered Ordinary Deletion Prevalence (NO Swap Search, `64` Uniformly Sampled Deletions)
+
+| Dataset | `w=0.02, C=0.04 (h=7)` (`sat_ub` / `actual` / `mean_chg` / `max`) | `w=0.10, C=0.04 (h=1)` (`sat_ub` / `actual` / `mean_chg` / `max`) | `w=0.10, C=inf` (`actual` / `mean_chg` / `max`) |
+|---|---|---|---|
+| `scifact` | `100.0%` / **`31.2%`** (`20/64`) / `0.72` / `9` | `86.7%` / **`46.9%`** (`30/64`) / `1.39` / `15` | `7.8%` (`5/64`) / `9.91` / `231` |
+| `nfcorpus` | `100.0%` / **`48.4%`** (`31/64`) / `1.03` / `7` | `79.1%` / **`43.8%`** (`28/64`) / `1.66` / `28` | `29.7%` (`19/64`) / `4.11` / `203` |
+| `locomo_c0` | `100.0%` / **`50.0%`** (`32/64`) / `1.62` / `15` | `62.0%` / **`42.2%`** (`27/64`) / `1.84` / `16` | `32.8%` (`21/64`) / `11.00` / `113` |
+| `locomo_c7` | `100.0%` / **`43.8%`** (`28/64`) / `1.36` / `9` | `57.9%` / **`32.8%`** (`21/64`) / `1.22` / `17` | `23.4%` (`15/64`) / `9.12` / `147` |
+
+*(Counterintuitive finding: ordinary deletion changes are **more frequent** under capped policies [`31.2%-50.0%`] than uncapped [`7.8%-32.8%`] because documents remain competitively close inside `[0, C]`, while cascades stay much shorter [`mean_chg = 0.72-1.84`, `max = 7-28` vs `113-231`].)*
+
+### 3. Quality-Preserving Capped Identical-State Swaps (`10` Isolated `LoCoMo` Conversations + `SciFact`/`NFCorpus`)
+
+| Policy (`k=4`) | Eligible / Clean-Matched | Witnesses | Isolated `LoCoMo` Wit | Isolated `LoCoMo` Unseen Flip | Frozen Probes Changed | Gold `gain` / `loss` |
+|---|---:|---:|---:|---:|---:|---:|
+| `w=0.02, C=0.04 (h=7)` | `29,043 / 28,306` | `46` | **`8 / 10`** | **`2 / 10`** | `5 / 307` | `0 / 0` |
+| `w=0.10, C=0.04 (h=1)` | `29,043 / 28,580` | `20` | **`10 / 10`** | **`4 / 10`** | `10 / 311` | `0 / 0` |
+| `w=0.10, C=inf` | `29,043 / 28,335` | `426` | `10 / 10` | `8 / 10` | `106 / 436` | `0 / 0` |
+
+- **Strongest high-quality real examples:**
+  - `locomo_conv8` (`w=0.10, C=0.04, h=1`): **`dense = 17/31 (54.8%)`**, **both exact deleted sides retain `17/31 (54.8%)`**, `raw_gap = 2 -> 50`, `clipped_bonus_l1 = 0.280`, **`6 / 31` (`19.4%`)** genuinely unseen probes changed!
+  - `locomo_conv2` (`w=0.02, C=0.04, h=7`): `dense = 14/31`, **both deleted sides `13/31`**, `raw_gap = 2 -> 38`, `clipped_bonus_l1 = 0.203`, **`4 / 31` (`12.9%`)** unseen probes changed!
+- **Negative result (preserved):** Binary gold `Hit@4` flips were **`0`** across all three policies on these 12 immediate-gap-selected single witnesses. Also, several `h=1` witnesses (`conv0, 2, 4, 5, 6`) had `raw_gap = 2-4` with **`clipped_bonus_l1 = 0.000`** (identical saturated score vectors).
+
+### 4. `CapIndex` vs `RawRows` (`T=10,000, k=4`, Diverse Uniform Stream, `0` Mismatches)
+
+| Dataset (`w`, `h`) | `M` (`M/T`) | Visits (Bound) | Sensitive Omits (`% of T`) | Lookup us (`Cap` / `Raw`) | Peak KiB (`Cap` / `Raw`) | Build ms (`Cap` / `Raw`) |
+|---|---:|---:|---:|---:|---:|---:|
+| `scifact` (`0.10`, `h=1`) | `638` (`0.06`) | `248` (`5,183`) | **`141` (`1.41%`)** | **`0.226`** / `1.998` (**`8.84x`**) | **`487`** / `1,098` (**`2.25x`**) | `480.4` / **`70.8`** |
+| `scifact` (`0.02`, `h=7`) | `5,270` (`0.53`) | `722` (`145,124`) | **`407` (`4.07%`)** | **`0.225`** / `2.233` (**`9.92x`**) | `1,115` / `1,099` | `477.3` / **`70.7`** |
+| `nfcorpus` (`0.10`, `h=1`) | `575` (`0.06`) | `286` (`3,633`) | **`166` (`1.66%`)** | **`0.695`** / `2.232` (**`3.21x`**) | **`337`** / `1,063` (**`3.15x`**) | `417.7` / **`75.6`** |
+| `nfcorpus` (`0.02`, `h=7`) | `4,745` (`0.47`) | `939` (`101,724`) | **`526` (`5.26%`)** | **`0.273`** / `2.397` (**`8.78x`**) | **`986`** / `1,103` (**`1.12x`**) | `464.7` / **`96.2`** |
+
+*(Reference `CapIndex.append` re-sorts the Python dict on every call, explaining the higher build time; with precomputed top-2k tuples it scales independently of $T$ in storage for fixed $N, h$.)*
