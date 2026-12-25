@@ -687,27 +687,63 @@ Scanned **full untouched `[Q, N]` float64 cosine matrices** (`BAAI/bge-small-en-
 | `B_locomo_m015_shuffle0` | 4 | 0.30 | 2 | 2 / 32 | `d=14, t=16`: `4 -> 990` |
 | `B_locomo_m015_interleaved` | 2 | 0.30 | 1+ | 1+ / 32 | `d=14, t=15`: `2 -> 992` |
 
-*(At `T=512`, `final_gap = 992` on `B_locomo_m015_interleaved` is **99.8%** of the maximum possible divergence from swapping two adjacent real `LoCoMo` queries with identical original final counts.)*
+*(For `B_locomo_m015_interleaved` with `T=512, k=2, d=14, t=15`, the initial post-swap gap of `2` is amplified **`496x`** to `992`. Because each of the `495` subsequent reads can increase $\ell_1$ by at most $2k = 4$, `992` mathematically guarantees **at least `248` of the `495` subsequent reads** returned different winner sets across the two deletion replays. Note: this replaces the earlier erroneous `99.8%` remark. Also note `locomo_wor`'s `29/48 = 60.4%` is an existence rate across searched adjacent swaps, not the probability that a random swap diverges.)*
 
 ### 3. Priority 2: Directed & Mutual Query-Pair Search on Full Unmodified `[Q, N]` Matrices (**`16 / 16` Positive**)
 
-| Dataset | k | `w` | Ordered Pairs | Strict Directed Hits | Mutual Unordered Pairs | Targets / Anchors | Best Margin | Best Mutual Margin | `L1_1000` (Best / Mut Probe) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `scifact` | 2 | 0.10 | 89,700 | 262 | **34** | 110 / 159 | 0.02776 | 0.01108 | 1,996 / `True` |
-| `scifact` | 2 | 0.30 | 89,700 | 29,298 | **7,198** | 289 / 300 | 0.05012 | 0.03436 | 3,992 / `True` |
-| `scifact` | 4 | 0.10 | 89,700 | 128 | **36** | 86 / 98 | 0.00880 | 0.00731 | 5,992 / `True` |
-| `scifact` | 4 | 0.30 | 89,700 | 23,252 | **4,823** | 283 / 300 | 0.02253 | 0.01734 | 7,990 / `True` |
-| `nfcorpus` | 2 | 0.10 | 104,006 | 1,172 | **60** | 190 / 272 | 0.02485 | 0.02485 | 1,998 / `True` |
-| `nfcorpus` | 2 | 0.30 | 104,006 | 64,133 | **21,454** | 323 / 323 | 0.04868 | **0.04503** | 3,994 / `True` |
-| `nfcorpus` | 4 | 0.10 | 104,006 | 371 | **26** | 131 / 176 | 0.01117 | 0.01117 | 3,996 / `True` |
-| `nfcorpus` | 4 | 0.30 | 104,006 | 56,104 | **16,455** | 320 / 323 | 0.04400 | 0.02628 | 7,992 / `True` |
-| `locomo` | 2 | 0.10 | 2,351,622 | 5,924 | **892** | 1,156 / 1,239 | 0.03143 | 0.02755 | 1,998 / `True` |
-| `locomo` | 2 | 0.30 | 2,351,622 | 231,885 | **43,471** | 1,530 / 1,534 | 0.06134 | 0.04485 | 3,996 / `True` |
-| `locomo` | 4 | 0.10 | 2,351,622 | 2,851 | **517** | 966 / 966 | 0.01979 | 0.01680 | 1,996 / `True` |
-| `locomo` | 4 | 0.30 | 2,351,622 | 142,349 | **25,450** | 1,529 / 1,534 | 0.02977 | 0.02901 | 7,990 / `True` |
-| `longmemeval` | 2 | 0.10 | 249,500 | 574 | **98** | 241 / 250 | 0.02398 | 0.02157 | 3,996 / `True` |
-| `longmemeval` | 2 | 0.30 | 249,500 | 31,825 | **5,508** | 480 / 496 | 0.06330 | **0.04996** | 3,994 / `True` |
-| `longmemeval` | 4 | 0.10 | 249,500 | 258 | **56** | 162 / 164 | 0.01241 | 0.01090 | 3,992 / `True` |
-| `longmemeval` | 4 | 0.30 | 249,500 | 18,785 | **2,791** | 455 / 493 | 0.03351 | 0.02111 | 7,988 / `True` |
+*(Generated schedules using unmodified real cosine scores, distinct from observed user histories. Totals below are **pair-by-configuration** sums overlapping across weights: `w=0.10` has `11,540` strict / `1,719` mutual; `w=0.30` has `597,631` strict / `127,150` mutual; combined `609,171` strict / `128,869` mutual. Best directed and best mutual examples are separated below because `13/16` cells select different pairs. Probe `B` is a **repeated** probe, not a held-out query.)*
 
-*(Totals: **`609,171` strict directed hits** and **`128,869` mutual unordered pairs** with **zero score modification**; every single one of the `16` cells has a verified mutual pair whose held-out probe `B` disagrees after oracle local repair at `T=1,000`.)*
+| Dataset | k | `w` | Strict Directed Hits | Mutual Pairs | Best Directed (`margin` / `L1_1000` / `probe B`) | Best Mutual (`margin` / `L1_1000` / `probe B`) |
+|---|---:|---:|---:|---:|---|---|
+| `scifact` | 2 | 0.10 | 262 | **34** | `0.02776` / `1,996` / `True` | `0.01108` / `1,998` / `True` |
+| `scifact` | 2 | 0.30 | 29,298 | **7,198** | `0.05012` / `3,992` / `True` | `0.03436` / `3,996` / `True` |
+| `scifact` | 4 | 0.10 | 128 | **36** | `0.00880` / `5,992` / `True` | `0.00731` / `1,998` / `True` |
+| `scifact` | 4 | 0.30 | 23,252 | **4,823** | `0.02253` / `7,990` / `True` | `0.01734` / `7,992` / `True` |
+| `nfcorpus` | 2 | 0.10 | 1,172 | **60** | `0.02485` / `1,998` / `True` | `0.02485` / `1,998` / `True` |
+| `nfcorpus` | 2 | 0.30 | 64,133 | **21,454** | `0.04868` / `3,994` / `True` | **`0.04503`** / `3,996` / `True` |
+| `nfcorpus` | 4 | 0.10 | 371 | **26** | `0.01117` / `3,996` / `True` | `0.01117` / `3,996` / `True` |
+| `nfcorpus` | 4 | 0.30 | 56,104 | **16,455** | `0.04400` / `7,992` / `True` | `0.02628` / `7,992` / `True` |
+| `locomo` | 2 | 0.10 | 5,924 | **892** | `0.03143` / `1,998` / `True` | `0.02755` / `1,998` / `True` |
+| `locomo` | 2 | 0.30 | 231,885 | **43,471** | `0.06134` / `3,996` / `True` | `0.04485` / `1,998` / `True` |
+| `locomo` | 4 | 0.10 | 2,851 | **517** | `0.01979` / `1,996` / `True` | `0.01680` / `1,998` / `True` |
+| `locomo` | 4 | 0.30 | 142,349 | **25,450** | `0.02977` / `7,990` / `True` | `0.02901` / `3,996` / `True` |
+| `longmemeval` | 2 | 0.10 | 574 | **98** | `0.02398` / `3,996` / `True` | `0.02157` / `3,996` / `True` |
+| `longmemeval` | 2 | 0.30 | 31,825 | **5,508** | `0.06330` / `3,994` / `True` | **`0.04996`** / `3,996` / `True` |
+| `longmemeval` | 4 | 0.10 | 258 | **56** | `0.01241` / `3,992` / `True` | `0.01090` / `1,998` / `True` |
+| `longmemeval` | 4 | 0.30 | 18,785 | **2,791** | `0.03351` / `7,988` / `True` | `0.02111` / `7,992` / `True` |
+
+*(Every single best mutual pair attains the exact Proposition 13 formula $L_1 = 2p(T-1)$ at `T=1,000`: `1,998` for $p=1$, `3,996` for $p=2$, `7,992` for $p=4$.)*
+
+---
+
+## Priority 17 (Phase 9): Downstream Cascades, Genuinely Unseen Queries, Per-Conversation Isolation & Local LLM Check (`src/eval_phase9_downstream.py` -> `results/phase9_downstream_results.json`)
+
+### 1. Real Exact Identical-State Swap Witnesses: Trajectories & Genuinely Unseen Queries
+
+Full counterfactual replay of both deleted histories (`H_orig - {d}` vs `H_swap(t) - {d}`), checking **every query in the corpus that never appeared in the schedule** (`unseen_q`):
+
+| Witness (`dataset`, `k`, `w`) | `gap` (init -> final) | Amp. | Changed / Remaining (LB) | `L1` at `+10 / +50 / +100 / +250` | Unseen Diff (`%`) | Gold `Hit@k` (`orig` -> `swap`, Flips) |
+|---|---:|---:|---:|---|---:|---|
+| `B_locomo_m015_interleaved` (`k=2, w=0.30`) | `2 -> 992` | **496.0x** | **495 / 495** (`248`) | `22 / 102 / 202 / 502` | **1,502 / 1,502** (`100%`) | `0.0007 -> 0.0020` (`2` flips) |
+| `B_locomo_m015_shuffle0` (`k=4, w=0.30`) | `4 -> 990` | 247.5x | 493 / 494 (`124`) | `22 / 102 / 202 / 502` | **1,502 / 1,502** (`100%`) | `0.0020 -> 0.0020` (`0`) |
+| `B_nfcorpus_m015_shuffle0` (`k=4, w=0.10`) | `2 -> 988` | **494.0x** | **493 / 500** (`124`) | `12 / 88 / 188 / 488` | **291 / 291** (`100%`) | `0.0550 -> 0.0515` (**`9` flips**) |
+| `A_scifact_interleaved` (`k=2, w=0.10`) | `4 -> 874` | 218.5x | 436 / 467 (`218`) | `6 / 48 / 144 / 440` | **236 / 236** (`100%`) | `0.0042 -> 0.0042` (`0`) |
+| `A_longmemeval_grouped` (`k=4, w=0.10`) | `4 -> 832` | 208.0x | **375 / 375** (`104`) | `38 / 118 / 218 / 582` | **452 / 452** (`100%`) | `0.0022 -> 0.0022` (`2` flips) |
+| `locomo_wor` (`k=4, w=0.10`, zero rep.) | `4 -> 466` | **116.5x** | 213 / 228 (`58`) | `10 / 76 / 180 / -` | **1,278 / 1,278** (`100%`) | `0.0000 -> 0.0000` (`0`) |
+| `longmemeval_wor` (`k=4, w=0.10`, zero rep.) | `2 -> 26` | 13.0x | 12 / 201 (`3`) | `8 / 22 / 26 / -` | `0 / 244` (`0%`) | `0.0 -> 0.0` (`0`) |
+| `scifact_wor` (`k=4, w=0.10`, zero rep.) | `2 -> 4` | 2.0x | 1 / 194 (`1`) | `2 / 4 / 4 / -` | `0 / 44` (`0%`) | `0.0 -> 0.0` (`0`) |
+| `nfcorpus_wor` (`k=4, w=0.10`, zero rep.) | `2 -> 2` | 1.0x | 0 / 156 (`0`) | `2 / 2 / 2 / -` | `0 / 67` (`0%`) | `0.0 -> 0.0` (`0`) |
+
+*Mechanistic caveat (critical):* Notice the low absolute `Hit@k` (`0.000–0.055`) at `T=256–512` under uncapped cumulative `w * log1p(c)`. Because popular documents quickly accumulate large counts (`bonus >> cosine margin`), **one early adjacent swap redirects which document captures the runaway feedback loop** (`2 -> 12 -> 88 -> 188 -> 488 -> 988`), flipping `100%` of genuinely unseen queries onto a different runaway winner. Small-gap `wor` witnesses (`2 -> 2, 4, 26`) stay localized (`0` unseen flips).
+
+### 2. Strict Per-Conversation Memory Isolation (`LoCoMo`, All `10 / 10` Conversations Positive)
+
+Zero cross-conversation pooling (`without_replacement`, `80%` schedule / `20%` genuinely unseen queries, `sample=32` deletions/conv, `w=0.10`):
+- **`k=4, w=0.10`:** **`10 / 10` conversations** have exact identical-state adjacent-swap witnesses (**`376` total**, `12–114` per conv) and mutual unmodified pairs (**`531` total**, `28–125` per conv; `2,860` strict directed hits). **`5 / 10` conversations** (`conv=0, 1, 7, 8, 9`) show unseen-query flips; in **`conv=7`** (`681` docs, `191` qs), one swap amplifies **`gap = 4 -> 248`** and flips **`37 / 39` (`94.9%`)** genuinely unseen queries.
+- **`k=2, w=0.10`:** **`10 / 10` conversations** positive (**`383` total witnesses**, **`894` mutual pairs**).
+
+### 3. Local Downstream LLM Check (`Qwen/Qwen2.5-1.5B-Instruct`, `36` Genuinely Unseen Displaced Queries)
+
+Greedy decoding (`do_sample=False, max_new_tokens=64`), conditional on genuinely unseen queries whose top-`k` set differed between `H_orig - {d}` and `H_swap(t) - {d}`:
+- **Total:** **`5 / 36` (`13.9%`)** exact answer diffs, **`2 / 36` (`5.6%`)** abstention flips (`locomo`: `2/18` diffs, `1` abstain flip; `nfcorpus`: `2/6` diffs, `1` abstain flip; `longmemeval`: `1/6` diff; `scifact`: `0/6`).
+- *Limitations:* `hit_flips=0` inside the `36`-query sample (the `2` `locomo` and `9` `nfcorpus` gold-evidence flips occurred past the first `8` unseen queries capped before sorting); small 1.5B model with partial CPU offload under `device_map="auto"`. Multi-family 7B evaluation on Kaggle remains a clean follow-up.

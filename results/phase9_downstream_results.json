@@ -1,0 +1,715 @@
+{
+  "witness_downstream": [
+    {
+      "label": "B_locomo_m015_interleaved",
+      "dataset": "locomo",
+      "k": 2,
+      "w_freq": 0.3,
+      "d": 14,
+      "t": 15,
+      "T": 512,
+      "immediate_gap": 2,
+      "final_gap": 992,
+      "amplification_x": 496.0,
+      "remaining_reads_after_swap": 495,
+      "changed_reads_after_swap": 495,
+      "lower_bound_changed_reads": 248,
+      "l1_trajectory": {
+        "0": 2,
+        "1": 4,
+        "10": 22,
+        "50": 102,
+        "100": 202,
+        "250": 502,
+        "end": 992
+      },
+      "n_unseen_queries": 1502,
+      "unseen_set_diffs": 1502,
+      "unseen_set_diff_pct": 100.0,
+      "unseen_hit_diffs": 2,
+      "unseen_hit_at_k_orig_del": 0.0007,
+      "unseen_hit_at_k_swap_del": 0.002
+    },
+    {
+      "label": "B_locomo_m015_shuffle0",
+      "dataset": "locomo",
+      "k": 4,
+      "w_freq": 0.3,
+      "d": 14,
+      "t": 16,
+      "T": 512,
+      "immediate_gap": 4,
+      "final_gap": 990,
+      "amplification_x": 247.5,
+      "remaining_reads_after_swap": 494,
+      "changed_reads_after_swap": 493,
+      "lower_bound_changed_reads": 124,
+      "l1_trajectory": {
+        "0": 4,
+        "1": 4,
+        "10": 22,
+        "50": 102,
+        "100": 202,
+        "250": 502,
+        "end": 990
+      },
+      "n_unseen_queries": 1502,
+      "unseen_set_diffs": 1502,
+      "unseen_set_diff_pct": 100.0,
+      "unseen_hit_diffs": 0,
+      "unseen_hit_at_k_orig_del": 0.002,
+      "unseen_hit_at_k_swap_del": 0.002
+    },
+    {
+      "label": "B_nfcorpus_m015_shuffle0",
+      "dataset": "nfcorpus",
+      "k": 4,
+      "w_freq": 0.1,
+      "d": 6,
+      "t": 10,
+      "T": 512,
+      "immediate_gap": 2,
+      "final_gap": 988,
+      "amplification_x": 494.0,
+      "remaining_reads_after_swap": 500,
+      "changed_reads_after_swap": 493,
+      "lower_bound_changed_reads": 124,
+      "l1_trajectory": {
+        "0": 2,
+        "1": 4,
+        "10": 12,
+        "50": 88,
+        "100": 188,
+        "250": 488,
+        "end": 988
+      },
+      "n_unseen_queries": 291,
+      "unseen_set_diffs": 291,
+      "unseen_set_diff_pct": 100.0,
+      "unseen_hit_diffs": 9,
+      "unseen_hit_at_k_orig_del": 0.055,
+      "unseen_hit_at_k_swap_del": 0.0515
+    },
+    {
+      "label": "A_scifact_interleaved",
+      "dataset": "scifact",
+      "k": 2,
+      "w_freq": 0.1,
+      "d": 14,
+      "t": 43,
+      "T": 512,
+      "immediate_gap": 4,
+      "final_gap": 874,
+      "amplification_x": 218.5,
+      "remaining_reads_after_swap": 467,
+      "changed_reads_after_swap": 436,
+      "lower_bound_changed_reads": 218,
+      "l1_trajectory": {
+        "0": 4,
+        "1": 4,
+        "10": 6,
+        "50": 48,
+        "100": 144,
+        "250": 440,
+        "end": 874
+      },
+      "n_unseen_queries": 236,
+      "unseen_set_diffs": 236,
+      "unseen_set_diff_pct": 100.0,
+      "unseen_hit_diffs": 0,
+      "unseen_hit_at_k_orig_del": 0.0042,
+      "unseen_hit_at_k_swap_del": 0.0042
+    },
+    {
+      "label": "A_longmemeval_grouped",
+      "dataset": "longmemeval",
+      "k": 4,
+      "w_freq": 0.1,
+      "d": 4,
+      "t": 7,
+      "T": 384,
+      "immediate_gap": 4,
+      "final_gap": 832,
+      "amplification_x": 208.0,
+      "remaining_reads_after_swap": 375,
+      "changed_reads_after_swap": 375,
+      "lower_bound_changed_reads": 104,
+      "l1_trajectory": {
+        "0": 4,
+        "1": 8,
+        "10": 38,
+        "50": 118,
+        "100": 218,
+        "250": 582,
+        "end": 832
+      },
+      "n_unseen_queries": 452,
+      "unseen_set_diffs": 452,
+      "unseen_set_diff_pct": 100.0,
+      "unseen_hit_diffs": 2,
+      "unseen_hit_at_k_orig_del": 0.0022,
+      "unseen_hit_at_k_swap_del": 0.0022
+    },
+    {
+      "label": "locomo_wor",
+      "dataset": "locomo",
+      "k": 4,
+      "w_freq": 0.1,
+      "d": 23,
+      "t": 26,
+      "T": 256,
+      "immediate_gap": 4,
+      "final_gap": 466,
+      "amplification_x": 116.5,
+      "remaining_reads_after_swap": 228,
+      "changed_reads_after_swap": 213,
+      "lower_bound_changed_reads": 58,
+      "l1_trajectory": {
+        "0": 4,
+        "1": 4,
+        "10": 10,
+        "50": 76,
+        "100": 180,
+        "end": 466
+      },
+      "n_unseen_queries": 1278,
+      "unseen_set_diffs": 1278,
+      "unseen_set_diff_pct": 100.0,
+      "unseen_hit_diffs": 0,
+      "unseen_hit_at_k_orig_del": 0.0,
+      "unseen_hit_at_k_swap_del": 0.0
+    },
+    {
+      "label": "longmemeval_wor",
+      "dataset": "longmemeval",
+      "k": 4,
+      "w_freq": 0.1,
+      "d": 51,
+      "t": 53,
+      "T": 256,
+      "immediate_gap": 2,
+      "final_gap": 26,
+      "amplification_x": 13.0,
+      "remaining_reads_after_swap": 201,
+      "changed_reads_after_swap": 12,
+      "lower_bound_changed_reads": 3,
+      "l1_trajectory": {
+        "0": 2,
+        "1": 4,
+        "10": 8,
+        "50": 22,
+        "100": 26,
+        "end": 26
+      },
+      "n_unseen_queries": 244,
+      "unseen_set_diffs": 0,
+      "unseen_set_diff_pct": 0.0,
+      "unseen_hit_diffs": 0,
+      "unseen_hit_at_k_orig_del": 0.0,
+      "unseen_hit_at_k_swap_del": 0.0
+    },
+    {
+      "label": "scifact_wor",
+      "dataset": "scifact",
+      "k": 4,
+      "w_freq": 0.1,
+      "d": 51,
+      "t": 60,
+      "T": 256,
+      "immediate_gap": 2,
+      "final_gap": 4,
+      "amplification_x": 2.0,
+      "remaining_reads_after_swap": 194,
+      "changed_reads_after_swap": 1,
+      "lower_bound_changed_reads": 1,
+      "l1_trajectory": {
+        "0": 2,
+        "1": 2,
+        "10": 2,
+        "50": 4,
+        "100": 4,
+        "end": 4
+      },
+      "n_unseen_queries": 44,
+      "unseen_set_diffs": 0,
+      "unseen_set_diff_pct": 0.0,
+      "unseen_hit_diffs": 0,
+      "unseen_hit_at_k_orig_del": 0.0,
+      "unseen_hit_at_k_swap_del": 0.0
+    },
+    {
+      "label": "nfcorpus_wor",
+      "dataset": "nfcorpus",
+      "k": 4,
+      "w_freq": 0.1,
+      "d": 95,
+      "t": 98,
+      "T": 256,
+      "immediate_gap": 2,
+      "final_gap": 2,
+      "amplification_x": 1.0,
+      "remaining_reads_after_swap": 156,
+      "changed_reads_after_swap": 0,
+      "lower_bound_changed_reads": 0,
+      "l1_trajectory": {
+        "0": 2,
+        "1": 2,
+        "10": 2,
+        "50": 2,
+        "100": 2,
+        "end": 2
+      },
+      "n_unseen_queries": 67,
+      "unseen_set_diffs": 0,
+      "unseen_set_diff_pct": 0.0,
+      "unseen_hit_diffs": 0,
+      "unseen_hit_at_k_orig_del": 0.0,
+      "unseen_hit_at_k_swap_del": 0.0
+    }
+  ],
+  "locomo_isolated": [
+    {
+      "conv_id": 0,
+      "n_docs": 419,
+      "n_queries": 152,
+      "n_schedule": 121,
+      "n_unseen": 31,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 42,
+          "omissions_with_witness": 21,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 7,
+            "t": 17,
+            "immediate_gap": 4,
+            "final_gap": 14
+          },
+          "changed_after_swap": 5,
+          "remaining_after_swap": 102,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 563,
+          "pair_mutual": 79
+        },
+        "k4_w0.10": {
+          "witnesses": 39,
+          "omissions_with_witness": 7,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 7,
+            "t": 23,
+            "immediate_gap": 4,
+            "final_gap": 28
+          },
+          "changed_after_swap": 15,
+          "remaining_after_swap": 96,
+          "unseen_set_diffs": 1,
+          "pair_strict_hits": 291,
+          "pair_mutual": 54
+        }
+      }
+    },
+    {
+      "conv_id": 1,
+      "n_docs": 367,
+      "n_queries": 81,
+      "n_schedule": 64,
+      "n_unseen": 17,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 72,
+          "omissions_with_witness": 26,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 8,
+            "t": 23,
+            "immediate_gap": 4,
+            "final_gap": 8
+          },
+          "changed_after_swap": 2,
+          "remaining_after_swap": 39,
+          "unseen_set_diffs": 2,
+          "pair_strict_hits": 305,
+          "pair_mutual": 55
+        },
+        "k4_w0.10": {
+          "witnesses": 114,
+          "omissions_with_witness": 23,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 24,
+            "t": 30,
+            "immediate_gap": 4,
+            "final_gap": 14
+          },
+          "changed_after_swap": 5,
+          "remaining_after_swap": 32,
+          "unseen_set_diffs": 3,
+          "pair_strict_hits": 168,
+          "pair_mutual": 37
+        }
+      }
+    },
+    {
+      "conv_id": 2,
+      "n_docs": 663,
+      "n_queries": 152,
+      "n_schedule": 121,
+      "n_unseen": 31,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 32,
+          "omissions_with_witness": 14,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 52,
+            "t": 53,
+            "immediate_gap": 2,
+            "final_gap": 20
+          },
+          "changed_after_swap": 9,
+          "remaining_after_swap": 66,
+          "unseen_set_diffs": 1,
+          "pair_strict_hits": 369,
+          "pair_mutual": 57
+        },
+        "k4_w0.10": {
+          "witnesses": 46,
+          "omissions_with_witness": 26,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 111,
+            "t": 119,
+            "immediate_gap": 2,
+            "final_gap": 2
+          },
+          "changed_after_swap": 0,
+          "remaining_after_swap": 0,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 183,
+          "pair_mutual": 40
+        }
+      }
+    },
+    {
+      "conv_id": 3,
+      "n_docs": 628,
+      "n_queries": 199,
+      "n_schedule": 159,
+      "n_unseen": 40,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 2,
+          "omissions_with_witness": 1,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 11,
+            "t": 50,
+            "immediate_gap": 2,
+            "final_gap": 62
+          },
+          "changed_after_swap": 30,
+          "remaining_after_swap": 107,
+          "unseen_set_diffs": 14,
+          "pair_strict_hits": 1104,
+          "pair_mutual": 205
+        },
+        "k4_w0.10": {
+          "witnesses": 20,
+          "omissions_with_witness": 14,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 126,
+            "t": 139,
+            "immediate_gap": 2,
+            "final_gap": 2
+          },
+          "changed_after_swap": 0,
+          "remaining_after_swap": 18,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 611,
+          "pair_mutual": 125
+        }
+      }
+    },
+    {
+      "conv_id": 4,
+      "n_docs": 680,
+      "n_queries": 178,
+      "n_schedule": 142,
+      "n_unseen": 36,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 20,
+          "omissions_with_witness": 7,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 40,
+            "t": 44,
+            "immediate_gap": 2,
+            "final_gap": 2
+          },
+          "changed_after_swap": 0,
+          "remaining_after_swap": 96,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 422,
+          "pair_mutual": 70
+        },
+        "k4_w0.10": {
+          "witnesses": 28,
+          "omissions_with_witness": 14,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 66,
+            "t": 68,
+            "immediate_gap": 2,
+            "final_gap": 2
+          },
+          "changed_after_swap": 0,
+          "remaining_after_swap": 72,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 209,
+          "pair_mutual": 28
+        }
+      }
+    },
+    {
+      "conv_id": 5,
+      "n_docs": 675,
+      "n_queries": 123,
+      "n_schedule": 98,
+      "n_unseen": 25,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 58,
+          "omissions_with_witness": 24,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 72,
+            "t": 75,
+            "immediate_gap": 2,
+            "final_gap": 2
+          },
+          "changed_after_swap": 0,
+          "remaining_after_swap": 21,
+          "unseen_set_diffs": 1,
+          "pair_strict_hits": 637,
+          "pair_mutual": 111
+        },
+        "k4_w0.10": {
+          "witnesses": 16,
+          "omissions_with_witness": 9,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 38,
+            "t": 41,
+            "immediate_gap": 2,
+            "final_gap": 2
+          },
+          "changed_after_swap": 0,
+          "remaining_after_swap": 55,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 339,
+          "pair_mutual": 54
+        }
+      }
+    },
+    {
+      "conv_id": 6,
+      "n_docs": 689,
+      "n_queries": 150,
+      "n_schedule": 120,
+      "n_unseen": 30,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 46,
+          "omissions_with_witness": 11,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 55,
+            "t": 57,
+            "immediate_gap": 2,
+            "final_gap": 4
+          },
+          "changed_after_swap": 1,
+          "remaining_after_swap": 61,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 318,
+          "pair_mutual": 53
+        },
+        "k4_w0.10": {
+          "witnesses": 21,
+          "omissions_with_witness": 4,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 21,
+            "t": 23,
+            "immediate_gap": 2,
+            "final_gap": 4
+          },
+          "changed_after_swap": 1,
+          "remaining_after_swap": 95,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 153,
+          "pair_mutual": 28
+        }
+      }
+    },
+    {
+      "conv_id": 7,
+      "n_docs": 681,
+      "n_queries": 191,
+      "n_schedule": 152,
+      "n_unseen": 39,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 14,
+          "omissions_with_witness": 6,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 36,
+            "t": 39,
+            "immediate_gap": 2,
+            "final_gap": 2
+          },
+          "changed_after_swap": 0,
+          "remaining_after_swap": 111,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 564,
+          "pair_mutual": 83
+        },
+        "k4_w0.10": {
+          "witnesses": 12,
+          "omissions_with_witness": 6,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 12,
+            "t": 22,
+            "immediate_gap": 4,
+            "final_gap": 248
+          },
+          "changed_after_swap": 116,
+          "remaining_after_swap": 128,
+          "unseen_set_diffs": 37,
+          "pair_strict_hits": 272,
+          "pair_mutual": 56
+        }
+      }
+    },
+    {
+      "conv_id": 8,
+      "n_docs": 509,
+      "n_queries": 153,
+      "n_schedule": 122,
+      "n_unseen": 31,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 70,
+          "omissions_with_witness": 23,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 11,
+            "t": 43,
+            "immediate_gap": 4,
+            "final_gap": 18
+          },
+          "changed_after_swap": 8,
+          "remaining_after_swap": 77,
+          "unseen_set_diffs": 2,
+          "pair_strict_hits": 704,
+          "pair_mutual": 94
+        },
+        "k4_w0.10": {
+          "witnesses": 25,
+          "omissions_with_witness": 11,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 47,
+            "t": 64,
+            "immediate_gap": 2,
+            "final_gap": 4
+          },
+          "changed_after_swap": 1,
+          "remaining_after_swap": 56,
+          "unseen_set_diffs": 1,
+          "pair_strict_hits": 297,
+          "pair_mutual": 51
+        }
+      }
+    },
+    {
+      "conv_id": 9,
+      "n_docs": 568,
+      "n_queries": 155,
+      "n_schedule": 124,
+      "n_unseen": 31,
+      "configs": {
+        "k2_w0.10": {
+          "witnesses": 27,
+          "omissions_with_witness": 11,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 39,
+            "t": 41,
+            "immediate_gap": 2,
+            "final_gap": 2
+          },
+          "changed_after_swap": 0,
+          "remaining_after_swap": 81,
+          "unseen_set_diffs": 0,
+          "pair_strict_hits": 642,
+          "pair_mutual": 87
+        },
+        "k4_w0.10": {
+          "witnesses": 55,
+          "omissions_with_witness": 20,
+          "n_omissions": 32,
+          "replayed_example": {
+            "d": 101,
+            "t": 105,
+            "immediate_gap": 4,
+            "final_gap": 6
+          },
+          "changed_after_swap": 1,
+          "remaining_after_swap": 17,
+          "unseen_set_diffs": 1,
+          "pair_strict_hits": 337,
+          "pair_mutual": 58
+        }
+      }
+    }
+  ],
+  "llm_eval_unseen": {
+    "model": "Qwen/Qwen2.5-1.5B-Instruct",
+    "n_cases": 36,
+    "ans_diffs": 5,
+    "abstain_flips": 2,
+    "hit_flips": 0,
+    "per_dataset": {
+      "locomo": {
+        "n": 18,
+        "ans_diffs": 2,
+        "abstain_flips": 1,
+        "hit_flips": 0
+      },
+      "nfcorpus": {
+        "n": 6,
+        "ans_diffs": 2,
+        "abstain_flips": 1,
+        "hit_flips": 0
+      },
+      "scifact": {
+        "n": 6,
+        "ans_diffs": 0,
+        "abstain_flips": 0,
+        "hit_flips": 0
+      },
+      "longmemeval": {
+        "n": 6,
+        "ans_diffs": 1,
+        "abstain_flips": 0,
+        "hit_flips": 0
+      }
+    }
+  }
+}

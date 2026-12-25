@@ -5,7 +5,7 @@ Exact unlearning of retrieval events in adaptive agent memory.
 When an assistant reads a memory in an adaptive retriever (for example, LangChain's `TimeWeightedVectorStoreRetriever`, Generative Agents with static importance, or frequency-boosted retrieval), the read promotes the retrieved documents. If you later delete that read, even a privileged oracle that restores every document the deleted read directly touched can leave *other* documents displaced, because a later ordinary query promoted a winner that would not have won in the counterfactual history.
 
 This repository centers on three core contributions:
-1. **Deletion sensitivity (`Theorems 9, 11, 12`, `Corollary 2`, `Proposition 13`):** A **single adjacent swap** (`B A B S` vs `B B A S`) with **constant margin `0.03466`** (surviving `±0.017` perturbations) leaves identical original winners and final counts `(100000, 0, 100000)` while flipping **`99,999` vs `0`** reads after deleting index `0`. Cumulative-frequency updates are **$\ell_1$-noncontracting** ($\|F_q(c)-F_q(d)\|_1 \ge \|c-d\|_1$). On untouched full `[Q, N]` real `BEIR`, `LoCoMo`, and `LongMemEval` matrices, we found **`782` exact identical-state adjacent-swap witnesses across `42/76` existing schedules** (up to `final_gap = 992` on `LoCoMo`; `71` witnesses even under zero query repetition) and **`128,869` mutual query pairs** across `16/16` cells.
+1. **Deletion sensitivity (`Theorems 9, 11, 12`, `Corollary 2`, `Proposition 13`):** A **single adjacent swap** (`B A B S` vs `B B A S`) with **constant margin `0.03466`** (surviving `±0.017` perturbations) leaves identical original winners and final counts `(100000, 0, 100000)` while flipping **`99,999` vs `0`** reads after deleting index `0`. Cumulative-frequency updates satisfy the exact identity **$\Delta\ell_1 = 2(m - r) \ge 0$**. On untouched full `[Q, N]` real `BEIR`, `LoCoMo`, and `LongMemEval` matrices, we found **`782` exact identical-state adjacent-swap witnesses across `42/76` existing schedules** (`496x` amplification `2 -> 992` on `LoCoMo`, guaranteeing `>= 248` differing reads; `495/495` actually changed and **`1,502/1,502`** genuinely unseen queries flipped; **`10/10` strictly isolated `LoCoMo` conversations positive** with `376` witnesses at `k=4`, `w=0.10`).
 2. **Information requirements (`Theorem 10`):** An algorithm-independent **$\Omega(T)$-bit** lower bound showing that *any* deterministic exact system without post-preprocessing trace access must retain $\Omega(T)$ bits of history-dependent information, even with $3$ documents and $3$ fixed unit cosine queries.
 3. **Exact indexing & practical trade-offs (`Theorems 1–8`):** Exact first-change indexers across overwrite-reset (`ReadUndo`) and cumulative-frequency (`FreqUndo`) rules, showing that the simple online **`RawRows`** baseline dominates typical real workloads up to `T=100,000`, while **`FreqUndo-Budget`** bounds worst-case latency (`740x` faster than `RawRows` on `T=99,996` interleaved histories; `101x` at `T=4,096`).
 
@@ -52,7 +52,9 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 7 addendum (order sensitivity, $\Omega(T)$-bit lower bound & real-corpus order experiments; `src/order_effect*.py`, `src/eval_real_order_sensitivity.py`):* **`6,776`** brute-force omission checks/method (`3` methods), **`10,931`** full counterfactual trajectory replays, **`510`** exhaustive bit-string histories (`m=1..8`), **`32`** shuffles + `float32`/`float64` gap checks (`0` non-strict gaps), and **`28`** untouched real-corpus multiset experiments (`0` mismatches).
 
-*Phase 8 addendum (single-swap constant margin, $\ell_1$ noncontraction & real-corpus collision/pair search; `src/balanced_swap.py`, `src/verify_swap_audit.py`, `src/eval_real_swap_audit.py`):* **`64`** perturbation corners + `T=100,000` (`99,999` vs `0`), **`144,342`** $\ell_1$ transition checks, **`176,418`** two-event equivalences, **`16,500`** full swap/omission replays (`447` witnesses), **`13,920`** directed pair checks (`5,606` hits), **`782`** real-schedule exact identical-state witnesses (`42/76` cells), and **`609,171` strict / `128,869` mutual** unmodified real query pairs (`16/16` cells, `0` mismatches).
+*Phase 8 addendum (single-swap constant margin, $\ell_1$ noncontraction & real-corpus collision/pair search; `src/balanced_swap.py`, `src/verify_swap_audit.py`, `src/eval_real_swap_audit.py`):* **`64`** perturbation corners + `T=100,000` (`99,999` vs `0`), **`144,342`** $\ell_1$ transition checks (corrected exact identity $\Delta\ell_1 = 2(m-r)$ incl. `21,420` zero-diff unmatched cases), **`176,418`** two-event equivalences, **`16,500`** full swap/omission replays (`447` witnesses), **`13,920`** directed pair checks (`5,606` hits), **`782`** real-schedule exact identical-state witnesses (`42/76` cells), and **`11,540`/`1,719`** (`w=0.10`) + **`597,631`/`127,150`** (`w=0.30`) strict/mutual pair-by-configuration hits (`16/16` cells, `0` mismatches).
+
+*Phase 9 addendum (downstream unseen-query cascades, strict per-conversation `LoCoMo` isolation & local LLM check; `src/eval_phase9_downstream.py`):* **`9`** real identical-state witnesses replayed end-to-end (up to `495/495` changed reads & `1,502/1,502` unseen-query flips; `9` gold `Hit@k` flips on `NFCorpus`), **`10/10`** strictly isolated `LoCoMo` conversations positive (`376` witnesses at `k=4`, `37/39` unseen flips in `conv=7`), and **`5/36`** answer diffs (`2` abstention flips) on `Qwen2.5-1.5B-Instruct` unseen displaced queries.
 
 ## Headline Findings
 
@@ -138,7 +140,8 @@ readundo/
 │   ├── swap_schedule.py                   # Existing-schedule CLI + full-replay witness check
 │   ├── pair_search.py                     # Directed/mutual unmodified query-pair scanner
 │   ├── verify_swap_audit.py               # L1 noncontraction, swaps, replays & pair checks
-│   └── eval_real_swap_audit.py            # Full [Q, N] real-corpus swap & pair searches
+│   ├── eval_real_swap_audit.py            # Full [Q, N] real-corpus swap & pair searches
+│   └── eval_phase9_downstream.py          # Unseen-query cascades, isolated LoCoMo & 1.5B LLM
 │   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
 │   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
 │   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
@@ -191,6 +194,7 @@ python src/eval_real_order_sensitivity.py
 python src/balanced_swap.py
 python src/verify_swap_audit.py
 python src/eval_real_swap_audit.py
+python src/eval_phase9_downstream.py
 python src/eval_real_embeddings.py
 python src/bench_scale_and_cost.py
 python src/bench_real_vectordb.py

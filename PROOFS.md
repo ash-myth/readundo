@@ -341,11 +341,15 @@ $$\mathrm{Left} = B\, A\, B\, S \qquad\text{and}\qquad \mathrm{Right} = B\, B\, 
 
 *Scope:* Maximal $T-1$ cascade relies on deleting the distinguished first read (probability $1/T$ under uniform deletion on `Left`); Theorem 11 proves length-independent worst-case sensitivity, not average traffic prevalence.
 
-**Theorem 12 ($\ell_1$ Noncontraction of Cumulative-Frequency Updates).** *Let $F_q(c) = c + \mathbf{1}_{W_q(c)}$ for a fixed event $q$ (fixed candidate pool, fixed base scores, fixed total tie order, coordinate-local nondecreasing count bonus $f$, unit winner increments). Then for every pair of nonnegative integer count vectors $c, d$,*
-$$\|F_q(c) - F_q(d)\|_1 \;\ge\; \|c - d\|_1,$$
-*and in fact $\|F_q(c) - F_q(d)\|_1 - \|c - d\|_1$ is a nonnegative even integer. Hence every common suffix preserves any strictly positive $\ell_1$ gap, and endpoint equality after a common suffix holds iff equality held before it.*
+**Theorem 12 ($\ell_1$ Noncontraction of Cumulative-Frequency Updates).** *Let $F_q(c) = c + \mathbf{1}_{W_q(c)}$ for a fixed event $q$ (fixed candidate pool, fixed base scores, fixed total tie order, coordinate-local nondecreasing count bonus $f$, unit winner increments). For every pair of nonnegative integer count vectors $c, d$, let $m = |W_q(c) \setminus W_q(d)| = |W_q(d) \setminus W_q(c)|$ and let $r = |\{i \in W_q(c) \setminus W_q(d) : c_i < d_i\}| + |\{j \in W_q(d) \setminus W_q(c) : d_j < c_j\}|$ be the number of unmatched-winner increments that strictly reduce an existing coordinate difference. Then*
+$$\|F_q(c) - F_q(d)\|_1 - \|c - d\|_1 \;=\; 2(m - r) \;\ge\; 0.$$
+*Hence every common suffix preserves any strictly positive $\ell_1$ gap, and endpoint equality after a common suffix holds iff equality held before it.*
 
-**Proof.** Because $|W_q(c)| = |W_q(d)| = \min(k, |\mathrm{pool}_q|)$, the symmetric-difference sets $W_q(c) \setminus W_q(d)$ and $W_q(d) \setminus W_q(c)$ have equal size $m$. Pair them arbitrarily into $m$ disjoint pairs $(i, j)$ with $i \in W_q(c) \setminus W_q(d)$ and $j \in W_q(d) \setminus W_q(c)$. We cannot have both $c_i \le d_i$ and $c_j \ge d_j$, because monotonicity of $f$ would give $\mathrm{key}_d(i) \ge \mathrm{key}_c(i) > \mathrm{key}_c(j) \ge \mathrm{key}_d(j)$ (strict total tie order), contradicting $j \in W_q(d), i \notin W_q(d)$. Thus $c_i > d_i$ or $c_j < d_j$. Incrementing $c_i$ and $d_j$ by $1$ changes $|c_i - d_i| + |c_j - d_j|$ by $+2$ (if both hold) or $0$ (if exactly one holds). Coordinates in $W_q(c) \cap W_q(d)$ and outside both sets have unchanged differences. Summing over disjoint pairs yields $\|F_q(c) - F_q(d)\|_1 - \|c - d\|_1 \in \{0, 2, \dots, 2m\} \ge 0$. $\square$
+**Proof (corrected exact identity, including zero-difference coordinates).** Coordinates in $W_q(c) \cap W_q(d)$ and outside $W_q(c) \cup W_q(d)$ have unchanged differences. Among the $2m$ unmatched-winner increments ($m$ in $W_q(c) \setminus W_q(d)$ applied to $c$, and $m$ in $W_q(d) \setminus W_q(c)$ applied to $d$), each of the $r$ increments that moves a strictly smaller coordinate closer to the larger decreases that coordinate's absolute difference by $1$; each of the remaining $2m - r$ increments (including **zero-difference equality coordinates** $c_i = d_i$ or $d_j = c_j$, which move from $0$ to $1$) increases that coordinate's absolute difference by $1$. Summing gives $\Delta \ell_1 = (2m - r) - r = 2(m - r)$.
+
+To prove $r \le m$, pair $W_q(c) \setminus W_q(d)$ and $W_q(d) \setminus W_q(c)$ arbitrarily into $m$ disjoint pairs $(i, j)$. We cannot have both $c_i \le d_i$ and $c_j \ge d_j$, because monotonicity of $f$ would give $\mathrm{key}_d(i) \ge \mathrm{key}_c(i) > \mathrm{key}_c(j) \ge \mathrm{key}_d(j)$ under the strict total tie order, contradicting $j \in W_q(d), i \notin W_q(d)$. In particular, we cannot have both $c_i < d_i$ and $d_j < c_j$, so each pair contributes at most $1$ to $r$. Therefore $r \le m$ and $\Delta \ell_1 = 2(m - r) \ge 0$. $\square$
+
+*(Correction note: the earlier proof erroneously stated that $c_i = d_i$ or $c_j = d_j$ decreases $|c_z - d_z|$ by $1$; zero-difference unmatched increments actually increase it by $1$. The exact identity $\Delta \ell_1 = 2(m - r)$ was verified across `144,342` finite transitions, including `21,420` cases with a zero-difference unmatched coordinate, `0` mismatches.)*
 
 *Scope:* Does not extend directly to overwrite-reset (`ReadUndo`), state-dependent candidate generation, or feedback-altered queries, nor does it assert monotonicity of local-repair error or downstream LLM answers.
 
@@ -480,3 +484,14 @@ $$\|F_q(c) - F_q(d)\|_1 \;\ge\; \|c - d\|_1,$$
 | Real-corpus Priority 2 pair search (`16` cells, 4 full `[Q, N]` matrices) | `src/eval_real_swap_audit.py` | `609,171` strict / `128,869` mutual | 0 |
 
 *(Preserved captures: `results/swap_audit_astra_*.txt`. Real-corpus outputs: `results/real_swap_audit_results.json`.)*
+
+### Phase 9 Addendum: Theorem 12 Correction, Downstream Unseen-Query Cascades & Per-Conversation Isolation (Kept Separate)
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Theorem 12 exact identity $\Delta\ell_1 = 2(m - r)$ (`21,420` zero-diff unmatched cases) | inline audit check | 144,342 | 0 |
+| Real swap-witness full counterfactual trajectories & unseen queries | `src/eval_phase9_downstream.py` | `9` witnesses (incl. `4` WOR) | 0 |
+| Strict per-conversation `LoCoMo` isolation (`10/10` conversations, `k=2, 4`) | `src/eval_phase9_downstream.py` | `376` (`k=4`) / `383` (`k=2`) witnesses | 0 |
+| Local `Qwen2.5-1.5B-Instruct` unseen-query LLM check | `src/eval_phase9_downstream.py` | `36` unseen displaced queries | 0 errors |
+
+*(Outputs: `results/phase9_downstream_results.json`.)*
