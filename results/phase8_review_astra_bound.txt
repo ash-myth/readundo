@@ -1,0 +1,5 @@
+Sharp example: T=512 k=2 weight=0.30 d=14 t=15
+Gaps at 16,17,18,511: 2 4 8 1980
+Distribution of unmatched winner counts {1: 1, 2: 494}
+Final count vectors (1, 496, 2, 0, 495, 14, 14) (496, 0, 2, 495, 1, 14, 14)
+Finite transition checks 734832 one-pair equality cases growing by two 99120

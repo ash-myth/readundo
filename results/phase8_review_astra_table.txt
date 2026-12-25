@@ -1,0 +1,14 @@
+weight 0.1 directed 11540 / 5589656 mutual 1719 / 2794828
+weight 0.3 directed 597631 / 5589656 mutual 127150 / 2794828
+weight None directed 609171 / 11179312 mutual 128869 / 5589656
+T=1000 gaps that cannot describe a mutual pair
+scifact 2 0.1 1996
+scifact 2 0.3 3992
+scifact 4 0.1 5992
+scifact 4 0.3 7990
+nfcorpus 2 0.3 3994
+locomo 4 0.1 1996
+locomo 4 0.3 7990
+longmemeval 2 0.3 3994
+longmemeval 4 0.1 3992
+longmemeval 4 0.3 7988

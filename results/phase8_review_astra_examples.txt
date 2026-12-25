@@ -1,0 +1,53 @@
+{
+  "T": 512,
+  "k": 2,
+  "d": 14,
+  "t": 15,
+  "weight": 0.3,
+  "immediate_gap": 2,
+  "final_gap": 1980,
+  "min_max_error_for_identical_input": 990,
+  "suffix_length": 495,
+  "suffix_changed_sets": 495,
+  "proven_min_changed": 495,
+  "left_oracle_l1": 990,
+  "right_oracle_l1": 495,
+  "left_changed_vs_clean": 496,
+  "right_changed_vs_clean": 495,
+  "steps": [
+    {
+      "replacements": 1,
+      "cancellations": 0,
+      "events": 1
+    },
+    {
+      "replacements": 2,
+      "cancellations": 0,
+      "events": 494
+    }
+  ]
+}
+{
+  "T": 10,
+  "k": 2,
+  "d": 0,
+  "t": 1,
+  "weight": 0.1,
+  "immediate_gap": 4,
+  "final_gap": 18,
+  "min_max_error_for_identical_input": 9,
+  "suffix_length": 7,
+  "suffix_changed_sets": 7,
+  "proven_min_changed": 4,
+  "left_oracle_l1": 9,
+  "right_oracle_l1": 0,
+  "left_changed_vs_clean": 9,
+  "right_changed_vs_clean": 0,
+  "steps": [
+    {
+      "replacements": 1,
+      "cancellations": 0,
+      "events": 7
+    }
+  ]
+}

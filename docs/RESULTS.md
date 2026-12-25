@@ -671,7 +671,7 @@ Fixed real-query multisets (`A`: random `Q=64, R=8, T=512` on BEIR; `Q=48, R=8, 
 
 Scanned **full untouched `[Q, N]` float64 cosine matrices** (`BAAI/bge-small-en-v1.5`, no top-2k truncation, zero score edits) across `76` real schedules (`without_replacement`, Phase 7 `A` random multisets, Phase 7 `B` natural `margin <= 0.015` multisets). Every witness is **guaranteed** by **Theorem 12 + Corollary 2** to yield identical original final counts and strictly distinct deleted final counts.
 
-- **Headline:** **`782` exact identical-state witnesses across `42 / 76` real-corpus schedules** (including **`2 / 2` `grouped`**, **`7 / 8` `without_replacement`**, and `0` mismatches on full-replay verification of the strongest witness per cell).
+- **Headline:** **`782` exact identical-state witnesses across `326` distinct `(schedule, d)` pairs and `42 / 76` real schedules** (`485,366` eligible `(d, t)` triples searched, `483,634` clean-matched; including `2 / 2` `grouped` and `7 / 8` `without_replacement`, `0` mismatches on full-replay verification of the immediate-gap-selected witness per cell).
 
 | Existing Schedule (Real, Unmodified) | k | `w` | Witnesses | `d` Hit / Sampled | Replayed `immediate_gap -> final_gap` |
 |---|---:|---:|---:|---:|---|
@@ -685,9 +685,9 @@ Scanned **full untouched `[Q, N]` float64 cosine matrices** (`BAAI/bge-small-en-
 | `A_longmemeval_interleaved` | 4 | 0.10 | 55 | 19 / 32 | `d=29, t=45`: `4 -> 494` |
 | `B_nfcorpus_m015_shuffle0` | 4 | 0.10 | 4 | 1 / 32 | `d=6, t=10`: `2 -> 988` |
 | `B_locomo_m015_shuffle0` | 4 | 0.30 | 2 | 2 / 32 | `d=14, t=16`: `4 -> 990` |
-| `B_locomo_m015_interleaved` | 2 | 0.30 | 1+ | 1+ / 32 | `d=14, t=15`: `2 -> 992` |
+| `B_locomo_m015_interleaved` | 2 | 0.30 | 1 | 1 / 32 | `d=14, t=15`: `2 -> 992` |
 
-*(For `B_locomo_m015_interleaved` with `T=512, k=2, d=14, t=15`, the initial post-swap gap of `2` is amplified **`496x`** to `992`. Because each of the `495` subsequent reads can increase $\ell_1$ by at most $2k = 4$, `992` mathematically guarantees **at least `248` of the `495` subsequent reads** returned different winner sets across the two deletion replays. Note: this replaces the earlier erroneous `99.8%` remark. Also note `locomo_wor`'s `29/48 = 60.4%` is an existence rate across searched adjacent swaps, not the probability that a random swap diverges.)*
+*(For `B_locomo_m015_interleaved` with `T=512, k=2, d=14, t=15`, the initial post-swap gap of `2` is amplified **`496x`** to `992` against the sharp family-wide ceiling $2 + 2 + 494 \cdot 4 = 1,980$ [`src/check_phase8_bound.py`, `docs/PHASE8_REVIEW.md`], and mathematically guarantees **at least `248` of the `495` subsequent reads** returned different winner sets [actually **`495/495`** in Priority 17]. Also note `locomo_wor`'s `29/48 = 60.4%` is an existence rate across searched adjacent swaps, not the probability that a random swap diverges.)*
 
 ### 3. Priority 2: Directed & Mutual Query-Pair Search on Full Unmodified `[Q, N]` Matrices (**`16 / 16` Positive**)
 
