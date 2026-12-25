@@ -98,7 +98,7 @@ Source: `systems/results/exp1_repair_matrix.json` (`api_bge`, `T=2,048`, disk `W
 
 Two sharp systems findings emerge:
 
-1. **Astra's capped TF-IDF pilot understated real user-visible impact on uncapped/recency policies.** On `topic` bursts (`scattered8`, `n=16`), `recency_exp` alone caused `16/16` corrupted states, `582` set changes, and `71` gold hit flips (even `single` deletions caused `147` set changes and `15` hit flips).
+1. **The capped TF-IDF pilot understated real user-visible impact on uncapped/recency policies.** On `topic` bursts (`scattered8`, `n=16`), `recency_exp` alone caused `16/16` corrupted states, `582` set changes, and `71` gold hit flips (even `single` deletions caused `147` set changes and `15` hit flips).
 2. **Wide posting fan-out reverses the winner.** For `freq_uncapped` (`scattered8`, `topic`), `selective_jump` slows to `124.34 ms` vs `30.15 ms` for `selective_scan` because every dirty document carries `32` watch postings and triggers per-candidate SQLite seeks. Capping reinforcement (`freq_cap_h1`) trims viable candidates from `32.00` to `20.15` (`-37%`), keeping `selective_jump` **`2.3x` faster** than `selective_scan` overall at `T=2,048` and **`8.0x` faster** at `T=8,192`.
 
 ### 4.4 Real `LoCoMo` Non-Contiguous Session Deletions (Honest Negative Latency Result)

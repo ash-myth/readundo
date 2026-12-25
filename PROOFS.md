@@ -413,7 +413,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Sparse high-$N$ (`N=100,000, T=1,000, k=4`, sampled brute force) | `src/eval_freq_undo_reverse.py` | 40 | 0 |
 | Real-corpus $k$ sweep (`SciFact`/`NFCorpus`, `k in {1,2,4,8,16}`) | `src/eval_freq_undo_reverse.py` | 7,650 | 0 |
 
-**Addendum totals (verified by script):** `74,880` exhaustive/random checks + `17,073` brute-force checks against actual `src/eval_freq_undo.py` = **`91,953`** checks, `0` mismatches. (Original prototype verification output is preserved separately in `results/frequndo_reverse_astra_verification.txt`.)
+**Addendum totals (verified by script):** `74,880` exhaustive/random checks + `17,073` brute-force checks against actual `src/eval_freq_undo.py` = **`91,953`** checks, `0` mismatches. (Original prototype verification output is preserved separately in `results/frequndo_reverse_ref_verification.txt`.)
 
 ### Phase 3 Addendum: Online `FreqUndo-Online` & Controlled 3-Way Re-Benchmark (Kept Separate)
 
@@ -427,7 +427,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Real `LoCoMo` & `LongMemEval` (index + final state vs brute force) | `src/eval_freq_undo_online.py` | 1,520 | 0 |
 | Real-corpus $k$ sweep (`SciFact`/`NFCorpus`, `k in {1,2,4,8,16}`) | `src/eval_freq_undo_online.py` | 7,650 | 0 |
 
-**Phase 3 totals (verified by script):** `83,044` verification/fuzz checks + `17,033` brute-force checks = **`100,077`** checks, `0` mismatches (`max visits / [T(k(k-1)+1)] = 0.433` on random/adversarial fuzzing). Separate **tightness validation** (`src/eval_freq_undo_online_tightness.py`, Proposition 5b): **`3,565`** `linear` + **`3,565`** `log1p` = **`7,130`** brute-force first-change comparisons, `0` mismatches, hitting **`98.12%–99.61%`** (`linear`) and **`96.79%–99.81%`** (`log1p`) of `T(k(k-1)+1)` at $r=512$. (Original standalone verification output is preserved separately in `results/frequndo_online_astra_results.txt`.)
+**Phase 3 totals (verified by script):** `83,044` verification/fuzz checks + `17,033` brute-force checks = **`100,077`** checks, `0` mismatches (`max visits / [T(k(k-1)+1)] = 0.433` on random/adversarial fuzzing). Separate **tightness validation** (`src/eval_freq_undo_online_tightness.py`, Proposition 5b): **`3,565`** `linear` + **`3,565`** `log1p` = **`7,130`** brute-force first-change comparisons, `0` mismatches, hitting **`98.12%–99.61%`** (`linear`) and **`96.79%–99.81%`** (`log1p`) of `T(k(k-1)+1)` at $r=512$. (Original standalone verification output is preserved separately in `results/frequndo_online_ref_results.txt`.)
 
 ### Phase 4 Addendum: Online `FreqUndo-Lazy` & Controlled 4-Way Benchmark (Kept Separate)
 
@@ -439,7 +439,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Theorem 6 tightness final queries (`linear` + `log1p`) | `src/verify_freq_undo_lazy.py` | 7,130 | 0 |
 | 4-way benchmark (`block`, `BEIR` x 3, `LoCoMo`/`LongMemEval`, `k` sweep) | `src/eval_freq_undo_4way.py` | 16,826 | 0 |
 
-**Phase 4 totals (verified by script):** `684,679` standalone/slot/prefix/tightness checks + `16,826` 4-way brute-force checks = **`701,505`** checks, `0` mismatches (plus `r=100,000` simultaneous-flip spike: `4` pending cells, `1` filled, `100,000` answers updated). (Original preserved captures: `results/frequndo_lazy_astra_results.txt`, `results/frequndo_lazy_astra_visits.txt`.)
+**Phase 4 totals (verified by script):** `684,679` standalone/slot/prefix/tightness checks + `16,826` 4-way brute-force checks = **`701,505`** checks, `0` mismatches (plus `r=100,000` simultaneous-flip spike: `4` pending cells, `1` filled, `100,000` answers updated). (Original preserved captures: `results/frequndo_lazy_ref_results.txt`, `results/frequndo_lazy_ref_visits.txt`.)
 
 ### Phase 5 Addendum: Online `FreqUndo-Archive` & Controlled 5-Way Benchmark (Kept Separate)
 
@@ -452,7 +452,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Direct one-step reranking prefix stress test | `src/stress_freq_undo_archive.py` | 214,944 | 0 |
 | 5-way real-corpus brute-force checks (`BEIR` x 3 + `LoCoMo`/`LongMemEval` + `k` sweep) | `src/eval_freq_undo_5way.py` | 3,502 | 0 |
 
-**Phase 5 totals (verified by script):** `512,604` full-replay checks + `214,944` reranking stress checks + `3,502` real-corpus brute-force spot checks = **`731,050`** checks, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `4` pending cells, `1` filled, and exact 5-way agreement across `churn_sweep` and `block_worstcase`). (Original preserved captures: `results/frequndo_archive_astra_results.txt`, `results/frequndo_archive_astra_stress.txt`, `results/frequndo_archive_astra_bench.txt`.)
+**Phase 5 totals (verified by script):** `512,604` full-replay checks + `214,944` reranking stress checks + `3,502` real-corpus brute-force spot checks = **`731,050`** checks, `0` mismatches (plus `r=100, 2,000, 100,000` spikes: `4` pending cells, `1` filled, and exact 5-way agreement across `churn_sweep` and `block_worstcase`). (Original preserved captures: `results/frequndo_archive_ref_results.txt`, `results/frequndo_archive_ref_stress.txt`, `results/frequndo_archive_ref_bench.txt`.)
 
 ### Phase 6 Addendum: Online `FreqUndo-Budget` & Controlled 7-Way Real-Corpus Benchmark (Kept Separate)
 
@@ -466,7 +466,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Prop 8b matching query adversary ($k \in \{5,9,17,33,65\}$, both endpoints) | `src/stress_freq_undo_budget.py` | 10 traces (`30..276,640` checks) | exact $k h \lceil B/h \rceil$ |
 | 7-way real-corpus brute-force checks (BEIR x 3 + Conv + $k$-sweep + `T=1,000` probe) | `src/eval_freq_undo_7way.py` | 5,500 | 0 |
 
-**Phase 6 totals (corrected per `src/stress_phase6_split.py`):** `512,604` full-replay checks **per endpoint** + `71,648` reranking stress checks **per endpoint** = **`584,252` standalone checks per endpoint** (or **`589,752` per endpoint** including the `5,500` real-corpus brute-force spot checks covering both endpoints). Aggregate total across both endpoints and all three stress budgets: `2 * 512,604 + 3 * 71,648 + 5,500` = **`1,245,652`**, `0` mismatches. *(Note: the earlier draft listed `733,048` per-endpoint by counting all three stress settings `214,944` against one endpoint; traces are reused across checks, not independent samples.)* (Original preserved captures: `results/frequndo_budget_astra_results.txt`, `results/frequndo_budget_astra_stress.txt`, `results/frequndo_budget_astra_bench.txt`.)
+**Phase 6 totals (corrected per `src/stress_phase6_split.py`):** `512,604` full-replay checks **per endpoint** + `71,648` reranking stress checks **per endpoint** = **`584,252` standalone checks per endpoint** (or **`589,752` per endpoint** including the `5,500` real-corpus brute-force spot checks covering both endpoints). Aggregate total across both endpoints and all three stress budgets: `2 * 512,604 + 3 * 71,648 + 5,500` = **`1,245,652`**, `0` mismatches. *(Note: the earlier draft listed `733,048` per-endpoint by counting all three stress settings `214,944` against one endpoint; traces are reused across checks, not independent samples.)* (Original preserved captures: `results/frequndo_budget_ref_results.txt`, `results/frequndo_budget_ref_stress.txt`, `results/frequndo_budget_ref_bench.txt`.)
 
 ### Phase 6b Addendum: Checkpoint Ablation Controls (`NoCheckpoint`, `RawRows`) & `T=10k-100k` Audit (Kept Separate)
 
@@ -476,7 +476,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | `RawRows` & `NoCheckpoint` direct one-step reranking stress (each) | `src/stress_phase6_split.py` | 71,648 | 0 |
 | Real-corpus ablation brute-force spot checks (stream 0, up to 32/cell) | `src/eval_phase6_audit.py` | 558 | 0 |
 
-**Phase 6b totals:** `584,252` standalone checks **for each control** (`RawRows` and `NoCheckpoint`), plus `558` real-corpus brute-force spot checks (with exact 6-way agreement across all `40` real-corpus cells, `T=96..100,000`, and `4` repeated-rival synthetic cells), `0` mismatches. (Preserved captures: `results/phase6_audit_astra_*.txt`.)
+**Phase 6b totals:** `584,252` standalone checks **for each control** (`RawRows` and `NoCheckpoint`), plus `558` real-corpus brute-force spot checks (with exact 6-way agreement across all `40` real-corpus cells, `T=96..100,000`, and `4` repeated-rival synthetic cells), `0` mismatches. (Preserved captures: `results/phase6_audit_ref_*.txt`.)
 
 ### Phase 7 Addendum: Order Sensitivity & Algorithm-Independent $\Omega(T)$-Bit Lower Bound (Kept Separate)
 
@@ -489,7 +489,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Burst-size timing sweep (`T=28,673` & `99,996`, `g=1..r`) | `src/order_effect_dose.py` | 9 configs | 0 |
 | Real-corpus order sensitivity (`BEIR`, `LoCoMo`, `LongMemEval`, untouched cosine scores) | `src/eval_real_order_sensitivity.py` | 28 cells x (G, I, 20 shuffles) | 0 |
 
-*(Preserved captures: `results/order_effect_astra_*.txt`. Real-corpus outputs: `results/real_order_sensitivity_results.json`.)*
+*(Preserved captures: `results/order_effect_ref_*.txt`. Real-corpus outputs: `results/real_order_sensitivity_results.json`.)*
 
 ### Phase 8 Addendum: Single-Swap Constant-Margin Construction, $\ell_1$ Noncontraction & Real-Corpus Collision Search (Kept Separate)
 
@@ -503,7 +503,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Real-corpus Priority 1 swap audit (`76` schedules, full `[Q, N]` float64 pools) | `src/eval_real_swap_audit.py` | `782` witnesses (`42/76` cells) | 0 |
 | Real-corpus Priority 2 pair search (`16` cells, 4 full `[Q, N]` matrices) | `src/eval_real_swap_audit.py` | `609,171` strict / `128,869` mutual | 0 |
 
-*(Preserved captures: `results/swap_audit_astra_*.txt`. Real-corpus outputs: `results/real_swap_audit_results.json`.)*
+*(Preserved captures: `results/swap_audit_ref_*.txt`. Real-corpus outputs: `results/real_swap_audit_results.json`.)*
 
 ### Phase 9 Addendum: Theorem 12 Correction, Downstream Unseen-Query Cascades & Per-Conversation Isolation (Kept Separate)
 
@@ -529,7 +529,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Proposition 14 `T=100,000` capped vs uncapped demos | `src/capped_swap.py` | 3 configs (`12` replays) | 0 |
 | Real-embedding Phase 10 protocol (curves, prevalence, isolated swaps, `CapIndex` `T=10k`) | `src/eval_phase10_capped.py` | `4` curves + `12` prev + `36` swap cells + `4` `CapIndex` | 0 |
 
-*(Preserved captures: `results/phase10_astra_*.txt`. Real-embedding outputs: `results/phase10_capped_results.json`.)*
+*(Preserved captures: `results/phase10_ref_*.txt`. Real-embedding outputs: `results/phase10_capped_results.json`.)*
 
 ### Phase 11 Addendum: Fair `CapIndex` Benchmark & Three-Family Kaggle LLM Evaluation
 

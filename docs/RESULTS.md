@@ -150,7 +150,7 @@ Updated: 2026-12-24. Priorities 1-7 and the Phase 2/3 addenda ran locally on an 
 
 Compares the **actual** forward `FreqUndo` implementation (`src/eval_freq_undo.py:build_freq_undo_index`) against offline `FreqUndo-Reverse` (`dense` and `compact-ID` variants separately) on identical precomputed shortlist rows, verifying both first-change indices **and** reconstructed final counts against independent brute-force replay (`0` mismatches across all **`74,880`** exhaustive/random checks and **`17,073`** real/synthetic brute-force checks). Earlier Phase 1 result files and check totals remain unchanged.
 
-*Provenance:* Core dense-ID reverse scan adapted from the independent addendum preserved verbatim in `docs/FREQUNDO_REVERSE_NOTE.md`; its original synthetic baseline CSV and verification output are preserved in `results/frequndo_reverse_astra_baseline.csv` and `results/frequndo_reverse_astra_verification.txt`.
+*Provenance:* Core dense-ID reverse scan adapted from the independent addendum preserved verbatim in `docs/FREQUNDO_REVERSE_NOTE.md`; its original synthetic baseline CSV and verification output are preserved in `results/frequndo_reverse_ref_baseline.csv` and `results/frequndo_reverse_ref_verification.txt`.
 
 ### 1. Synthetic Block Worst Case (`k=2`, exact `r^2 + r - 1` forward visits)
 
@@ -215,7 +215,7 @@ Repeated timing medians over `7` runs (`5` for `T >= 1,200`). Both index-only an
 
 Fixes the Phase 2 measurement discrepancy (where `forward_on_rows` rebuilt `old = set(...)` inside the inner loop, making `forward_idx` slower than `build_freq_undo_index` at `T=1,200`). Phase 3 pre-caches `read_docs[d]` once per event, runs `gc.collect()` plus a warmup pass before `7` timed repeats (`5` for `T >= 1,200`), and verifies exactness of all three builders and reconstructed final counts against brute-force replay (`0` mismatches across **`83,044`** exhaustive/random/adversarial checks + **`17,033`** brute-force checks = **`100,077`** checks, kept separate from Phases 1 and 2).
 
-*Provenance:* Core `OnlineFreqUndo` adapted from the independent prototype preserved verbatim in `docs/FREQUNDO_ONLINE_NOTE.md`; original standalone verification output preserved in `results/frequndo_online_astra_results.txt`.
+*Provenance:* Core `OnlineFreqUndo` adapted from the independent prototype preserved verbatim in `docs/FREQUNDO_ONLINE_NOTE.md`; original standalone verification output preserved in `results/frequndo_online_ref_results.txt`.
 
 ### 1. Synthetic Block Worst Case (`k=2`, controlled GC + pre-cached `forward_idx_fair`)
 
@@ -293,7 +293,7 @@ Once `forward_idx_fair` pre-caches `read_docs[d]`, both corpora cross over consi
 
 Benchmarks all four cumulative-frequency exact indexers on identical precomputed top-$2k$ shortlist rows (`gc.collect()` + warmup + `7` repeats; `5` for `T>=1,200`), keeping all Phases 1-3 result files unchanged. Verification totals: **`684,679`** checks in `src/verify_freq_undo_lazy.py` + **`16,826`** brute-force checks in `src/eval_freq_undo_4way.py` = **`701,505`** checks, `0` mismatches.
 
-*Provenance:* Core `LazyFreqUndo` preserved verbatim from `FreqUndoLazy.zip` (`docs/FREQUNDO_LAZY_NOTE.md`, `results/frequndo_lazy_astra_results.txt`, `results/frequndo_lazy_astra_visits.txt`).
+*Provenance:* Core `LazyFreqUndo` preserved verbatim from `FreqUndoLazy.zip` (`docs/FREQUNDO_LAZY_NOTE.md`, `results/frequndo_lazy_ref_results.txt`, `results/frequndo_lazy_ref_visits.txt`).
 
 ### 1. Synthetic Block Worst Case (`k=2`, `4`-way)
 
@@ -365,7 +365,7 @@ Benchmarks all four cumulative-frequency exact indexers on identical precomputed
 
 Evaluates all five cumulative-frequency exact indexers (`forward`, `reverse_dense`, `online_eager`, `online_lazy`, `online_archive` with default radix $\lceil\sqrt{k}\rceil$, $L \le 2$) on identical precomputed top-$2k$ shortlist rows (`7` repeats), keeping all Phases 1-4 result files unchanged. Verification totals: **`512,604`** full-replay checks (`src/verify_freq_undo_archive.py`) + **`214,944`** direct one-step reranking checks (`src/stress_freq_undo_archive.py`) + **`3,502`** real-corpus brute-force spot checks (`src/eval_freq_undo_5way.py`: `762` BEIR + `190` conversational + `2,550` $k$-sweep) = **`731,050`** checks, `0` mismatches.
 
-*Provenance:* Core `ArchiveFreqUndo` preserved verbatim from `FreqUndoArchive.zip` (`docs/FREQUNDO_ARCHIVE_NOTE.md`, `docs/FREQUNDO_ARCHIVE_PROOF_REVIEW.md`, `results/frequndo_archive_astra_results.txt`, `results/frequndo_archive_astra_stress.txt`, `results/frequndo_archive_astra_bench.txt`).
+*Provenance:* Core `ArchiveFreqUndo` preserved verbatim from `FreqUndoArchive.zip` (`docs/FREQUNDO_ARCHIVE_NOTE.md`, `docs/FREQUNDO_ARCHIVE_PROOF_REVIEW.md`, `results/frequndo_archive_ref_results.txt`, `results/frequndo_archive_ref_stress.txt`, `results/frequndo_archive_ref_bench.txt`).
 
 ### 1. Synthetic Reuse & Churn Sweep (`T=400`, linear bonus, `Lazy` vs `Archive`)
 
@@ -443,7 +443,7 @@ Evaluates all five cumulative-frequency exact indexers (`forward`, `reverse_dens
 
 Evaluates all seven cumulative-frequency exact indexers (`forward`, `reverse_dense`, `online_eager`, `online_lazy`, `online_archive`, `budget_k` [$B=k$], `budget_k2` [$B=k^2$]) on identical precomputed top-$2k$ shortlist rows (`7` repeats on short/medium streams, `5` on `T>=500`/`T>=1,200`), keeping all Phases 1-5 result files unchanged. Verification totals (corrected per `src/stress_phase6_split.py`): **`512,604`** full-replay checks per endpoint + **`71,648`** reranking stress checks per endpoint (`214,944` spans three budgets: `B=k, 2k, k^2`) = **`584,252` standalone / `589,752` incl. `5,500` real-corpus spot checks per endpoint**; aggregate **`1,245,652`** across both endpoints and all three stress budgets, `0` mismatches.
 
-*Provenance:* Core `BudgetFreqUndo` and `QuadraticTimeFreqUndo` preserved verbatim from `FreqUndoBudget.zip` (`docs/FREQUNDO_BUDGET_NOTE.md`, `results/frequndo_budget_astra_results.txt`, `results/frequndo_budget_astra_stress.txt`, `results/frequndo_budget_astra_bench.txt`).
+*Provenance:* Core `BudgetFreqUndo` and `QuadraticTimeFreqUndo` preserved verbatim from `FreqUndoBudget.zip` (`docs/FREQUNDO_BUDGET_NOTE.md`, `results/frequndo_budget_ref_results.txt`, `results/frequndo_budget_ref_stress.txt`, `results/frequndo_budget_ref_bench.txt`).
 
 ### 1. Synthetic Churn / Reuse / 15-Rival / Alternating-Rival Sweep (`T=400`, `k in {4, 16}`, peak KiB)
 
@@ -535,7 +535,7 @@ Evaluates all seven cumulative-frequency exact indexers (`forward`, `reverse_den
 
 Directly tests whether `Budget`'s practical speedups come from **checkpointing** or simply from **deferring work until lookup**, comparing `Forward`, offline `Reverse`, `Budget B=k`, `Budget B=k^2`, `NoCheckpoint` (threshold disabled), and `RawRows` (`O(k)` append, `O(Tk)` history space, `O(Tk)` worst-case lookup, retains `row[k:]` triples) on identical rows and identical sampled omission IDs. Verification: **`584,252`** standalone checks each for `RawRows` and `NoCheckpoint` + **`558`** real-corpus brute-force spot checks + exact 6-way agreement across all `44` cells, `0` mismatches.
 
-*Provenance:* Controls preserved verbatim from `Phase6Audit.zip` (`docs/PHASE6_AUDIT_NOTE.md`, `src/raw_baselines.py`, `results/phase6_audit_astra_*.txt`).
+*Provenance:* Controls preserved verbatim from `Phase6Audit.zip` (`docs/PHASE6_AUDIT_NOTE.md`, `src/raw_baselines.py`, `results/phase6_audit_ref_*.txt`).
 
 ### 1. Synthetic Repeated-Rival Control (`k=2`, Checkpoints Active)
 
@@ -607,7 +607,7 @@ Across all `12` high-repetition/high-weight real-corpus cells, **`Budget B=k^2` 
 
 ## Priority 15 (Phase 7): Order Sensitivity, $\Omega(T)$-Bit Lower Bound, and Real-Corpus Order Experiments (`src/order_effect*.py`, `src/eval_real_order_sensitivity.py`)
 
-*Provenance:* Synthetic theorems and constructions preserved from `OrderEffect.zip` (`docs/ORDER_EFFECT_PROOF.md`, `docs/ORDER_EFFECT_NOTE.md`, `results/order_effect_astra_*.txt`), independently audited (typo `(2j,2j,j) -> (2j,3j,j)` fixed and full `u`-flip suffix spread bound verified) and reproduced locally (`0` mismatches).
+*Provenance:* Synthetic theorems and constructions preserved from `OrderEffect.zip` (`docs/ORDER_EFFECT_PROOF.md`, `docs/ORDER_EFFECT_NOTE.md`, `results/order_effect_ref_*.txt`), independently audited (typo `(2j,2j,j) -> (2j,3j,j)` fixed and full `u`-flip suffix spread bound verified) and reproduced locally (`0` mismatches).
 
 ### 1. Synthetic Identical-State Order Effect (`T=99,996, r=14,285, k=2`, fixed unit cosine vectors, `0.1*log1p(c)`)
 
@@ -657,7 +657,7 @@ Fixed real-query multisets (`A`: random `Q=64, R=8, T=512` on BEIR; `Q=48, R=8, 
 
 ## Priority 16 (Phase 8): Single Adjacent Swap (`0.03466` Constant Margin), $\ell_1$ Noncontraction & Real-Corpus Identical-State Collisions (`src/balanced_swap.py`, `src/verify_swap_audit.py`, `src/eval_real_swap_audit.py`)
 
-*Provenance:* Theorems 11-12, Corollary 2, Proposition 13, and standalone verification preserved from `SwapAudit.zip` (`docs/SWAP_AUDIT_PROOF.md`, `docs/SWAP_AUDIT_NOTE.md`, `results/swap_audit_astra_*.txt`), independently audited (all proofs airtight; noted $\ell_1$ change is always a nonnegative even integer) and reproduced locally (`0` mismatches).
+*Provenance:* Theorems 11-12, Corollary 2, Proposition 13, and standalone verification preserved from `SwapAudit.zip` (`docs/SWAP_AUDIT_PROOF.md`, `docs/SWAP_AUDIT_NOTE.md`, `results/swap_audit_ref_*.txt`), independently audited (all proofs airtight; noted $\ell_1$ change is always a nonnegative even integer) and reproduced locally (`0` mismatches).
 
 ### 1. Synthetic Two-Query Single-Swap Construction (`T=100,000, k=2, f(c)=0.1*log1p(c)`)
 
@@ -754,7 +754,7 @@ Greedy decoding (`do_sample=False, max_new_tokens=64`), conditional on genuinely
 
 ## Priority 18 (Phase 10): Bounded Frequency Bonuses, High-Quality Real Cascades & `CapIndex` (`src/eval_phase10_capped.py` -> `results/phase10_capped_results.json`)
 
-*Provenance:* Theorems 14-16 and standalone verification preserved verbatim from `Phase9Review.zip` (`docs/PHASE10_PROPOSITIONS.md`, `docs/PHASE10_NOTE.md`, `results/phase10_astra_*.txt`), independently audited (all proofs airtight) and reproduced locally (`41,472` exhaustive, `13,997` random, `12` tightness, `1,172` decoded schedules, `17,496` bounded perturbations, and `T=100,000` capped `98%` Hit@2 demos, `0` mismatches).
+*Provenance:* Theorems 14-16 and standalone verification preserved verbatim from `Phase9Review.zip` (`docs/PHASE10_PROPOSITIONS.md`, `docs/PHASE10_NOTE.md`, `results/phase10_ref_*.txt`), independently audited (all proofs airtight) and reproduced locally (`41,472` exhaustive, `13,997` random, `12` tightness, `1,172` decoded schedules, `17,496` bounded perturbations, and `T=100,000` capped `98%` Hit@2 demos, `0` mismatches).
 
 ### 1. Quality-Certificate Curve (`f(c) = min(w * log1p(c), C)`, `k=4`, Frozen Unseen Probes)
 
