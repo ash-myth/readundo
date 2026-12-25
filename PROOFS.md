@@ -531,11 +531,11 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 
 *(Preserved captures: `results/phase10_astra_*.txt`. Real-embedding outputs: `results/phase10_capped_results.json`.)*
 
-### Phase 11 Addendum: Fair `CapIndex` Benchmark & Multi-Family 7B Kaggle LLM Evaluation
+### Phase 11 Addendum: Fair `CapIndex` Benchmark & Three-Family Kaggle LLM Evaluation
 
 | Result | Script | Checks | Mismatches |
 |---|---|---:|---:|
 | Fair precomputed `CapIndexPrecomputed` vs `RawRows` & `Forward` (`T=10,000, k=4`) | `src/bench_cap_index_fair.py` | 40,000 omissions (`4` configs) | 0 |
-| 3-family 7B Kaggle LLM eval (`4` cohorts, `72` pairs x `3` models) | `kaggle/readundo_phase11_llm_eval/run_phase11_llm.py` | `432` generations (`0/12` ctrl diffs x `3`) | 0 |
+| Three-family Kaggle LLM eval (`Qwen2.5-7B`, `Mistral-7B-v0.3`, `Phi-3.5-mini` [3.8B]) | `kaggle/readundo_phase11_llm_eval/run_phase11_llm.py` | `432` generations (`0/12` ctrl diffs x `3`) | 0 |
 
-*(Outputs: `results/phase11_cap_index_fair.json`, `results/phase11_llm_out/phase11_llm_out/phase11_llm_summary.json`.)*
+*(Note: `conv8 q28` overlaps between `c1` and `c3` and is not double-counted; `Forward` lookup timing was not measured in `phase11_cap_index_fair.json`. Outputs: `results/phase11_cap_index_fair.json`, `results/phase11_llm_out/phase11_llm_out/phase11_llm_summary.json`.)*

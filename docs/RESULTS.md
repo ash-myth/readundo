@@ -804,7 +804,7 @@ Greedy decoding (`do_sample=False, max_new_tokens=64`), conditional on genuinely
 
 ---
 
-## Priority 19 (Phase 11): Fair Precomputed `CapIndex` Benchmark & Multi-Family 7B Kaggle LLM Evaluation
+## Priority 19 (Phase 11): Fair Precomputed `CapIndex` Benchmark & Three-Family Kaggle LLM Evaluation
 
 ### 1. Fair `CapIndex` vs `RawRows` vs `Forward` (`T=10,000, k=4`, Identical Precomputed Top-$2k$ Tuple Rows, `0` Mismatches)
 
@@ -817,11 +817,11 @@ Eliminates the dict re-sorting overhead of the reference prototype (`src/bench_c
 | `nfcorpus` (`0.10`, `h=1`) | `575` (`0.06`) | `286` (`3,633`) | `166` (`1.66%`) | `18.4` / `12.3` / `27.0` | **`0.138`** / `1.147` (**`8.31x`**) | **`368`** / `1,085` / `5,077` | **`6,036` lookups** |
 | `nfcorpus` (`0.02`, `h=7`) | `4,745` (`0.47`) | `939` (`101,724`) | `526` (`5.26%`) | `20.2` / `12.2` / `27.3` | **`0.142`** / `1.251` (**`8.81x`**) | **`1,015`** / `1,132` / `4,969` | **`7,178` lookups** |
 
-*(Removing dict re-sorting cuts break-even vs `RawRows` by `~32x-36x`, from `173k-231k` down to **`4,709-7,178` lookups**; `CapIndexPrecomputed` beats `Forward` immediately on build time, lookup, and peak RAM — up to **`13.8x` smaller** at `h=1`.)*
+*(Removing dict re-sorting cuts break-even vs `RawRows` by `~32x-36x`, from `173k-231k` down to **`4,709-7,178` lookups**; `CapIndexPrecomputed` beats `Forward` immediately on **build time** [`17.1-20.2 ms` vs `27.0-27.3 ms`] and **peak RAM** [up to **`13.8x` smaller** at `h=1`]. `Forward` lookup timing was not measured in this benchmark, so no lookup speedup claim is made against `Forward`.)*
 
-### 2. Multi-Family 7B Kaggle LLM Evaluation (`ashmitchatterjee/readundo-phase-11-multi-family-llm-eval` -> `results/phase11_llm_out/phase11_llm_out/phase11_llm_summary.json`)
+### 2. Three-Family Kaggle LLM Evaluation (`ashmitchatterjee/readundo-phase-11-multi-family-llm-eval` -> `results/phase11_llm_out/phase11_llm_out/phase11_llm_summary.json`)
 
-Evaluated three ungated model families on Kaggle dual-T4 (`fp16`, greedy `do_sample=False`, explicit EOS stop tokens `<|im_end|>`, `<|end|>`, `<|eot_id|>`, counterbalanced `A/B` display order) across four strictly labeled cohorts (`72` paired queries = `144` generations/model):
+Evaluated three ungated model families on Kaggle dual-T4 (`fp16`, greedy `do_sample=False`, explicit EOS stop tokens `<|im_end|>`, `<|end|>`, `<|eot_id|>`, counterbalanced `A/B` display order) across four strictly labeled cohorts (`72` paired queries = `144` generations/model; `Phi-3.5-mini` has **3.8B** parameters):
 
 | Model Family | `capped_quality_preserving` (`n=15`) (`diffs` / `abs` / `f1 A->B`) | `phase9_gold_13` (`n=13`) (`diffs` / `abs` / `f1 A->B`) | `unfiltered_random_capped` (`n=32`, `2` ctx diffs) (`diffs` / `abs`) | `identical_control` (`n=12`) (`diffs` / `abs`) |
 |---|---|---|---|---|
@@ -830,8 +830,14 @@ Evaluated three ungated model families on Kaggle dual-T4 (`fp16`, greedy `do_sam
 | `microsoft/Phi-3.5-mini-instruct` | **`11/15` (`73.3%`)** / `1` / `0.150 -> 0.149` | **`9/13` (`69.2%`)** / `1` / `0.062 -> 0.052` | `2/32` / `0` | **`0/12` / `0`** |
 
 - **Control check:** `identical_context_control` returned **`0 / 12` diffs and `0 / 12` abstention flips across all `3/3` model families**.
-- **Consensus on quality-preserving capped `LoCoMo` (`c1`, `n=15`):** `5/15` unanimous `3/3`-family answer diffs (`9/15` `>=2/3`-family diffs); `exact_gold_match` flips were `0/15` across all three families (reflecting short LoCoMo reference phrasing vs 1-2 sentence generations), while real abstention flips fired across all 3 families (`conv1 q17`, `conv3 q135` on `qwen2.5-7b`; `conv8 q28` on `mistral-7b-v0.3`; `conv8 q92` on `phi-3.5-mini`).
-- **Two `2/3`-family abstention flips in `phase9_gold_13` (`c2`, `n=13`):**
-  - `B_locomo_m015_interleaved q649` (`"What fantasy movies does Tim like?"`, gold `"Lord of the Rings, Harry Potter, and Star Wars."`, `hit 0 -> 1`): both `qwen2.5-7b` (`f1: 0.00 -> 0.25`) and `mistral-7b-v0.3` (`f1: 0.08 -> 0.27`) flipped from **`"Insufficient evidence."`** to **`"Tim likes Star Wars..."`**.
-  - `B_nfcorpus_m015_shuffle0 q306` (`hit 1 -> 0`): both `qwen2.5-7b` and `phi-3.5-mini` flipped from naming specific carcinogens/flavonoids to abstaining.
-- **Unfiltered random capped deletion (`c3`, `n=32`):** Only **`2/32` (`6.25%`)** had differing contexts; **`mistral-7b-v0.3`** flipped **`c3_locomo_c8_q28`** from **`"Insufficient evidence."`** to **`"Sam writes affirmations or motivational messages..."`**, and `phi-3.5-mini` altered wording on both differing contexts (`0/32` diffs on `qwen2.5-7b`).
+- **Cohort overlap disclosure (`1` exact duplicate):** `('locomo_conv8', 'What kind of writing does Sam do to relax and cope with his health issues?')` (`q28`) appears in **both** `capped_quality_preserving` (`c1`) and `unfiltered_random_capped` (`c3`), producing the exact same `Mistral-7B` abstention flip in reverse display order. Zero overlaps exist between `c1 ∩ c2` or `c2 ∩ c3`. Do not treat `c1` and `c3` occurrences of `conv8 q28` as independent evidence.
+- **Manual correctness & evidence-support evaluation of changed outputs:** Answer diffs establish *behavioral divergence*, not automatically incorrect answers. Direct inspection of all abstention flips and `>=2/3`-family diffs yields:
+  - **Evidence-backed correctness/support flips (`3` distinct cases):**
+    1. `c2 q649` (`"What fantasy movies does Tim like?"`, gold `"Lord of the Rings, Harry Potter, and Star Wars."`, `hit 0 -> 1`): `qwen2.5-7b` and `mistral-7b-v0.3` flipped from abstaining to **partially correct & supported** (`"Tim likes Star Wars"`).
+    2. `c2 q306` (`"carcinogens"`, `hit 1 -> 0`): `qwen2.5-7b` and `phi-3.5-mini` flipped from **supported evidence extraction** (`IQ`/`PhIP`/flavonoids) to abstaining.
+    3. `c1 conv3 q135` (`"What did Joanna plan to do with the recipe..."`, gold `"make it for her family"`, `hit 0 -> 0`): `qwen2.5-7b` flipped from **substantively correct** (`"surprise her family with something delicious..."`) to abstaining.
+  - **Abstention vs unsupported/partial guess or qualifier flips (`3` distinct cases):**
+    1. `c1 conv1 q17` (`gold` includes job loss, missing from both contexts): `qwen2.5-7b` flipped from partial passion-only guess to abstaining (better calibrated).
+    2. `c1/c3 conv8 q28` (`gold = "journalling, creative writing"`, missing from both): `mistral-7b-v0.3` flipped between abstaining and an **incorrect guess** (`"affirmations or motivational messages"`).
+    3. `c1 conv8 q92` (`gold` absent from both): `phi-3.5-mini` gave the same symbolic answer on both sides, adding an `"Insufficient evidence"` caveat on A only.
+  - **Paraphrase / wording-only diffs:** `c1 conv2 q27` (missing date on both), `c1 conv2 q100` (`"heartwarming"` on both), `c1 conv9 q51` (`"Dave"` on both), and `c2 nfcorpus q92, q113, q304, q318` + `locomo q654` (both sides abstained with altered wording).
