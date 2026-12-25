@@ -304,7 +304,7 @@ tbody tr.hl{background:var(--accent-soft)}
             </div>
             <div class="ctrl-row">
               <div class="seg" id="sc-sync"><button class="active" data-val="FULL">Disk WAL</button><button data-val="MEM">In-memory</button></div>
-              <div class="seg" id="sc-corp"><button class="active" data-val="api_bge_scale">API dense</button><button data-val="scifact_bge_scale">SciFact</button></div>
+              <div class="seg" id="sc-corp"><button class="active" data-val="api_bge_scale">API dense</button><button data-val="scifact_bge_scale">SciFact (latency only)</button></div>
               <div class="seg" id="sc-stat"><button class="active" data-val="p50">P50</button><button data-val="p95">P95</button></div>
               <div class="seg" id="sc-axis"><button class="active" data-val="lin">Linear</button><button data-val="log">Log</button></div>
             </div>
@@ -336,8 +336,8 @@ tbody tr.hl{background:var(--accent-soft)}
       <section class="card">
         <div class="card-head">
           <div>
-            <h2 class="card-title">Interactive break-even explorer (measured mixed streams)</h2>
-            <p class="card-sub">Replays W normal search() commits per deletion on separate scan-only vs indexed stores (no additive approximation)</p>
+            <h2 class="card-title">Mixed workload costs (no crossover observed)</h2>
+            <p class="card-sub">3 cycles at T=8,192 (4 at T=2,048) on separate scan-only vs indexed stores; descriptive, not a guaranteed SLA</p>
           </div>
           <div class="seg" id="be-t-seg"><button class="active" data-val="8192">T=8,192</button><button data-val="2048">T=2,048</button></div>
         </div>
@@ -1140,7 +1140,18 @@ updateMatrix();
     ['Held-out · scaling', h.heldout_by_source.scale],
     ['Held-out · LoCoMo', h.heldout_by_source.locomo],
   ];
-  $('hyb-body').innerHTML = rows.map(([lbl,s]) => `<tr class="${lbl==='Held-out (all)'?'hl':''}"><td>${lbl}</td><td class="num">${s.n}</td><td class="num">${s.picked_jump}/${s.n}</td><td class="num">${s.scan_total_ms.toFixed(1)}</td><td class="num">${s.jump_total_ms.toFixed(1)}</td><td class="num" style="color:var(--accent);font-weight:500">${s.hybrid_total_ms.toFixed(1)}</td><td class="num">${s.speedup_vs_scan_total.toFixed(2)}x</td><td class="num">${s.speedup_vs_jump_total.toFixed(2)}x</td><td class="num">${s.regret_vs_oracle_pct.toFixed(1)}%</td></tr>`).join('');
+  const polDelta = {};
+  const trSet = new Set(h.train_split.seeds.concat(h.train_split.locomo_convs));
+  const teSet = new Set(h.heldout_split.seeds.concat(h.heldout_split.locomo_convs));
+  const allDisk = D.main_trials.concat(D.scale_trials).filter(x=>x.sync==='FULL').map(x=>({g:x.seed,p:x.policy,sc:x.selective_scan_pair_ms,jp:x.selective_jump_pair_ms}))
+    .concat(D.exp2.rows.map(x=>({g:x.sample_id,p:x.policy,sc:x.scan_ms,jp:x.jump_ms})));
+  allDisk.filter(x=>trSet.has(x.g)).forEach(x=>{ polDelta[x.p]=(polDelta[x.p]||0)+(x.jp-x.sc); });
+  const tePol = allDisk.filter(x=>teSet.has(x.g));
+  const tePolVals = tePol.map(x=>polDelta[x.p]<0?x.jp:x.sc);
+  const polTot = tePolVals.reduce((a,b)=>a+b,0);
+  const polPicked = tePol.filter(x=>polDelta[x.p]<0).length;
+  const polRow = `<tr class="hl"><td>Policy-only (exploratory)</td><td class="num">${tePol.length}</td><td class="num">${polPicked}/${tePol.length}</td><td class="num">${h.heldout_all.scan_total_ms.toFixed(1)}</td><td class="num">${h.heldout_all.jump_total_ms.toFixed(1)}</td><td class="num" style="color:var(--accent);font-weight:500">${polTot.toFixed(1)}</td><td class="num">${(h.heldout_all.scan_total_ms/polTot).toFixed(2)}x</td><td class="num">${(h.heldout_all.jump_total_ms/polTot).toFixed(2)}x</td><td class="num">${(100*(polTot-h.heldout_all.oracle_best_total_ms)/h.heldout_all.oracle_best_total_ms).toFixed(1)}%</td></tr>`;
+  $('hyb-body').innerHTML = rows.map(([lbl,s]) => `<tr><td>${lbl}</td><td class="num">${s.n}</td><td class="num">${s.picked_jump}/${s.n}</td><td class="num">${s.scan_total_ms.toFixed(1)}</td><td class="num">${s.jump_total_ms.toFixed(1)}</td><td class="num" style="color:var(--ink);font-weight:500">${s.hybrid_total_ms.toFixed(1)}</td><td class="num">${s.speedup_vs_scan_total.toFixed(2)}x</td><td class="num">${s.speedup_vs_jump_total.toFixed(2)}x</td><td class="num">${s.regret_vs_oracle_pct.toFixed(1)}%</td></tr>`).join('') + polRow;
   $('fb-body').innerHTML = h.live_mid_repair_fallback.map(f => `<tr><td class="mono">${f.policy}</td><td class="num">${fmtInt(f.seek_budget)} seeks</td><td class="num">${f.fallback_count}/${f.n}</td><td class="num">${f.scan_p50_ms.toFixed(2)} ms</td><td class="num">${f.jump_p50_ms.toFixed(2)} ms</td><td class="num" style="color:var(--accent)">${f.fallback_p50_ms.toFixed(2)} ms</td><td class="num">${f.exact_mismatches}</td></tr>`).join('');
 })();
 

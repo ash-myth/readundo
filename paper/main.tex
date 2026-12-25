@@ -1,0 +1,258 @@
+\documentclass[sigconf,natbib=true,anonymous=true]{acmart}
+
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+
+\begin{document}
+
+\title{ReadUndo: Repairing Adaptive Retrieval Histories After a Deletion}
+
+\author{Anonymous Author(s)}
+\affiliation{\institution{Anonymous Institution}\country{Anonymous}}
+
+\begin{abstract}
+Retrievers that update access counts or timestamps can retain indirect effects of a deleted search. We study how to restore the ordered results and retrieval metadata that replay would produce after omitting selected reads, with fixed queries, timestamps, and candidate lists. \textsc{ReadUndoStore} records both prior winners and candidates that could replace them. Its SQLite implementation supports sequential and indexed repair within one transaction. The repair paths agreed with replay across 1,760 reported trials. In 1,280 main trials, correcting only directly touched documents left different metadata in 61.1\% of requests, while the immediate next ranking differed in 1.48\%. On a disk-backed API workload with 8,192 reads and capped frequency reinforcement, indexing reduced median deletion plus the next cached-candidate search from 33.54 to 4.19\,ms relative to a selective scan. Scanning was faster on short conversational histories. In eight mixed-workload configurations, maintaining the index reduced median deletion time (14.88--34.38\,ms without indexes vs.\ 2.83--6.35\,ms with indexes at 8,192 reads) but increased total elapsed time and storage. These results distinguish the latency of an individual deletion from the cost of supporting it over a workload.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+ <concept>
+  <concept_id>10002951.10003317.10003338</concept_id>
+  <concept_desc>Information systems~Retrieval models and ranking</concept_desc>
+  <concept_significance>500</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10002951.10002952.10003190.10003192</concept_id>
+  <concept_desc>Information systems~Database query processing</concept_desc>
+  <concept_significance>300</concept_significance>
+ </concept>
+ <concept>
+  <concept_id>10002978.10003018.10003020</concept_id>
+  <concept_desc>Security and privacy~Database administration</concept_desc>
+  <concept_significance>100</concept_significance>
+ </concept>
+</ccs2012>
+\end{CCSXML}
+
+\ccsdesc[500]{Information systems~Retrieval models and ranking}
+\ccsdesc[300]{Information systems~Database query processing}
+\ccsdesc[100]{Security and privacy~Database administration}
+
+\keywords{adaptive retrieval, history deletion, SQLite, dependency indexing, agent memory, selective replay}
+
+\maketitle
+
+\section{What a Deletion Should Restore}
+\label{sec:intro}
+
+Consider a search assistant that ranks API documentation and reinforces returned documents by incrementing an access counter or updating a last-access timestamp. When a user deletes prior searches, removing the log rows and correcting metadata on documents directly returned by those searches is not always enough. Figure~\ref{fig:cascade} illustrates how deleting event $t_0$ lowers the score of $A$, allowing a former loser $B$ (which never appeared in the original output of $t_1$) to enter the top four, earn a reinforcement update, and subsequently displace $F$ at event $t_2$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  node distance=5mm,
+  ev/.style={draw, rounded corners=2pt, inner sep=4pt, font=\scriptsize, align=left, minimum width=22mm},
+  del/.style={ev, draw=red!70!black, dashed},
+  chg/.style={ev, draw=teal!70!black, thick},
+  arr/.style={-{Stealth[length=2mm]}, semithick}
+]
+  \node[del] (t0) {\textbf{$t_0$ (deleted)}\\Orig: $A,C,D,E$\\Boosts $A$};
+  \node[chg, right=of t0] (t1) {\textbf{$t_1$ (retained)}\\Orig: $A,\ldots$\\CF: $\mathbf{B},\ldots$};
+  \node[chg, right=of t1] (t2) {\textbf{$t_2$ (retained)}\\Orig: $F,\ldots$\\CF: $\mathbf{B},\ldots$};
+  \draw[arr] (t0) -- node[above, font=\tiny]{$A\downarrow$} (t1);
+  \draw[arr] (t1) -- node[above, font=\tiny]{$B\uparrow$} (t2);
+\end{tikzpicture}
+\caption{Indirect displacement after deleting $t_0$. Restoring only documents returned by $t_0$ corrects $A$ after $t_1$ but misses that former loser $B$ enters the counterfactual (CF) top four at $t_1$, receives a win, and displaces $F$ at $t_2$.}
+\label{fig:cascade}
+\end{figure}
+
+In a separate baseline Linux TF-IDF SQLite pilot (2,710 API docs, \texttt{ext4}/\texttt{tmpfs}, 800 requests per storage run), deleting eight reads changed 14 subsequent ordered rankings. Both oracle local repair and exact replay hit 78/128 held-out queries, yet traded places on a Gumbel distribution query (\texttt{gumbel\_r\_gen}) and a nearest-neighbor interpolator (\texttt{NearestNDInterpolator}), showing that unchanged aggregate hit counts can conceal which requests succeed.
+
+We study a specific deletion contract. A tenant supplies a set of read event IDs $D$. The reference execution starts from the same initial state, omits $D$, and processes every retained query at its original timestamp and order with fixed candidate lists. We require exact agreement with this reference on (1)~ordered top-$k$ results for every retained read, (2)~final sparse retrieval metadata, and (3)~the next live search result. Removing source documents, regenerating future user prompts, or retracting prior generated answers require separate mechanisms.
+
+We investigate three practical questions: (1)~how often does correcting only directly touched documents fail? (2)~when can a persistent store avoid scanning later reads, and when does scanning win? (3)~what storage and write costs does maintaining dependency indexes impose over a workload?
+
+\section{Prior Approaches}
+\label{sec:related}
+
+Historical what-if queries reconstruct database state under hypothetical edits to past update histories; \citet{campbell2022whatif} use program and data slicing to skip irrelevant reenactment. In recommendation, \citet{schelter2023forgetmenow} maintain exact top-$k$ neighborhood indexes (\texttt{caboose}) under user removal. In agent memory, \citet{orogat2026agentmemdb} model retrieval as a state-mutating operator and identify derived salience as a deletion concern. \textsc{ChronoMem}~\citep{su2026chronomem} provides whole-memory version rollback. \citet{yao2026forgetting} selectively replay derived execution artifacts using provenance, \citet{yu2026faulty} build typed memory-to-action provenance graphs for rollback repair, and \textsc{Bemula}~\citep{xie2026bemula} evaluates whether agent memory systems honor deletion requests.
+
+\textsc{ReadUndo} targets a narrower, complementary layer: transactional repair of the ranked retrieval state itself under fixed queries, timestamps, and candidate lists. Unlike whole-snapshot rollback, it retains later reads after a deletion; unlike winner-only provenance, its \texttt{watch} index records potential replacements that never appeared in the original output.
+
+\section{Store and Repair Paths}
+\label{sec:system}
+
+\subsection{State and Ranking Policies}
+
+\textsc{ReadUndoStore} (\texttt{systems/readundo\_store.py}) partitions all tables by tenant $u$ in SQLite under \texttt{WAL} mode (\texttt{synchronous=FULL}, \texttt{busy\_timeout=5000}, configurable \texttt{secure\_delete}). Table \texttt{log(u,t,q,ts,w0..w3)} stores each event and its four ordered winners; sparse \texttt{doc\_state(u,doc\_id,cnt,last\_t,last\_ts)} stores raw counts and timestamps only for documents actually retrieved by tenant $u$ (avoiding dense $4N$-byte BLOBs and corpus-wide bitmasks). Two optional covering B-tree indexes accelerate historical lookups: \texttt{watch(u,doc\_id,t)} maps viable candidate documents to events where they could enter top-$k$, and \texttt{winners(u,doc\_id,t,ts)} records historical wins.
+
+Each event fixes 32 static candidates and cosine scores, adding one deterministic bonus (ties favor lower \texttt{doc\_id}):
+
+\begin{table}[t]
+\centering
+\caption{Adaptive reinforcement policies in \textsc{ReadUndoStore}.}
+\label{tab:policies}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Policy & Bonus & Cap $h$ & Avg watch \\
+\midrule
+\texttt{freq\_cap\_h1} & $\min(0.10\ln(1{+}c), 0.04)$ & 1 & 20.15 \\
+\texttt{freq\_cap\_h7} & $\min(0.02\ln(1{+}c), 0.04)$ & 7 & 20.15 \\
+\texttt{freq\_uncapped} & $0.10\ln(1{+}c)$ & $\infty$ & 32.00 \\
+\texttt{recency\_exp} & $0.20 \times 0.99^{\text{age}}$ & -- & 32.00 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For any nonnegative bonus bounded by $C$, candidates with $v_{\text{base}} + C < v_4$ cannot enter the top four; equality cases remain in \texttt{watch} to preserve tie order. Uncapped frequency watches all 32 candidates.
+
+\subsection{Repair Algorithms and Exactness}
+
+All four paths execute inside one \texttt{BEGIN IMMEDIATE ... COMMIT} transaction and roll back on failure:
+\textbf{(1)~Full replay} reads the complete log from $t{=}0$;
+\textbf{(2)~Suffix replay} recovers pre-$\min(D)$ state and reranks every retained event after $\min(D)$;
+\textbf{(3)~Selective scan} maintains a sparse set of dirty document IDs and reuses stored rankings whenever no viable candidate is affected; and
+\textbf{(4)~Indexed repair} seeds a min-heap with $D$, pops event IDs strictly ascending, fetches \texttt{watch} postings once per dirty interval via an upper-bound guard, and evaluates viable candidates against the clean pre-repair \texttt{winners} snapshot (buffering all table mutations until the heap drains). The indexed path can avoid scanning the entire suffix, though a visited row may still need no edit, and posting reads, winner lookups, log rows examined, and writes are distinct counters.
+
+For capped bonuses saturating at $h$, limiting an inner \texttt{winners} subquery to $L = h + \max(0, -\delta_d)$ avoids truncating the original count before applying a negative counterfactual delta $\delta_d$, while preserving exact persistent raw counts (SQLite applies an outer \texttt{LIMIT} only to the single aggregate output row~\citep{sqlite_limit}). On SQLite~3.40.1, our verification suite (\texttt{systems/verify\_audit.py}) confirms outer \texttt{LIMIT~3} returns 10 on 10 qualifying rows whereas an inner subquery \texttt{LIMIT~3} returns 3, verifies $h{=}1, \delta{=}{-}2$ for original counts 2, 3, and 10, and passes 48/48 randomized four-table rebuild checks across \texttt{log}, \texttt{doc\_state}, \texttt{watch}, and \texttt{winners}.
+
+\section{Evaluation}
+\label{sec:eval}
+
+\subsection{Environment, Corpora, and Timing Boundaries}
+
+The primary environment used Windows NTFS, SQLite~3.40.1, Python~3.10.11, and an RTX~3050 Laptop GPU (4\,GB VRAM). Disk runs used \texttt{WAL} and \texttt{synchronous=FULL}; in-memory runs (\texttt{:memory:}) are reported separately. The API catalog extracts 2,679 docstrings from \texttt{numpy}~2.2.6, \texttt{scipy}~1.15.3, \texttt{sklearn}~1.7.2, and \texttt{pandas}~2.3.3 (static proxy Hit@4: 0.6338 TF-IDF, 0.7641 \texttt{BAAI/bge-small-en-v1.5}). Additional workloads use 5,183 \texttt{SciFact} documents and ten isolated \texttt{LoCoMo} conversations (1,977 evidence-linked QAs with parsed hourly timestamps).
+
+The 1,760 trials comprise 1,280 main matrix trials (5 seeds, 128 probes/trial), 400 scaling trials (2 seeds, 64 probes/trial), and 80 \texttt{LoCoMo} policy trials (40 unique conversation-session pairs across two policies). All paths matched replay (0 mismatches). Reported \texttt{pair\_ms} spans \texttt{BEGIN IMMEDIATE} deletion through the next cached-candidate \texttt{search()} commit, excluding query embedding, vector search, seeding, and probes. All four algorithms shared the \texttt{use\_jump\_index=True} schema for common-index comparison; deployment tests against a scan-only (\texttt{use\_jump\_index=False}) store appear in Section~\ref{sec:routing}.
+
+All 200 \texttt{SciFact} scaling rows record zero static and exact hits because the API self-origin identity test (\texttt{doc\_id == query\_id}) does not map onto BEIR \texttt{SciFact} qrels. We treat relevance as unavailable on those rows and use them for latency only.
+
+\subsection{How Often Does Local Repair Fail?}
+
+An oracle local baseline receives exact post-deletion metadata for every document directly touched by deleted reads and leaves other documents unchanged. Across the 1,280 main matrix trials (163,840 dependent repeated probe comparisons): different final state occurred in \textbf{782/1,280 (61.1\%)} requests; at least one held-out top-4 set difference in \textbf{262/1,280 (20.5\%)}; different immediate next ordered result in \textbf{19/1,280 (1.48\%)}; different held-out top-4 set in \textbf{2,553/163,840 (1.56\%)}; and different held-out Hit@4 in \textbf{311/163,840 (0.19\%)} (129 gains, 182 losses going from oracle to exact). The baseline Linux TF-IDF pilot observed 385/800 state errors (99/400 $m{=}1$, 286/400 $m{=}8$), 2/800 next-search diffs, 106/102,400 set diffs, and 8/102,400 hit flips.
+
+\subsection{Scaling Curve}
+
+Table~\ref{tab:scaling} shows uniform single-read deletion under \texttt{freq\_cap\_h1} ($n{=}20$ paired requests per row; ratios computed from unrounded medians). At $T{=}8,192$ on \texttt{api\_bge} disk, indexed repair avoided 94.8\% of suffix \texttt{log} row reads and skipped 99.4\% of rerankings (96.7\% and 99.9\% on \texttt{SciFact}).
+
+\begin{table*}[t]
+\centering
+\caption{Delete plus next cached-candidate search latency (ms) under \texttt{freq\_cap\_h1}, $m{=}1$, uniform ($n{=}20$/row). \texttt{SciFact} scaling is latency-only (qrel relevance unavailable).}
+\label{tab:scaling}
+\small
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Corpus & Mode & $T$ & Full P50 & Suffix P50 & Scan P50 (P95) & Indexed P50 (P95) & Scan/Idx & Idx$<$Scan & Postings & Seeks \\
+\midrule
+\texttt{api\_bge} & Disk WAL & 256 & 12.61 & 11.98 & 10.24 (13.62) & 7.19 (10.32) & 1.42$\times$ & 19/20 & 10.6 & 70.6 \\
+\texttt{api\_bge} & Disk WAL & 1,024 & 20.32 & 15.60 & 10.26 (13.03) & 2.37 (5.97) & 4.33$\times$ & 20/20 & 43.8 & 199.7 \\
+\texttt{api\_bge} & Disk WAL & 2,048 & 37.15 & 27.32 & 13.18 (22.43) & 2.80 (15.21) & 4.71$\times$ & 18/20 & 85.7 & 233.1 \\
+\texttt{api\_bge} & Disk WAL & 4,096 & 121.73 & 46.82 & 23.01 (49.35) & 3.28 (14.78) & 7.01$\times$ & 19/20 & 339.1 & 1,055.2 \\
+\texttt{api\_bge} & Disk WAL & 8,192 & 135.26 & 103.67 & 33.54 (112.64) & \textbf{4.19 (29.89)} & \textbf{8.00$\times$} & 20/20 & 434.1 & 940.9 \\
+\texttt{api\_bge} & \texttt{:memory:} & 8,192 & 117.81 & 76.74 & 25.33 (42.44) & \textbf{1.93 (13.22)} & \textbf{13.15$\times$} & 19/20 & 434.1 & 940.9 \\
+\texttt{scifact\_bge} & Disk WAL & 8,192 & 120.89 & 92.63 & 30.27 (69.02) & \textbf{5.24 (11.29)} & \textbf{5.77$\times$} & 19/20 & 254.2 & 304.3 \\
+\texttt{scifact\_bge} & \texttt{:memory:} & 8,192 & 109.40 & 66.14 & 19.84 (33.66) & \textbf{2.74 (7.84)} & \textbf{7.24$\times$} & 20/20 & 254.2 & 304.3 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Policy Comparison and Absolute Quality}
+
+Table~\ref{tab:policy} separates \texttt{single} and \texttt{scattered8} deletions on \texttt{api\_bge} ($T{=}2,048$, disk WAL). Capped policies used seeds $\{1001,1002,1003\}$ ($n{=}48$ per shape); uncapped and recency used $\{2001,2002\}$ ($n{=}32$). Combined absolute proxy Hit@4 (static $\to$ counterfactual) across both shapes was 78.91\% $\to$ 66.66\% (\texttt{freq\_cap\_h1}), 78.91\% $\to$ 68.30\% (\texttt{freq\_cap\_h7}), 75.78\% $\to$ 13.26\% (\texttt{freq\_uncapped}), and 75.78\% $\to$ 48.27\% (\texttt{recency\_exp}). Winner seeks explain the reversal under \texttt{scattered8}: uncapped frequency and recency trigger 22,104 and 22,545 seeks/delete versus 1,509 for \texttt{freq\_cap\_h1}.
+
+\begin{table*}[t]
+\centering
+\caption{Comparable policy breakdown on \texttt{api\_bge} ($T{=}2,048$, disk WAL, 128 probes/trial).}
+\label{tab:policy}
+\small
+\begin{tabular}{@{}llrrrrrrrr@{}}
+\toprule
+Shape & Policy & $n$ & Scan P50 & Indexed P50 & Idx$<$Scan & Postings & Seeks & Set diffs (\%) & Hit flips (\%) \\
+\midrule
+\texttt{single} & \texttt{freq\_cap\_h1} & 48 & 11.14 & \textbf{2.42} & 46/48 & 58.1 & 114.0 & 0 (0.00\%) & 0 (0.00\%) \\
+\texttt{single} & \texttt{freq\_cap\_h7} & 48 & 11.69 & \textbf{3.74} & 47/48 & 64.6 & 483.9 & 1 (0.02\%) & 0 (0.00\%) \\
+\texttt{single} & \texttt{freq\_uncapped} & 32 & \textbf{12.37} & 16.77 & 10/32 & 181.5 & 3,740.0 & 8 (0.20\%) & 1 (0.02\%) \\
+\texttt{single} & \texttt{recency\_exp} & 32 & 19.23 & \textbf{7.29} & 24/32 & 425.3 & 3,301.8 & 385 (9.40\%) & 45 (1.10\%) \\
+\texttt{scattered8} & \texttt{freq\_cap\_h1} & 48 & 20.59 & \textbf{14.21} & 37/48 & 541.4 & 1,508.6 & 13 (0.21\%) & 1 (0.02\%) \\
+\texttt{scattered8} & \texttt{freq\_cap\_h7} & 48 & \textbf{22.54} & 28.69 & 17/48 & 560.4 & 3,917.3 & 2 (0.03\%) & 0 (0.00\%) \\
+\texttt{scattered8} & \texttt{freq\_uncapped} & 32 & \textbf{32.64} & 126.73 & 0/32 & 1,394.7 & 22,104.0 & 180 (4.39\%) & 21 (0.51\%) \\
+\texttt{scattered8} & \texttt{recency\_exp} & 32 & \textbf{46.58} & 153.30 & 2/32 & 3,294.8 & 22,545.2 & \textbf{1,546 (37.74\%)} & \textbf{210 (5.13\%)} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Session Deletion in Isolated \texttt{LoCoMo} Conversations}
+
+Across 10 isolated conversations (40 unique session pairs, 34 non-contiguous; repeated under two policies for 80 trials, 68 non-contiguous), membership assigns a QA read event to every session in \texttt{ev\_sessions} (e.g., \texttt{conv-26} session~1 removes positions $[0,1,2,3,27,77,86,90,115]$, retaining $t{=}4$ in session~2). Source conversation turns remain searchable; this test measures read-history metadata repair only. Under \texttt{recency\_exp}, P50 latencies were 4.07\,ms (full), 3.98\,ms (suffix), 4.09\,ms (scan), and 12.95\,ms (indexed), with 34/40 state errors, 75/1,996 set diffs, and 4 hit flips. Under \texttt{freq\_cap\_h1}, P50 latencies were 3.51, 3.59, 3.56, and 7.51\,ms, with 37/40 state errors, 159/1,996 set diffs, and 13 hit flips. Sequential gaps are within 0.02--0.05\,ms and too small for a strong ordering.
+
+\subsection{Routing Comparison and Mixed Workload Costs}
+\label{sec:routing}
+
+We evaluated routing offline using paired timings from the 1,560 disk observations (1,280 main, 200 disk scaling, 80 \texttt{LoCoMo}; excluding 200 in-memory scaling rows). Entire seeds and conversations were assigned to training (980) or held-out evaluation (580). Routing estimates exclude dispatcher overhead. The original hybrid selects indexed repair for span $\ge 128$ (using history length on \texttt{LoCoMo}) under \texttt{freq\_cap\_h1} ($m{\le}8$) or \texttt{freq\_cap\_h7} ($m{=}1$), and scans otherwise. We also evaluated an exploratory, post-hoc \textbf{policy-only baseline} that sums scan and indexed times per policy on training rows only and uses that single choice on evaluation rows (indexed for both capped policies; scan for uncapped and recency).
+
+\begin{table}[t]
+\centering
+\caption{Offline held-out routing comparison ($n{=}580$ disk requests; reproducible via \texttt{systems/readundo\_router\_audit.py}).}
+\label{tab:routing}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Rule & Indexed & Total ms & P50 ms & P95 ms \\
+\midrule
+Always scan & 0 & 8,128.67 & 9.54 & 38.57 \\
+Always index & 580 & 8,651.24 & 4.23 & 95.14 \\
+Original hybrid & 257 & 5,975.01 & 5.30 & 31.55 \\
+Policy-only (exploratory) & 500 & \textbf{5,303.57} & \textbf{4.21} & \textbf{31.54} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The policy-only baseline reduced aggregate latency by 11.24\% relative to the hybrid with essentially identical P95, differing on 243 requests and picking the faster path on 204. Per held-out source (scan / indexed / hybrid / policy-only totals in ms): \texttt{main} ($n{=}448$) 5,883.33 / 7,510.51 / 4,955.82 / 4,305.71; \texttt{scale} ($n{=}100$) 2,114.80 / 796.07 / 862.78 / 796.07; \texttt{LoCoMo} ($n{=}32$) 130.54 / 344.66 / 156.42 / 201.79. Because evaluation spans three held-out generated seeds and four conversations, this difference is descriptive.
+
+Separately, a live mid-repair fallback (\texttt{seek\_budget=1,500}, charging both discarded heap work and fallback scan, 0 mismatches, $T{=}2,048$ \texttt{scattered8}, $n{=}8$/policy) yielded median 10.41 vs.\ 10.05 indexed / 17.40 scan (\texttt{freq\_cap\_h1}, 2/8 fell back), 31.50 vs.\ 128.50 / 24.53 (\texttt{freq\_uncapped}, 8/8), and 44.79 vs.\ 131.67 / 33.54 (\texttt{recency\_exp}, 8/8). Its role is capping expensive jumps when the wrong path is chosen.
+
+Table~\ref{tab:mixed} reports \textbf{mixed workload costs} comparing separate scan-only (\texttt{no\_idx}) and indexed (\texttt{jump\_idx}) SQLite files under identical streams (\texttt{freq\_cap\_h1}, 4 cycles at $T{=}2,048$, 3 cycles at $T{=}8,192$). At $T{=}8,192$, median deletion times were 14.88--34.38\,ms without indexes versus 2.83--6.35\,ms with indexes (ratios 5.15$\times$, 6.72$\times$, 10.29$\times$, 5.41$\times$). No total-time crossover was observed; at $W{=}20$ the total elapsed difference was 2.04\,ms.
+
+\begin{table}[t]
+\centering
+\caption{Mixed workload costs at $T{=}8,192$ (\texttt{freq\_cap\_h1}, 3 cycles/cell).}
+\label{tab:mixed}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$W$ & \texttt{no\_idx} del & \texttt{idx} del & Ratio & Total diff & \texttt{idx}/\texttt{no\_idx} KiB \\
+\midrule
+20 & 14.88\,ms & 2.89\,ms & 5.15$\times$ & +2.04\,ms & 2,972 / 284 \\
+100 & 19.03\,ms & 2.83\,ms & 6.72$\times$ & +44.93\,ms & 3,040 / 292 \\
+250 & 33.14\,ms & 3.22\,ms & 10.29$\times$ & +182.93\,ms & 3,196 / 304 \\
+500 & 34.38\,ms & 6.35\,ms & 5.41$\times$ & +627.96\,ms & 3,456 / 328 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Separate Pipeline Stages, File Checks, and Downstream Behavior}
+
+On 2,679 dense 384-d API docs, separate stage medians were: query embedding 15.161\,ms (GPU) / 24.356\,ms (CPU); top-32 retrieval 0.118\,ms (\texttt{FAISS IndexFlatIP}), 0.130\,ms (\texttt{NumPy}), 6.022\,ms (\texttt{sqlite-vec}); and 500-read SQLite commit 0.647 vs.\ 0.810\,ms (\texttt{h=1}), 0.728 vs.\ 1.039\,ms (\texttt{uncapped}). Settled footprint (50 tenants $\times$ 500 reads, binary KiB) was 28.48 vs.\ 211.84\,KiB/tenant (\texttt{h=1}, 7.44$\times$), 293.68 (\texttt{uncapped}), and 297.52 (\texttt{recency}).
+
+All 48/48 injected pre-commit failures rolled back. Four reader threads executed 12,927 reader operations (two separate \texttt{SELECT}s without \texttt{BEGIN}) during 25 indexed deletions with 0 SQLite errors (P50 1.03\,ms, P95 1.38\,ms, writer P50 60.35\,ms). Separately, 117/117 explicit \texttt{BEGIN} single-snapshot checks verified exact \texttt{SUM(log) == doc\_state} (0 errors, P50 83.43\,ms). After \texttt{PRAGMA wal\_checkpoint(TRUNCATE)} returning \texttt{(0,0,0)}, a deleted canary marker remained once in the DB file under \texttt{secure\_delete=OFF} and was absent from inspected DB and WAL files under \texttt{ON} (0 residual \texttt{log}/\texttt{watch}/\texttt{winners} rows). Per SQLite documentation~\citep{sqlite_secure_delete}, this checks one marker in those files only and does not establish physical erasure across shadow storage, backups, snapshots, or derived caches.
+
+On 12 selected displaced dense API queries (9 hit flips), \texttt{Qwen2.5-1.5B-Instruct} changed 9/12 outputs, 3 abstentions, and 6 target-API mentions (0/6 controls). In a separate three-family Kaggle dual-T4 study (432 generations; \texttt{Qwen2.5-7B}, \texttt{Mistral-7B-v0.3}, \texttt{Phi-3.5-mini} [3.8B]; 0/12 controls on all three), outputs differed on 7/15, 8/15, and 11/15 selected capped \texttt{LoCoMo} pairs and 0/32, 2/32, and 2/32 random pairs (one question, \texttt{conv8 q28}, overlaps both cohorts). String diffs reflect behavioral divergence, not necessarily factual errors.
+
+\section{Limitations and Deployment Implications}
+
+Maintaining a dependency index and choosing a repair path per deletion are separate operational decisions. Sequential replay suffices on short conversational histories; indexing reduces individual deletion latency on long, capped histories at higher storage and write cost; and a simple policy-level rule outperformed a span-based router on held-out totals. Findings reflect one SQLite implementation on Windows NTFS with frozen top-32 candidate lists, proxy relevance labels, dependent repeated probes, retained operational replay metadata, and unremoved conversational source turns.
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\section*{Generative AI Disclosure}
+We used OpenAI ChatGPT to help develop the research questions, algorithm and proof drafts, experimental designs, SQLite pilot, analysis scripts, figures or interactive materials, and manuscript text. [Name each additional tool and describe its actual role in the implementation, experiments, analysis, literature search, and writing.] [State which checks the authors themselves performed and how they verified the results.]
+
+\end{document}
