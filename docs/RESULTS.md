@@ -776,7 +776,7 @@ Greedy decoding (`do_sample=False, max_new_tokens=64`), conditional on genuinely
 | `locomo_c0` | `100.0%` / **`50.0%`** (`32/64`) / `1.62` / `15` | `62.0%` / **`42.2%`** (`27/64`) / `1.84` / `16` | `32.8%` (`21/64`) / `11.00` / `113` |
 | `locomo_c7` | `100.0%` / **`43.8%`** (`28/64`) / `1.36` / `9` | `57.9%` / **`32.8%`** (`21/64`) / `1.22` / `17` | `23.4%` (`15/64`) / `9.12` / `147` |
 
-*(Counterintuitive finding: ordinary deletion changes are **more frequent** under capped policies [`31.2%-50.0%`] than uncapped [`7.8%-32.8%`] because documents remain competitively close inside `[0, C]`, while cascades stay much shorter [`mean_chg = 0.72-1.84`, `max = 7-28` vs `113-231`].)*
+*(Counterintuitive finding on these **short histories**, `T=121-258`: ordinary deletion changes are **more frequent** under capped policies [`31.2%-50.0%`] than uncapped [`7.8%-32.8%`], while cascades stay much shorter [`mean_chg = 0.72-1.84`, `max = 7-28` vs `113-231`]. At **`T=10,000`** [Section 4 below], capped sensitivity drops to **`1.41%-5.26%`** of reads as most documents saturate. The causal explanation for the higher short-history frequency remains a hypothesis requiring controlled verification.)*
 
 ### 3. Quality-Preserving Capped Identical-State Swaps (`10` Isolated `LoCoMo` Conversations + `SciFact`/`NFCorpus`)
 
@@ -800,4 +800,38 @@ Greedy decoding (`do_sample=False, max_new_tokens=64`), conditional on genuinely
 | `nfcorpus` (`0.10`, `h=1`) | `575` (`0.06`) | `286` (`3,633`) | **`166` (`1.66%`)** | **`0.695`** / `2.232` (**`3.21x`**) | **`337`** / `1,063` (**`3.15x`**) | `417.7` / **`75.6`** |
 | `nfcorpus` (`0.02`, `h=7`) | `4,745` (`0.47`) | `939` (`101,724`) | **`526` (`5.26%`)** | **`0.273`** / `2.397` (**`8.78x`**) | **`986`** / `1,103` (**`1.12x`**) | `464.7` / **`96.2`** |
 
-*(Reference `CapIndex.append` re-sorts the Python dict on every call, explaining the higher build time; with precomputed top-2k tuples it scales independently of $T$ in storage for fixed $N, h$.)*
+*(Reference `CapIndex.append` re-sorts the Python dict on every call, so its build overhead requires roughly **`173,000-231,000` lookups** to break even against `RawRows` at `T=10,000`. Do not claim overall speed superiority from the dict-sorting prototype; see Phase 11's fair precomputed-row benchmark below.)*
+
+---
+
+## Priority 19 (Phase 11): Fair Precomputed `CapIndex` Benchmark & Multi-Family 7B Kaggle LLM Evaluation
+
+### 1. Fair `CapIndex` vs `RawRows` vs `Forward` (`T=10,000, k=4`, Identical Precomputed Top-$2k$ Tuple Rows, `0` Mismatches)
+
+Eliminates the dict re-sorting overhead of the reference prototype (`src/bench_cap_index_fair.py` -> `results/phase11_cap_index_fair.json`). All three algorithms pass `10,000/10,000` exact first-change agreement per row (`40,000` total omissions checked).
+
+| Dataset (`w`, `h`) | `M` (`M/T`) | Visits (Bound) | Sensitive Omits | Build ms (`Cap` / `Raw` / `Fwd`) | Lookup us (`Cap` / `Raw`) | Peak KiB (`Cap` / `Raw` / `Fwd`) | Break-Even vs `RawRows` |
+|---|---:|---:|---:|---|---|---|---:|
+| `scifact` (`0.10`, `h=1`) | `638` (`0.06`) | `248` (`5,183`) | `141` (`1.41%`) | `17.1` / `12.2` / `27.1` | **`0.130`** / `1.177` (**`9.05x`**) | **`482`** / `1,096` / `5,096` | **`4,709` lookups** |
+| `scifact` (`0.02`, `h=7`) | `5,270` (`0.53`) | `722` (`145,124`) | `407` (`4.07%`) | `20.1` / `12.5` / `27.2` | **`0.139`** / `1.236` (**`8.89x`**) | `1,149` / `1,122` / `5,034` | **`6,937` lookups** |
+| `nfcorpus` (`0.10`, `h=1`) | `575` (`0.06`) | `286` (`3,633`) | `166` (`1.66%`) | `18.4` / `12.3` / `27.0` | **`0.138`** / `1.147` (**`8.31x`**) | **`368`** / `1,085` / `5,077` | **`6,036` lookups** |
+| `nfcorpus` (`0.02`, `h=7`) | `4,745` (`0.47`) | `939` (`101,724`) | `526` (`5.26%`) | `20.2` / `12.2` / `27.3` | **`0.142`** / `1.251` (**`8.81x`**) | **`1,015`** / `1,132` / `4,969` | **`7,178` lookups** |
+
+*(Removing dict re-sorting cuts break-even vs `RawRows` by `~32x-36x`, from `173k-231k` down to **`4,709-7,178` lookups**; `CapIndexPrecomputed` beats `Forward` immediately on build time, lookup, and peak RAM — up to **`13.8x` smaller** at `h=1`.)*
+
+### 2. Multi-Family 7B Kaggle LLM Evaluation (`ashmitchatterjee/readundo-phase-11-multi-family-llm-eval` -> `results/phase11_llm_out/phase11_llm_out/phase11_llm_summary.json`)
+
+Evaluated three ungated model families on Kaggle dual-T4 (`fp16`, greedy `do_sample=False`, explicit EOS stop tokens `<|im_end|>`, `<|end|>`, `<|eot_id|>`, counterbalanced `A/B` display order) across four strictly labeled cohorts (`72` paired queries = `144` generations/model):
+
+| Model Family | `capped_quality_preserving` (`n=15`) (`diffs` / `abs` / `f1 A->B`) | `phase9_gold_13` (`n=13`) (`diffs` / `abs` / `f1 A->B`) | `unfiltered_random_capped` (`n=32`, `2` ctx diffs) (`diffs` / `abs`) | `identical_control` (`n=12`) (`diffs` / `abs`) |
+|---|---|---|---|---|
+| `Qwen/Qwen2.5-7B-Instruct` | **`7/15` (`46.7%`)** / `2` / `0.142 -> 0.107` | `2/13` / **`2`** / `0.000 -> 0.063` | `0/32` / `0` | **`0/12` / `0`** |
+| `mistralai/Mistral-7B-Instruct-v0.3` | **`8/15` (`53.3%`)** / `1` / `0.158 -> 0.160` | **`10/13` (`76.9%`)** / `1` / `0.060 -> 0.114` | `2/32` / **`1`** | **`0/12` / `0`** |
+| `microsoft/Phi-3.5-mini-instruct` | **`11/15` (`73.3%`)** / `1` / `0.150 -> 0.149` | **`9/13` (`69.2%`)** / `1` / `0.062 -> 0.052` | `2/32` / `0` | **`0/12` / `0`** |
+
+- **Control check:** `identical_context_control` returned **`0 / 12` diffs and `0 / 12` abstention flips across all `3/3` model families**.
+- **Consensus on quality-preserving capped `LoCoMo` (`c1`, `n=15`):** `5/15` unanimous `3/3`-family answer diffs (`9/15` `>=2/3`-family diffs); `exact_gold_match` flips were `0/15` across all three families (reflecting short LoCoMo reference phrasing vs 1-2 sentence generations), while real abstention flips fired across all 3 families (`conv1 q17`, `conv3 q135` on `qwen2.5-7b`; `conv8 q28` on `mistral-7b-v0.3`; `conv8 q92` on `phi-3.5-mini`).
+- **Two `2/3`-family abstention flips in `phase9_gold_13` (`c2`, `n=13`):**
+  - `B_locomo_m015_interleaved q649` (`"What fantasy movies does Tim like?"`, gold `"Lord of the Rings, Harry Potter, and Star Wars."`, `hit 0 -> 1`): both `qwen2.5-7b` (`f1: 0.00 -> 0.25`) and `mistral-7b-v0.3` (`f1: 0.08 -> 0.27`) flipped from **`"Insufficient evidence."`** to **`"Tim likes Star Wars..."`**.
+  - `B_nfcorpus_m015_shuffle0 q306` (`hit 1 -> 0`): both `qwen2.5-7b` and `phi-3.5-mini` flipped from naming specific carcinogens/flavonoids to abstaining.
+- **Unfiltered random capped deletion (`c3`, `n=32`):** Only **`2/32` (`6.25%`)** had differing contexts; **`mistral-7b-v0.3`** flipped **`c3_locomo_c8_q28`** from **`"Insufficient evidence."`** to **`"Sam writes affirmations or motivational messages..."`**, and `phi-3.5-mini` altered wording on both differing contexts (`0/32` diffs on `qwen2.5-7b`).

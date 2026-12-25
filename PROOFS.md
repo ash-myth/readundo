@@ -373,7 +373,7 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 
 **Theorem 15 (Saturation Bound & `CapIndex`).** *Write $W_t$ for the original winners, $c_t$ for pre-event raw counts, $D_t = \{i \in W_t : c_t(i) < h\}$, and $M = \sum_t |D_t| = \sum_i \min(c_{\mathrm{final}}(i), h) \le \min(Tk, Nh)$.*
 1. *If $D_d = \emptyset$, deleting event $d$ leaves every subsequent ranking and winner set identical (at event $d+1$, every $i \in W_d$ has $c_{d+1}(i) - 1 \ge h$, so its bonus stays $f(h)$; induction preserves all later winners). Thus at most $M$ omissions can ever cause a winner-set change (uniform probability $\le \min(1, M/T)$), and the order $h(N - k)$ is tight.*
-2. *`CapIndex` (`src/cap_index.py`) posts each event $d$ only to documents $w \in D_d$ (sharing one `frozenset` $D_d$), scans $w$'s postings at event $t$ only when $1 \le c_t(w) \le h$ and decrementing $w$ drops it below the leading original loser, and reranks using the original top-$2k$ shortlist. Because $|D_d| \le k$, whenever $|W_t \cap D_d| \ge 1$, at least one item in the top-$k$ losers is untouched and retains rank $\ge 2k$, so top-$2k$ suffices to detect the exact first change. Total posting visits satisfy $\le Nh(h+1)/2$, storage is **$O(N + M) = O(N + \min(Tk, Nh))$ words** (bounded independently of $T$ for fixed $N, h$), expected work is $O(Tk + Nkh^2)$ with precomputed top-$2k$ rows, and lookup is expected $O(1)$.*
+2. *`CapIndex` (`src/cap_index.py`) posts each event $d$ only to documents $w \in D_d$ (sharing one `frozenset` $D_d$), scans $w$'s postings at event $t$ only when $1 \le c_t(w) \le h$ and decrementing $w$ drops it below the leading original loser, and reranks using the original top-$2k$ shortlist. Because $|W_t \cup L_t| = 2k$ and $|D_d| \le k$, at least $2k - |D_d| \ge k$ candidates inside the original top-$2k$ are **unaffected** by omitting $d$; any candidate outside the original top-$2k$ cannot outrank any unaffected candidate and therefore remains behind at least $k$ unaffected candidates, so it can never enter the top-$k$. Total posting visits satisfy $\le Nh(h+1)/2$, storage is **$O(N + M) = O(N + \min(Tk, Nh))$ words** (bounded independently of $T$ for fixed $N, h$), expected work is $O(Tk + Nkh^2)$ with precomputed top-$2k$ rows, and lookup is expected $O(1)$.*
 
 **Theorem 16 (Matching $\Omega(N \log T)$-Bit Lower Bound for Fixed Saturation Threshold).** *For $m \ge 2$, $L \ge m$, $h \ge 1$, $N = 2m + 2$, $T = m + hL$, $k = 2$, and strictly increasing bonus steps $f(j) = 0.04\ln(1+j)/\ln(1+h)$ capped at $h$, there exist $(L!/(L-m)!)^h$ unit-cosine histories sharing identical final counts and query multisets whose exact single-omission first-change answers decode the entire assignment. Hence any deterministic exact system without post-preprocessing trace access requires at least $h\log_2(L!/(L-m)!)$ bits; for fixed $h$ and $L = \Theta(T/h)$, this is $\Omega(N\log T)$ bits, matching `CapIndex`'s $O(N)$ word storage ($\Theta(\log T)$-bit words) on this family.*
 
@@ -530,3 +530,12 @@ Assume a nondecreasing bonus $f(c)$ that reaches a permanent plateau $f(c) = f(h
 | Real-embedding Phase 10 protocol (curves, prevalence, isolated swaps, `CapIndex` `T=10k`) | `src/eval_phase10_capped.py` | `4` curves + `12` prev + `36` swap cells + `4` `CapIndex` | 0 |
 
 *(Preserved captures: `results/phase10_astra_*.txt`. Real-embedding outputs: `results/phase10_capped_results.json`.)*
+
+### Phase 11 Addendum: Fair `CapIndex` Benchmark & Multi-Family 7B Kaggle LLM Evaluation
+
+| Result | Script | Checks | Mismatches |
+|---|---|---:|---:|
+| Fair precomputed `CapIndexPrecomputed` vs `RawRows` & `Forward` (`T=10,000, k=4`) | `src/bench_cap_index_fair.py` | 40,000 omissions (`4` configs) | 0 |
+| 3-family 7B Kaggle LLM eval (`4` cohorts, `72` pairs x `3` models) | `kaggle/readundo_phase11_llm_eval/run_phase11_llm.py` | `432` generations (`0/12` ctrl diffs x `3`) | 0 |
+
+*(Outputs: `results/phase11_cap_index_fair.json`, `results/phase11_llm_out/phase11_llm_out/phase11_llm_summary.json`.)*

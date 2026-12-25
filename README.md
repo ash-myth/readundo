@@ -56,7 +56,9 @@ Totals verified by script (core Phase 1 suite, unchanged): **`55,068`** exact-al
 
 *Phase 9 addendum (Phase 8 review, Theorem 12 correction, downstream unseen-query cascades, strict per-conversation `LoCoMo` isolation & local LLM check; `src/check_phase8_bound.py`, `src/test_phase8_audit.py`, `src/eval_phase9_downstream.py`):* **`734,832`** finite transitions (`99,120` equality cases growing by `2`) + sharp `1,980` witness, **`9`** real identical-state witnesses replayed end-to-end (up to `495/495` changed reads & `1,502/1,502` unseen-query flips; `13` gold `Hit@k` flips: `7` gains + `6` losses, missed by the `36`-query LLM sample), **`10/10`** strictly isolated `LoCoMo` conversations positive (`376` witnesses at `k=4`, `37/39` unseen flips in `conv=7`), and **`5/36`** answer diffs (`2` abstention flips) on `Qwen2.5-1.5B-Instruct` unseen displaced queries.
 
-*Phase 10 addendum (bounded frequency bonuses `CapIndex`, quality certificate & matching $\Omega(N\log T)$-bit bound; `src/check_cap_*.py`, `src/capped_swap.py`, `src/eval_phase10_capped.py`):* **`41,472`** exhaustive + **`13,997`** random `CapIndex` checks + **`12`** tightness + **`1,172`** decoded schedules + **`17,496`** bounded-perturbation certificates + `T=100,000` capped `98%` Hit@2 demos + real-embedding protocol (`31.2%-50.0%` unfiltered deletion prevalence under `C=0.04`; `10/10` isolated `LoCoMo` convs positive at `h=1`, `4/10` with unseen flips preserving `Hit@4`; `CapIndex` `3.2x-9.9x` faster lookup & up to `3.15x` lower RAM at `T=10,000`, `0` mismatches).
+*Phase 10 addendum (bounded frequency bonuses `CapIndex`, quality certificate & matching $\Omega(N\log T)$-bit bound; `src/check_cap_*.py`, `src/capped_swap.py`, `src/eval_phase10_capped.py`):* **`41,472`** exhaustive + **`13,997`** random `CapIndex` checks + **`12`** tightness + **`1,172`** decoded schedules + **`17,496`** bounded-perturbation certificates + `T=100,000` capped `98%` Hit@2 demos + real-embedding protocol (`31.2%-50.0%` unfiltered deletion prevalence on short `T=121-258` histories vs **`1.41%-5.26%` at `T=10,000`**; `10/10` isolated `LoCoMo` convs positive at `h=1`, `4/10` with unseen flips preserving `Hit@4`; dict-sorting `CapIndex` prototype has faster lookups [`3.2x-9.9x`] but requires `~173k-231k` lookups to break even on build time vs `RawRows`, `0` mismatches).
+
+*Phase 11 addendum (fair precomputed `CapIndex` & 3-family 7B Kaggle LLM eval; `src/bench_cap_index_fair.py`, `src/build_phase11_kaggle_bundle.py`, `kaggle/readundo_phase11_llm_eval/run_phase11_llm.py`):* **`40,000`** omissions exact (`4,709-7,178` lookup break-even vs `RawRows`; up to `13.8x` smaller RAM than `Forward`); `Qwen2.5-7B`, `Mistral-7B-v0.3`, `Phi-3.5-mini` on `4` cohorts (`0/12` identical-context control diffs on all `3/3`; **`7/15, 8/15, 11/15`** answer diffs on quality-preserving capped `LoCoMo` displaced queries with `1-2` abstention flips/model; **`2/3`-family abstention flips** on `phase9_gold_13` `q649` and `q306`; **`2/32`** unfiltered random capped context diffs causing `1` abstention flip on `Mistral-7B`).
 
 ## Headline Findings
 
@@ -156,7 +158,9 @@ readundo/
 │   ├── check_cap_index.py                 # 41,472 exh + 13,997 rand + 12 tightness checks
 │   ├── check_cap_positions.py             # 1,172 Theorem 16 decoded schedules
 │   ├── check_cap_quality.py               # 17,496 bounded-perturbation checks
-│   └── eval_phase10_capped.py             # Real-embedding Phase 10 capped protocol
+│   ├── eval_phase10_capped.py             # Real-embedding Phase 10 capped protocol
+│   ├── bench_cap_index_fair.py            # Fair precomputed-row CapIndex vs RawRows/Fwd
+│   └── build_phase11_kaggle_bundle.py     # Builds 4-cohort Phase 11 Kaggle LLM bundle
 │   ├── eval_multi_read.py                 # Multi-read conversation deletion (v1)
 │   ├── eval_multi_read_v2.py              # Expanded multi-read + hybrid crossover (v2)
 │   ├── eval_sequential_deletions.py       # Sequential live deletions (full re-index baseline)
@@ -215,6 +219,8 @@ python src/check_cap_positions.py
 python src/check_cap_quality.py
 python src/capped_swap.py
 python src/eval_phase10_capped.py
+python src/bench_cap_index_fair.py
+python src/build_phase11_kaggle_bundle.py
 python src/eval_real_embeddings.py
 python src/bench_scale_and_cost.py
 python src/bench_real_vectordb.py
