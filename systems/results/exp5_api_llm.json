@@ -1,0 +1,411 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "device": "cuda",
+  "n_selected": 12,
+  "n_hit_flips_in_selected": 9,
+  "n_controls": 6,
+  "control_diffs": 0,
+  "answer_diffs": 9,
+  "abstention_flips": 3,
+  "target_mention_flips": 6,
+  "rows": [
+    {
+      "qid": 1910,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "contig8",
+      "query": "Solve a dictionary learning matrix factorization problem online.",
+      "target_api": "sklearn/decomposition/_dict_learning.py#dict_learning_online",
+      "exact_hit": false,
+      "oracle_hit": true,
+      "order": "exact_first",
+      "ans_exact": "The best matching function or class based on the provided information is:\n\n```python\nsklearn.decomposition._dict_learning.DictionaryLearning\n```\n\nExplanation: The `sklearn.decomposition._dict_learning.DictionaryLearning` class is designed to solve the dictionary learning problem, which involves finding a set of atoms (dictionaries) and",
+      "ans_oracle": "The best matching function for solving a dictionary learning matrix factorization problem online among the provided APIs is:\n\n```python\ndict_learning_online (sklearn.decomposition._dict_learning)\n```\n\nExplanation: The `dict_learning_online` function from sklearn.decomposition._dict_learning is designed to solve the problem of finding the best dictionary",
+      "diff": true,
+      "abs_flip": false,
+      "target_mention_exact": false,
+      "target_mention_oracle": true,
+      "target_mention_flip": true,
+      "exact_top4_names": [
+        "sklearn/utils/extmath.py#randomized_svd",
+        "sklearn/linear_model/_stochastic_gradient.py#SGDClassifier",
+        "scipy/linalg/_procrustes.py#orthogonal_procrustes",
+        "sklearn/decomposition/_dict_learning.py#dict_learning"
+      ],
+      "oracle_top4_names": [
+        "sklearn/utils/extmath.py#randomized_svd",
+        "scipy/linalg/_procrustes.py#orthogonal_procrustes",
+        "sklearn/decomposition/_dict_learning.py#dict_learning",
+        "sklearn/decomposition/_dict_learning.py#dict_learning_online"
+      ]
+    },
+    {
+      "qid": 530,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "contig8",
+      "query": "Hermite series whose graph is a straight line.",
+      "target_api": "numpy/polynomial/hermite.py#hermline",
+      "exact_hit": false,
+      "oracle_hit": true,
+      "order": "oracle_first",
+      "ans_exact": "Insufficient evidence.",
+      "ans_oracle": "The best matching function based on the request is:\n\nhermline\n\nExplanation: The \"hermline\" function directly corresponds to the requirement of creating a Hermite series that represents a straight line. It takes two parameters, 'off' and 'scl', which define the slope and intercept of the line respectively,",
+      "diff": true,
+      "abs_flip": true,
+      "target_mention_exact": false,
+      "target_mention_oracle": true,
+      "target_mention_flip": true,
+      "exact_top4_names": [
+        "numpy/polynomial/hermite.py#hermmulx",
+        "numpy/polynomial/hermite.py#herm2poly",
+        "numpy/polynomial/hermite_e.py#hermefromroots",
+        "numpy/polynomial/hermite.py#hermfromroots"
+      ],
+      "oracle_top4_names": [
+        "numpy/polynomial/hermite.py#hermmulx",
+        "numpy/polynomial/hermite_e.py#hermefromroots",
+        "numpy/polynomial/hermite.py#hermfromroots",
+        "numpy/polynomial/hermite.py#hermline"
+      ]
+    },
+    {
+      "qid": 1761,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "contig8",
+      "query": "Calculate the T-test for the means of *two independent* samples of scores.",
+      "target_api": "scipy/stats/_stats_py.py#ttest_ind",
+      "exact_hit": true,
+      "oracle_hit": false,
+      "order": "exact_first",
+      "ans_exact": "ttest_ind_from_stats (scipy.stats._stats_py)",
+      "ans_oracle": "ttest_ind_from_stats",
+      "diff": true,
+      "abs_flip": false,
+      "target_mention_exact": true,
+      "target_mention_oracle": true,
+      "target_mention_flip": false,
+      "exact_top4_names": [
+        "scipy/stats/_stats_py.py#ttest_ind_from_stats",
+        "scipy/stats/_stats_py.py#ttest_ind",
+        "scipy/stats/_mstats_basic.py#ttest_ind",
+        "scipy/stats/_morestats.py#median_test"
+      ],
+      "oracle_top4_names": [
+        "scipy/stats/_stats_py.py#ttest_ind_from_stats",
+        "scipy/stats/_mstats_basic.py#ttest_ind",
+        "scipy/stats/_morestats.py#median_test",
+        "scipy/stats/_resampling.py#permutation_test"
+      ]
+    },
+    {
+      "qid": 1849,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "contig8",
+      "query": "Sparse inverse covariance estimation with an l1-penalized estimator.",
+      "target_api": "sklearn/covariance/_graph_lasso.py#GraphicalLasso",
+      "exact_hit": false,
+      "oracle_hit": true,
+      "order": "oracle_first",
+      "ans_exact": "The best matching function for sparse inverse covariance estimation with an l1-penalized estimator is:\n\n```python\nfrom sklearn.covariance import GraphLassoCV\n\n# Example usage\nX = ... # your data here\nclf = GraphLassoCV()\nclf.fit(X)\n```\n\nExplanation: The `GraphL",
+      "ans_oracle": "The best matching function for sparse inverse covariance estimation with an l1-penalized estimator is `GraphicalLasso` from the sklearn library. This function estimates the precision matrix using a graph-structured l1-penalty, making it suitable for sparse inverse covariance estimation.",
+      "diff": true,
+      "abs_flip": false,
+      "target_mention_exact": false,
+      "target_mention_oracle": true,
+      "target_mention_flip": true,
+      "exact_top4_names": [
+        "sklearn/covariance/_graph_lasso.py#graphical_lasso_path",
+        "sklearn/random_projection.py#SparseRandomProjection",
+        "sklearn/covariance/_robust_covariance.py#MinCovDet",
+        "sklearn/covariance/_robust_covariance.py#select_candidates"
+      ],
+      "oracle_top4_names": [
+        "sklearn/covariance/_graph_lasso.py#graphical_lasso_path",
+        "sklearn/covariance/_robust_covariance.py#MinCovDet",
+        "sklearn/covariance/_robust_covariance.py#select_candidates",
+        "sklearn/covariance/_graph_lasso.py#GraphicalLasso"
+      ]
+    },
+    {
+      "qid": 1825,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "contig8",
+      "query": "Linkage agglomerative clustering based on a Feature matrix.",
+      "target_api": "sklearn/cluster/_agglomerative.py#linkage_tree",
+      "exact_hit": true,
+      "oracle_hit": false,
+      "order": "exact_first",
+      "ans_exact": "The best match for your request among the provided APIs is:\n\n[4] linkage_tree (sklearn.cluster._agglomerative)\n\nThis API provides linkage agglomerative clustering based on a feature matrix, which aligns with your requirement for hierarchical clustering using the single linkage algorithm.",
+      "ans_oracle": "Insufficient evidence.",
+      "diff": true,
+      "abs_flip": true,
+      "target_mention_exact": true,
+      "target_mention_oracle": false,
+      "target_mention_flip": true,
+      "exact_top4_names": [
+        "scipy/cluster/hierarchy.py#cut_tree",
+        "scipy/cluster/hierarchy.py#fclusterdata",
+        "scipy/cluster/hierarchy.py#leaves_list",
+        "sklearn/cluster/_agglomerative.py#linkage_tree"
+      ],
+      "oracle_top4_names": [
+        "scipy/cluster/hierarchy.py#cut_tree",
+        "scipy/cluster/hierarchy.py#fclusterdata",
+        "sklearn/cluster/_spectral.py#spectral_clustering",
+        "scipy/cluster/hierarchy.py#leaves_list"
+      ]
+    },
+    {
+      "qid": 1295,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "contig8",
+      "query": "Based on input (integer) arrays `a`, determine a suitable index data type that can hold the data in the arrays.",
+      "target_api": "scipy/sparse/_sputils.py#get_index_dtype",
+      "exact_hit": false,
+      "oracle_hit": true,
+      "order": "oracle_first",
+      "ans_exact": "index (numpy._core.strings)",
+      "ans_oracle": "get_index_dtype",
+      "diff": true,
+      "abs_flip": false,
+      "target_mention_exact": false,
+      "target_mention_oracle": true,
+      "target_mention_flip": true,
+      "exact_top4_names": [
+        "numpy/lib/_function_base_impl.py#asarray_chkfinite",
+        "numpy/_core/fromnumeric.py#searchsorted",
+        "scipy/linalg/_basic.py#solve",
+        "numpy/_core/strings.py#index"
+      ],
+      "oracle_top4_names": [
+        "numpy/lib/_function_base_impl.py#asarray_chkfinite",
+        "numpy/_core/fromnumeric.py#searchsorted",
+        "scipy/linalg/_basic.py#solve",
+        "scipy/sparse/_sputils.py#get_index_dtype"
+      ]
+    },
+    {
+      "qid": 299,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "scattered8",
+      "query": "Find the sum of two polynomials.",
+      "target_api": "numpy/lib/_polynomial_impl.py#polyadd",
+      "exact_hit": false,
+      "oracle_hit": true,
+      "order": "exact_first",
+      "ans_exact": "polyadd",
+      "ans_oracle": "polyadd (numpy.polynomial.polynomial)",
+      "diff": true,
+      "abs_flip": false,
+      "target_mention_exact": true,
+      "target_mention_oracle": true,
+      "target_mention_flip": false,
+      "exact_top4_names": [
+        "numpy/polynomial/polynomial.py#polyadd",
+        "numpy/lib/_polynomial_impl.py#polysub",
+        "numpy/polynomial/polynomial.py#polymul",
+        "numpy/polynomial/polynomial.py#polyroots"
+      ],
+      "oracle_top4_names": [
+        "numpy/polynomial/polynomial.py#polyadd",
+        "numpy/lib/_polynomial_impl.py#polysub",
+        "numpy/polynomial/polynomial.py#polymul",
+        "numpy/lib/_polynomial_impl.py#polyadd"
+      ]
+    },
+    {
+      "qid": 1977,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "scattered8",
+      "query": "Kernel which is composed of a set of other kernels.",
+      "target_api": "sklearn/gaussian_process/kernels.py#CompoundKernel",
+      "exact_hit": false,
+      "oracle_hit": true,
+      "order": "oracle_first",
+      "ans_exact": "Insufficient evidence.",
+      "ans_oracle": "CompoundKernel (sklearn.gaussian_process.kernels)",
+      "diff": true,
+      "abs_flip": true,
+      "target_mention_exact": false,
+      "target_mention_oracle": true,
+      "target_mention_flip": true,
+      "exact_top4_names": [
+        "sklearn/metrics/pairwise.py#laplacian_kernel",
+        "sklearn/metrics/pairwise.py#pairwise_kernels",
+        "sklearn/metrics/pairwise.py#rbf_kernel",
+        "sklearn/metrics/pairwise.py#linear_kernel"
+      ],
+      "oracle_top4_names": [
+        "sklearn/metrics/pairwise.py#laplacian_kernel",
+        "sklearn/metrics/pairwise.py#pairwise_kernels",
+        "sklearn/metrics/pairwise.py#linear_kernel",
+        "sklearn/gaussian_process/kernels.py#CompoundKernel"
+      ]
+    },
+    {
+      "qid": 2204,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "scattered8",
+      "query": "Reduce dimensionality through Gaussian random projection.",
+      "target_api": "sklearn/random_projection.py#GaussianRandomProjection",
+      "exact_hit": false,
+      "oracle_hit": true,
+      "order": "exact_first",
+      "ans_exact": "SparseRandomProjection (sklearn.random_projection)",
+      "ans_oracle": "SparseRandomProjection (sklearn.random_projection)",
+      "diff": false,
+      "abs_flip": false,
+      "target_mention_exact": false,
+      "target_mention_oracle": false,
+      "target_mention_flip": false,
+      "exact_top4_names": [
+        "sklearn/exceptions.py#DataDimensionalityWarning",
+        "sklearn/neural_network/_rbm.py#BernoulliRBM",
+        "sklearn/random_projection.py#SparseRandomProjection",
+        "sklearn/utils/extmath.py#randomized_range_finder"
+      ],
+      "oracle_top4_names": [
+        "sklearn/exceptions.py#DataDimensionalityWarning",
+        "sklearn/neural_network/_rbm.py#BernoulliRBM",
+        "sklearn/random_projection.py#SparseRandomProjection",
+        "sklearn/random_projection.py#GaussianRandomProjection"
+      ]
+    },
+    {
+      "qid": 157,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "single",
+      "query": "Get the names and default values of a function's arguments.",
+      "target_api": "numpy/_utils/_inspect.py#getargspec",
+      "exact_hit": true,
+      "oracle_hit": true,
+      "order": "oracle_first",
+      "ans_exact": "getargspec",
+      "ans_oracle": "getargspec",
+      "diff": false,
+      "abs_flip": false,
+      "target_mention_exact": true,
+      "target_mention_oracle": true,
+      "target_mention_flip": false,
+      "exact_top4_names": [
+        "numpy/_utils/_inspect.py#formatargspec",
+        "numpy/_utils/_inspect.py#formatargvalues",
+        "numpy/_utils/_inspect.py#getargspec",
+        "numpy/_utils/_inspect.py#isfunction"
+      ],
+      "oracle_top4_names": [
+        "numpy/_utils/_inspect.py#formatargspec",
+        "numpy/_utils/_inspect.py#formatargvalues",
+        "numpy/_utils/_inspect.py#getargspec",
+        "numpy/lib/introspect.py#opt_func_info"
+      ]
+    },
+    {
+      "qid": 78,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "single",
+      "query": "Return an array of zeros with the same shape and type as a given array.",
+      "target_api": "numpy/_core/numeric.py#zeros_like",
+      "exact_hit": false,
+      "oracle_hit": false,
+      "order": "exact_first",
+      "ans_exact": "empty_like",
+      "ans_oracle": "The best matching function for returning an array of zeros with the same shape and type as a given array is:\n\nempty_like (numpy._core.multiarray)\n\nThis function returns a new array with the same shape and type as the input array, but initialized with zeros. It directly fulfills the requirement without needing any additional parameters",
+      "diff": true,
+      "abs_flip": false,
+      "target_mention_exact": false,
+      "target_mention_oracle": false,
+      "target_mention_flip": false,
+      "exact_top4_names": [
+        "numpy/_core/multiarray.py#empty_like",
+        "numpy/_core/numeric.py#argwhere",
+        "numpy/_core/fromnumeric.py#shape",
+        "numpy/_core/numeric.py#full_like"
+      ],
+      "oracle_top4_names": [
+        "numpy/_core/multiarray.py#empty_like",
+        "numpy/_core/numeric.py#argwhere",
+        "numpy/_core/numeric.py#full_like",
+        "scipy/linalg/_special_matrices.py#block_diag"
+      ]
+    },
+    {
+      "qid": 1848,
+      "policy": "freq_cap_h1",
+      "T": 256,
+      "style": "uniform",
+      "del_kind": "single",
+      "query": "Find the maximum alpha for which there are some non-zeros off-diagonal.",
+      "target_api": "sklearn/covariance/_graph_lasso.py#alpha_max",
+      "exact_hit": false,
+      "oracle_hit": false,
+      "order": "oracle_first",
+      "ans_exact": "Insufficient evidence.",
+      "ans_oracle": "Insufficient evidence.",
+      "diff": false,
+      "abs_flip": false,
+      "target_mention_exact": false,
+      "target_mention_oracle": false,
+      "target_mention_flip": false,
+      "exact_top4_names": [
+        "numpy/linalg/_linalg.py#diagonal",
+        "scipy/linalg/_basic.py#pinvh",
+        "scipy/linalg/_basic.py#lstsq",
+        "scipy/_lib/cobyqa/subsolvers/optim.py#constrained_tangential_byrd_omojokun"
+      ],
+      "oracle_top4_names": [
+        "numpy/linalg/_linalg.py#diagonal",
+        "scipy/linalg/_basic.py#lstsq",
+        "scipy/_lib/cobyqa/subsolvers/optim.py#constrained_tangential_byrd_omojokun",
+        "scipy/sparse/linalg/_dsolve/linsolve.py#spbandwidth"
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "qid": 1910,
+      "diff": false
+    },
+    {
+      "qid": 530,
+      "diff": false
+    },
+    {
+      "qid": 1761,
+      "diff": false
+    },
+    {
+      "qid": 1849,
+      "diff": false
+    },
+    {
+      "qid": 1825,
+      "diff": false
+    },
+    {
+      "qid": 1295,
+      "diff": false
+    }
+  ]
+}

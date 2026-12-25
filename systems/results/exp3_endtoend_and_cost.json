@@ -1,0 +1,169 @@
+{
+  "n_docs": 2679,
+  "dim": 384,
+  "n_tenants": 50,
+  "t_per_tenant": 500,
+  "embedding_ms": {
+    "cuda": {
+      "n": 50,
+      "p50": 15.1606,
+      "p95": 18.8336,
+      "p99": 19.4552,
+      "mean": 15.4462
+    },
+    "cpu": {
+      "n": 50,
+      "p50": 24.3557,
+      "p95": 29.3475,
+      "p99": 36.9681,
+      "mean": 24.846
+    }
+  },
+  "ann_top32_ms": {
+    "faiss_flat_ip": {
+      "n": 100,
+      "p50": 0.1182,
+      "p95": 0.157,
+      "p99": 0.209,
+      "mean": 0.1243
+    },
+    "numpy_brute": {
+      "n": 100,
+      "p50": 0.1303,
+      "p95": 0.2427,
+      "p99": 0.3389,
+      "mean": 0.1626
+    },
+    "sqlite_vec": {
+      "n": 50,
+      "p50": 6.0219,
+      "p95": 6.5595,
+      "p99": 6.6699,
+      "mean": 5.8611
+    }
+  },
+  "search_commit_ms": {
+    "freq_cap_h1|no_idx": {
+      "n": 60,
+      "p50": 0.6465,
+      "p95": 1.0174,
+      "p99": 1.1019,
+      "mean": 0.6898
+    },
+    "freq_cap_h1|jump_idx": {
+      "n": 60,
+      "p50": 0.8098,
+      "p95": 1.2327,
+      "p99": 1.4881,
+      "mean": 0.8212
+    },
+    "freq_cap_h7|no_idx": {
+      "n": 60,
+      "p50": 0.6577,
+      "p95": 1.2607,
+      "p99": 1.4255,
+      "mean": 0.7148
+    },
+    "freq_cap_h7|jump_idx": {
+      "n": 60,
+      "p50": 0.9408,
+      "p95": 1.3315,
+      "p99": 1.4647,
+      "mean": 0.9605
+    },
+    "freq_uncapped|no_idx": {
+      "n": 60,
+      "p50": 0.7284,
+      "p95": 0.9679,
+      "p99": 1.1456,
+      "mean": 0.7636
+    },
+    "freq_uncapped|jump_idx": {
+      "n": 60,
+      "p50": 1.0388,
+      "p95": 1.5622,
+      "p99": 2.2254,
+      "mean": 1.0946
+    },
+    "recency_exp|no_idx": {
+      "n": 60,
+      "p50": 0.699,
+      "p95": 0.8767,
+      "p99": 1.0897,
+      "mean": 0.6992
+    },
+    "recency_exp|jump_idx": {
+      "n": 60,
+      "p50": 0.939,
+      "p95": 1.5624,
+      "p99": 2.2025,
+      "mean": 1.0202
+    }
+  },
+  "storage_footprint": {
+    "freq_cap_h1|no_idx": {
+      "db_bytes_total": 1458176,
+      "kb_per_tenant": 28.48,
+      "avg_viable_candidates": 20.15,
+      "avg_full_shortlist": 32.0,
+      "dense_blob_kb_per_tenant_at_2679": 10.46,
+      "dense_blob_kb_per_tenant_at_100k": 390.62
+    },
+    "freq_cap_h1|jump_idx": {
+      "db_bytes_total": 10846208,
+      "kb_per_tenant": 211.84,
+      "avg_viable_candidates": 20.15,
+      "avg_full_shortlist": 32.0,
+      "dense_blob_kb_per_tenant_at_2679": 10.46,
+      "dense_blob_kb_per_tenant_at_100k": 390.62
+    },
+    "freq_cap_h7|no_idx": {
+      "db_bytes_total": 1589248,
+      "kb_per_tenant": 31.04,
+      "avg_viable_candidates": 20.15,
+      "avg_full_shortlist": 32.0,
+      "dense_blob_kb_per_tenant_at_2679": 10.46,
+      "dense_blob_kb_per_tenant_at_100k": 390.62
+    },
+    "freq_cap_h7|jump_idx": {
+      "db_bytes_total": 10993664,
+      "kb_per_tenant": 214.72,
+      "avg_viable_candidates": 20.15,
+      "avg_full_shortlist": 32.0,
+      "dense_blob_kb_per_tenant_at_2679": 10.46,
+      "dense_blob_kb_per_tenant_at_100k": 390.62
+    },
+    "freq_uncapped|no_idx": {
+      "db_bytes_total": 1179648,
+      "kb_per_tenant": 23.04,
+      "avg_viable_candidates": 32.0,
+      "avg_full_shortlist": 32.0,
+      "dense_blob_kb_per_tenant_at_2679": 10.46,
+      "dense_blob_kb_per_tenant_at_100k": 390.62
+    },
+    "freq_uncapped|jump_idx": {
+      "db_bytes_total": 15036416,
+      "kb_per_tenant": 293.68,
+      "avg_viable_candidates": 32.0,
+      "avg_full_shortlist": 32.0,
+      "dense_blob_kb_per_tenant_at_2679": 10.46,
+      "dense_blob_kb_per_tenant_at_100k": 390.62
+    },
+    "recency_exp|no_idx": {
+      "db_bytes_total": 1355776,
+      "kb_per_tenant": 26.48,
+      "avg_viable_candidates": 32.0,
+      "avg_full_shortlist": 32.0,
+      "dense_blob_kb_per_tenant_at_2679": 10.46,
+      "dense_blob_kb_per_tenant_at_100k": 390.62
+    },
+    "recency_exp|jump_idx": {
+      "db_bytes_total": 15233024,
+      "kb_per_tenant": 297.52,
+      "avg_viable_candidates": 32.0,
+      "avg_full_shortlist": 32.0,
+      "dense_blob_kb_per_tenant_at_2679": 10.46,
+      "dense_blob_kb_per_tenant_at_100k": 390.62
+    }
+  }
+}

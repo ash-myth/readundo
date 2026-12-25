@@ -1,0 +1,1706 @@
+[
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "single",
+    "seed": 1001,
+    "step": 6,
+    "qid": 157,
+    "query": "Get the names and default values of a function's arguments.",
+    "target_id": 157,
+    "target_api": "numpy/_utils/_inspect.py#getargspec",
+    "exact_hit": true,
+    "oracle_hit": true,
+    "edits": 1,
+    "suffix": 208,
+    "jump_reranks": 2,
+    "jump_scanned": 3,
+    "exact_top4": [
+      {
+        "id": 159,
+        "api": "numpy/_utils/_inspect.py#formatargspec",
+        "is_target": false,
+        "doc": "The first four arguments are (args, varargs, varkw, defaults). The other four arguments are the corresponding optional formatting functions that are called to turn names and values into strings. The ninth argument is an optional function to format the sequence of arguments."
+      },
+      {
+        "id": 160,
+        "api": "numpy/_utils/_inspect.py#formatargvalues",
+        "is_target": false,
+        "doc": "The first four arguments are (args, varargs, varkw, locals). The next four arguments are the corresponding optional formatting functions that are called to turn names and values into strings. The ninth argument is an optional function to format the sequence of arguments."
+      },
+      {
+        "id": 157,
+        "api": "numpy/_utils/_inspect.py#getargspec",
+        "is_target": true,
+        "doc": "A tuple of four things is returned: (args, varargs, varkw, defaults). 'args' is a list of the argument names (it may contain nested lists). 'varargs' and 'varkw' are the names of the * and ** arguments or None. 'defaults' is an n-tuple of the default values of the last n arguments."
+      },
+      {
+        "id": 155,
+        "api": "numpy/_utils/_inspect.py#isfunction",
+        "is_target": false,
+        "doc": "Function objects provide these attributes: __doc__ documentation string __name__ name with which this function was defined func_code code object containing compiled function bytecode func_defaults tuple of any default values for arguments func_doc (same as __doc__) func_globals global namespace in which this function was defined func_name (same as __name__)"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 159,
+        "api": "numpy/_utils/_inspect.py#formatargspec",
+        "is_target": false,
+        "doc": "The first four arguments are (args, varargs, varkw, defaults). The other four arguments are the corresponding optional formatting functions that are called to turn names and values into strings. The ninth argument is an optional function to format the sequence of arguments."
+      },
+      {
+        "id": 160,
+        "api": "numpy/_utils/_inspect.py#formatargvalues",
+        "is_target": false,
+        "doc": "The first four arguments are (args, varargs, varkw, locals). The next four arguments are the corresponding optional formatting functions that are called to turn names and values into strings. The ninth argument is an optional function to format the sequence of arguments."
+      },
+      {
+        "id": 157,
+        "api": "numpy/_utils/_inspect.py#getargspec",
+        "is_target": true,
+        "doc": "A tuple of four things is returned: (args, varargs, varkw, defaults). 'args' is a list of the argument names (it may contain nested lists). 'varargs' and 'varkw' are the names of the * and ** arguments or None. 'defaults' is an n-tuple of the default values of the last n arguments."
+      },
+      {
+        "id": 372,
+        "api": "numpy/lib/introspect.py#opt_func_info",
+        "is_target": false,
+        "doc": "Parameters ---------- func_name : str (optional) Regular expression to filter by function name. signature : str (optional) Regular expression to filter by data type. Returns ------- dict A dictionary where keys are optimized function names and values are nested dictionaries indicating supported targets based on data types. Examples -------- Retrieve dispatch information for functions named 'add' or 'sub' and data types 'float64' or 'float32': >>> import numpy as np >>> dict = np.lib.introspect.opt_func_info( ... func_name=\"add|abs\", signature=\"float64|complex64\" ... ) >>> import json >>> print"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "single",
+    "seed": 1002,
+    "step": 0,
+    "qid": 78,
+    "query": "Return an array of zeros with the same shape and type as a given array.",
+    "target_id": 78,
+    "target_api": "numpy/_core/numeric.py#zeros_like",
+    "exact_hit": false,
+    "oracle_hit": false,
+    "edits": 3,
+    "suffix": 167,
+    "jump_reranks": 4,
+    "jump_scanned": 15,
+    "exact_top4": [
+      {
+        "id": 72,
+        "api": "numpy/_core/multiarray.py#empty_like",
+        "is_target": false,
+        "doc": "Return a new array with the same shape and type as a given array. Parameters ---------- prototype : array_like The shape and data-type of `prototype` define these same attributes of the returned array. dtype : data-type, optional Overrides the data type of the result. order : {'C', 'F', 'A', or 'K'}, optional Overrides the memory layout of the result. 'C' means C-order, 'F' means F-order, 'A' means 'F' if `prototype` is Fortran contiguous, 'C' otherwise. 'K' means match the layout of `prototype` as closely as possible. subok : bool, optional. If True, then the newly created array will use the "
+      },
+      {
+        "id": 85,
+        "api": "numpy/_core/numeric.py#argwhere",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input data. Returns ------- index_array : (N, a.ndim) ndarray Indices of elements that are non-zero. Indices are grouped by element. This array will have shape ``(N, a.ndim)`` where ``N`` is the number of non-zero items. See Also -------- where, nonzero Notes ----- ``np.argwhere(a)`` is almost the same as ``np.transpose(np.nonzero(a))``, but produces a result of the correct shape for a 0D array. The output of ``argwhere`` is not suitable for indexing arrays. For this purpose use ``nonzero(a)`` instead. Examples -------- >>> import numpy as np >>> x = np.ara"
+      },
+      {
+        "id": 49,
+        "api": "numpy/_core/fromnumeric.py#shape",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input array. Returns ------- shape : tuple of ints The elements of the shape tuple give the lengths of the corresponding array dimensions. See Also -------- len : ``len(a)`` is equivalent to ``np.shape(a)[0]`` for N-D arrays with ``N>=1``. ndarray.shape : Equivalent array method. Examples -------- >>> import numpy as np >>> np.shape(np.eye(3)) (3, 3) >>> np.shape([[1, 3]]) (1, 2) >>> np.shape([0]) (1,) >>> np.shape(0) () >>> a = np.array([(1, 2), (3, 4), (5, 6)], ... dtype=[('x', 'i4'), ('y', 'i4')]) >>> np.shape(a) (3,) >>> a.shape (3,)"
+      },
+      {
+        "id": 82,
+        "api": "numpy/_core/numeric.py#full_like",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like The shape and data-type of `a` define these same attributes of the returned array. fill_value : array_like Fill value. dtype : data-type, optional Overrides the data type of the result. order : {'C', 'F', 'A', or 'K'}, optional Overrides the memory layout of the result. 'C' means C-order, 'F' means F-order, 'A' means 'F' if `a` is Fortran contiguous, 'C' otherwise. 'K' means match the layout of `a` as closely as possible. subok : bool, optional. If True, then the newly created array will use the sub-class type of `a`, otherwise it will be a base-class array"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 72,
+        "api": "numpy/_core/multiarray.py#empty_like",
+        "is_target": false,
+        "doc": "Return a new array with the same shape and type as a given array. Parameters ---------- prototype : array_like The shape and data-type of `prototype` define these same attributes of the returned array. dtype : data-type, optional Overrides the data type of the result. order : {'C', 'F', 'A', or 'K'}, optional Overrides the memory layout of the result. 'C' means C-order, 'F' means F-order, 'A' means 'F' if `prototype` is Fortran contiguous, 'C' otherwise. 'K' means match the layout of `prototype` as closely as possible. subok : bool, optional. If True, then the newly created array will use the "
+      },
+      {
+        "id": 85,
+        "api": "numpy/_core/numeric.py#argwhere",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input data. Returns ------- index_array : (N, a.ndim) ndarray Indices of elements that are non-zero. Indices are grouped by element. This array will have shape ``(N, a.ndim)`` where ``N`` is the number of non-zero items. See Also -------- where, nonzero Notes ----- ``np.argwhere(a)`` is almost the same as ``np.transpose(np.nonzero(a))``, but produces a result of the correct shape for a 0D array. The output of ``argwhere`` is not suitable for indexing arrays. For this purpose use ``nonzero(a)`` instead. Examples -------- >>> import numpy as np >>> x = np.ara"
+      },
+      {
+        "id": 82,
+        "api": "numpy/_core/numeric.py#full_like",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like The shape and data-type of `a` define these same attributes of the returned array. fill_value : array_like Fill value. dtype : data-type, optional Overrides the data type of the result. order : {'C', 'F', 'A', or 'K'}, optional Overrides the memory layout of the result. 'C' means C-order, 'F' means F-order, 'A' means 'F' if `a` is Fortran contiguous, 'C' otherwise. 'K' means match the layout of `a` as closely as possible. subok : bool, optional. If True, then the newly created array will use the sub-class type of `a`, otherwise it will be a base-class array"
+      },
+      {
+        "id": 908,
+        "api": "scipy/linalg/_special_matrices.py#block_diag",
+        "is_target": false,
+        "doc": "Given the inputs `A`, `B` and `C`, the output will have these arrays arranged on the diagonal:: [[A, 0, 0], [0, B, 0], [0, 0, C]] Parameters ---------- A, B, C, ... : array_like, up to 2-D Input arrays. A 1-D array or array_like sequence of length `n` is treated as a 2-D array with shape ``(1,n)``. Returns ------- D : ndarray Array with `A`, `B`, `C`, ... on the diagonal. `D` has the same dtype as `A`. Notes ----- If all the input arrays are square, the output is known as a block diagonal matrix. Empty sequences (i.e., array-likes of zero size) will not be ignored. Noteworthy, both [] and [[]]"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "single",
+    "seed": 1003,
+    "step": 2,
+    "qid": 1848,
+    "query": "Find the maximum alpha for which there are some non-zeros off-diagonal.",
+    "target_id": 1848,
+    "target_api": "sklearn/covariance/_graph_lasso.py#alpha_max",
+    "exact_hit": false,
+    "oracle_hit": false,
+    "edits": 1,
+    "suffix": 112,
+    "jump_reranks": 1,
+    "jump_scanned": 3,
+    "exact_top4": [
+      {
+        "id": 409,
+        "api": "numpy/linalg/_linalg.py#diagonal",
+        "is_target": false,
+        "doc": "This function is Array API compatible, contrary to :py:func:`numpy.diagonal`, the matrix is assumed to be defined by the last two dimensions. Parameters ---------- x : (...,M,N) array_like Input array having shape (..., M, N) and whose innermost two dimensions form MxN matrices. offset : int, optional Offset specifying the off-diagonal relative to the main diagonal, where:: * offset = 0: the main diagonal. * offset > 0: off-diagonal above the main diagonal. * offset < 0: off-diagonal below the main diagonal. Returns ------- out : (...,min(N,M)) ndarray An array containing the diagonals and who"
+      },
+      {
+        "id": 858,
+        "api": "scipy/linalg/_basic.py#pinvh",
+        "is_target": false,
+        "doc": "Calculate a generalized inverse of a complex Hermitian/real symmetric matrix using its eigenvalue decomposition and including all eigenvalues with 'large' absolute value. Parameters ---------- a : (N, N) array_like Real symmetric or complex hermetian matrix to be pseudo-inverted atol : float, optional Absolute threshold term, default value is 0. .. versionadded:: 1.7.0 rtol : float, optional Relative threshold term, default value is ``N * eps`` where ``eps`` is the machine precision value of the datatype of ``a``. .. versionadded:: 1.7.0 lower : bool, optional Whether the pertinent array data "
+      },
+      {
+        "id": 857,
+        "api": "scipy/linalg/_basic.py#lstsq",
+        "is_target": false,
+        "doc": "Compute a vector x such that the 2-norm ``|b - A x|`` is minimized. Parameters ---------- a : (M, N) array_like Left-hand side array b : (M,) or (M, K) array_like Right hand side array cond : float, optional Cutoff for 'small' singular values; used to determine effective rank of a. Singular values smaller than ``cond * largest_singular_value`` are considered zero. overwrite_a : bool, optional Discard data in `a` (may enhance performance). Default is False. overwrite_b : bool, optional Discard data in `b` (may enhance performance). Default is False. check_finite : bool, optional Whether to chec"
+      },
+      {
+        "id": 639,
+        "api": "scipy/_lib/cobyqa/subsolvers/optim.py#constrained_tangential_byrd_omojokun",
+        "is_target": false,
+        "doc": "This function solves approximately .. math:: \\min_{s \\in \\mathbb{R}^n} \\quad g^{\\mathsf{T}} s + \\frac{1}{2} s^{\\mathsf{T}} H s \\quad \\text{s.t.} \\quad \\left\\{ \\begin{array}{l} l \\le s \\le u,\\\\ A_{\\scriptscriptstyle I} s \\le b_{\\scriptscriptstyle I},\\\\ A_{\\scriptscriptstyle E} s = 0,\\\\ \\lVert s \\rVert \\le \\Delta, \\end{array} \\right. using an active-set variation of the truncated conjugate gradient method. Parameters ---------- grad : `numpy.ndarray`, shape (n,) Gradient :math:`g` as shown above. hess_prod : callable Product of the Hessian matrix :math:`H` with any vector. ``hess_prod(s) -> `num"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 409,
+        "api": "numpy/linalg/_linalg.py#diagonal",
+        "is_target": false,
+        "doc": "This function is Array API compatible, contrary to :py:func:`numpy.diagonal`, the matrix is assumed to be defined by the last two dimensions. Parameters ---------- x : (...,M,N) array_like Input array having shape (..., M, N) and whose innermost two dimensions form MxN matrices. offset : int, optional Offset specifying the off-diagonal relative to the main diagonal, where:: * offset = 0: the main diagonal. * offset > 0: off-diagonal above the main diagonal. * offset < 0: off-diagonal below the main diagonal. Returns ------- out : (...,min(N,M)) ndarray An array containing the diagonals and who"
+      },
+      {
+        "id": 857,
+        "api": "scipy/linalg/_basic.py#lstsq",
+        "is_target": false,
+        "doc": "Compute a vector x such that the 2-norm ``|b - A x|`` is minimized. Parameters ---------- a : (M, N) array_like Left-hand side array b : (M,) or (M, K) array_like Right hand side array cond : float, optional Cutoff for 'small' singular values; used to determine effective rank of a. Singular values smaller than ``cond * largest_singular_value`` are considered zero. overwrite_a : bool, optional Discard data in `a` (may enhance performance). Default is False. overwrite_b : bool, optional Discard data in `b` (may enhance performance). Default is False. check_finite : bool, optional Whether to chec"
+      },
+      {
+        "id": 639,
+        "api": "scipy/_lib/cobyqa/subsolvers/optim.py#constrained_tangential_byrd_omojokun",
+        "is_target": false,
+        "doc": "This function solves approximately .. math:: \\min_{s \\in \\mathbb{R}^n} \\quad g^{\\mathsf{T}} s + \\frac{1}{2} s^{\\mathsf{T}} H s \\quad \\text{s.t.} \\quad \\left\\{ \\begin{array}{l} l \\le s \\le u,\\\\ A_{\\scriptscriptstyle I} s \\le b_{\\scriptscriptstyle I},\\\\ A_{\\scriptscriptstyle E} s = 0,\\\\ \\lVert s \\rVert \\le \\Delta, \\end{array} \\right. using an active-set variation of the truncated conjugate gradient method. Parameters ---------- grad : `numpy.ndarray`, shape (n,) Gradient :math:`g` as shown above. hess_prod : callable Product of the Hessian matrix :math:`H` with any vector. ``hess_prod(s) -> `num"
+      },
+      {
+        "id": 1307,
+        "api": "scipy/sparse/linalg/_dsolve/linsolve.py#spbandwidth",
+        "is_target": false,
+        "doc": "Computes the lower and upper limits on the bandwidth of the sparse 2D array ``A``. The result is summarized as a 2-tuple of positive integers ``(lo, hi)``. A zero denotes no sub/super diagonal entries on that side (tringular). The maximum value for ``lo``(``hi``) is one less than the number of rows(cols). Only the sparse structure is used here. Values are not checked for zeros. Parameters ---------- A : SciPy sparse array or matrix A sparse matrix preferrably in CSR or CSC format. Returns ------- below, above : 2-tuple of int The distance to the farthest non-zero diagonal below/above the main "
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "single",
+    "seed": 1003,
+    "step": 5,
+    "qid": 135,
+    "query": "Returns an array with the number of non-overlapping occurrences of substring ``sub`` in the range [``start``, ``end``).",
+    "target_id": 135,
+    "target_api": "numpy/_core/strings.py#count",
+    "exact_hit": true,
+    "oracle_hit": true,
+    "edits": 10,
+    "suffix": 251,
+    "jump_reranks": 12,
+    "jump_scanned": 19,
+    "exact_top4": [
+      {
+        "id": 135,
+        "api": "numpy/_core/strings.py#count",
+        "is_target": true,
+        "doc": "Parameters ---------- a : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype sub : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype The substring to search for. start, end : array_like, with any integer dtype The range to look in, interpreted as in slice notation. Returns ------- y : ndarray Output array of ints See Also -------- str.count Examples -------- >>> import numpy as np >>> c = np.array(['aAaAaA', ' aA ', 'abBABba']) >>> c array(['aAaAaA', ' aA ', 'abBABba'], dtype='<U7') >>> np.strings.count(c, 'A') array([3, 1, 1]) >>> np.strings.count(c, 'aA') array([3,"
+      },
+      {
+        "id": 134,
+        "api": "numpy/_core/strings.py#rindex",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array-like, with `np.bytes_` or `np.str_` dtype sub : array-like, with `np.bytes_` or `np.str_` dtype start, end : array-like, with any integer dtype, optional Returns ------- out : ndarray Output array of ints. See Also -------- rfind, str.rindex Examples -------- >>> a = np.array([\"Computer Science\"]) >>> np.strings.rindex(a, \"Science\", start=0, end=None) array([9])"
+      },
+      {
+        "id": 132,
+        "api": "numpy/_core/strings.py#rfind",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype sub : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype The substring to search for. start, end : array_like, with any integer dtype The range to look in, interpreted as in slice notation. Returns ------- y : ndarray Output array of ints See Also -------- str.rfind Examples -------- >>> import numpy as np >>> a = np.array([\"Computer Science\"]) >>> np.strings.rfind(a, \"Science\", start=0, end=None) array([9]) >>> np.strings.rfind(a, \"Science\", start=0, end=8) array([-1]) >>> b = np.array([\"Com"
+      },
+      {
+        "id": 131,
+        "api": "numpy/_core/strings.py#find",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like, with ``StringDType``, ``bytes_`` or ``str_`` dtype sub : array_like, with `np.bytes_` or `np.str_` dtype The substring to search for. start, end : array_like, with any integer dtype The range to look in, interpreted as in slice notation. Returns ------- y : ndarray Output array of ints See Also -------- str.find Examples -------- >>> import numpy as np >>> a = np.array([\"NumPy is a Python library\"]) >>> np.strings.find(a, \"Python\") array([11])"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 135,
+        "api": "numpy/_core/strings.py#count",
+        "is_target": true,
+        "doc": "Parameters ---------- a : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype sub : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype The substring to search for. start, end : array_like, with any integer dtype The range to look in, interpreted as in slice notation. Returns ------- y : ndarray Output array of ints See Also -------- str.count Examples -------- >>> import numpy as np >>> c = np.array(['aAaAaA', ' aA ', 'abBABba']) >>> c array(['aAaAaA', ' aA ', 'abBABba'], dtype='<U7') >>> np.strings.count(c, 'A') array([3, 1, 1]) >>> np.strings.count(c, 'aA') array([3,"
+      },
+      {
+        "id": 132,
+        "api": "numpy/_core/strings.py#rfind",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype sub : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype The substring to search for. start, end : array_like, with any integer dtype The range to look in, interpreted as in slice notation. Returns ------- y : ndarray Output array of ints See Also -------- str.rfind Examples -------- >>> import numpy as np >>> a = np.array([\"Computer Science\"]) >>> np.strings.rfind(a, \"Science\", start=0, end=None) array([9]) >>> np.strings.rfind(a, \"Science\", start=0, end=8) array([-1]) >>> b = np.array([\"Com"
+      },
+      {
+        "id": 131,
+        "api": "numpy/_core/strings.py#find",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like, with ``StringDType``, ``bytes_`` or ``str_`` dtype sub : array_like, with `np.bytes_` or `np.str_` dtype The substring to search for. start, end : array_like, with any integer dtype The range to look in, interpreted as in slice notation. Returns ------- y : ndarray Output array of ints See Also -------- str.find Examples -------- >>> import numpy as np >>> a = np.array([\"NumPy is a Python library\"]) >>> np.strings.find(a, \"Python\") array([11])"
+      },
+      {
+        "id": 137,
+        "api": "numpy/_core/strings.py#endswith",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype suffix : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype start, end : array_like, with any integer dtype With ``start``, test beginning at that position. With ``end``, stop comparing at that position. Returns ------- out : ndarray Output array of bools See Also -------- str.endswith Examples -------- >>> import numpy as np >>> s = np.array(['foo', 'bar']) >>> s array(['foo', 'bar'], dtype='<U3') >>> np.strings.endswith(s, 'ar') array([False, True]) >>> np.strings.endswith(s, 'a', start=1, "
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1001,
+    "step": 1,
+    "qid": 207,
+    "query": "Compute the N-dimensional discrete Fourier Transform for real input.",
+    "target_id": 207,
+    "target_api": "numpy/fft/_pocketfft.py#rfftn",
+    "exact_hit": true,
+    "oracle_hit": true,
+    "edits": 7,
+    "suffix": 123,
+    "jump_reranks": 16,
+    "jump_scanned": 51,
+    "exact_top4": [
+      {
+        "id": 207,
+        "api": "numpy/fft/_pocketfft.py#rfftn",
+        "is_target": true,
+        "doc": "This function computes the N-dimensional discrete Fourier Transform over any number of axes in an M-dimensional real array by means of the Fast Fourier Transform (FFT). By default, all axes are transformed, with the real transform performed over the last axis, while the remaining transforms are complex. Parameters ---------- a : array_like Input array, taken to be real. s : sequence of ints, optional Shape (length along each transformed axis) to use from the input. (``s[0]`` refers to axis 0, ``s[1]`` to axis 1, etc.). The final element of `s` corresponds to `n` for ``rfft(x, n)``, while for t"
+      },
+      {
+        "id": 205,
+        "api": "numpy/fft/_pocketfft.py#fft2",
+        "is_target": false,
+        "doc": "This function computes the *n*-dimensional discrete Fourier Transform over any axes in an *M*-dimensional array by means of the Fast Fourier Transform (FFT). By default, the transform is computed over the last two axes of the input array, i.e., a 2-dimensional FFT. Parameters ---------- a : array_like Input array, can be complex s : sequence of ints, optional Shape (length of each transformed axis) of the output (``s[0]`` refers to axis 0, ``s[1]`` to axis 1, etc.). This corresponds to ``n`` for ``fft(x, n)``. Along each axis, if the given shape is smaller than that of the input, the input is "
+      },
+      {
+        "id": 203,
+        "api": "numpy/fft/_pocketfft.py#fftn",
+        "is_target": false,
+        "doc": "This function computes the *N*-dimensional discrete Fourier Transform over any number of axes in an *M*-dimensional array by means of the Fast Fourier Transform (FFT). Parameters ---------- a : array_like Input array, can be complex. s : sequence of ints, optional Shape (length of each transformed axis) of the output (``s[0]`` refers to axis 0, ``s[1]`` to axis 1, etc.). This corresponds to ``n`` for ``fft(x, n)``. Along any axis, if the given shape is smaller than that of the input, the input is cropped. If it is larger, the input is padded with zeros. .. versionchanged:: 2.0 If it is ``-1``,"
+      },
+      {
+        "id": 704,
+        "api": "scipy/fft/_basic.py#rfftn",
+        "is_target": false,
+        "doc": "This function computes the N-D discrete Fourier Transform over any number of axes in an M-D real array by means of the Fast Fourier Transform (FFT). By default, all axes are transformed, with the real transform performed over the last axis, while the remaining transforms are complex. Parameters ---------- x : array_like Input array, taken to be real. s : sequence of ints, optional Shape (length along each transformed axis) to use from the input. (``s[0]`` refers to axis 0, ``s[1]`` to axis 1, etc.). The final element of `s` corresponds to `n` for ``rfft(x, n)``, while for the remaining axes, i"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 207,
+        "api": "numpy/fft/_pocketfft.py#rfftn",
+        "is_target": true,
+        "doc": "This function computes the N-dimensional discrete Fourier Transform over any number of axes in an M-dimensional real array by means of the Fast Fourier Transform (FFT). By default, all axes are transformed, with the real transform performed over the last axis, while the remaining transforms are complex. Parameters ---------- a : array_like Input array, taken to be real. s : sequence of ints, optional Shape (length along each transformed axis) to use from the input. (``s[0]`` refers to axis 0, ``s[1]`` to axis 1, etc.). The final element of `s` corresponds to `n` for ``rfft(x, n)``, while for t"
+      },
+      {
+        "id": 205,
+        "api": "numpy/fft/_pocketfft.py#fft2",
+        "is_target": false,
+        "doc": "This function computes the *n*-dimensional discrete Fourier Transform over any axes in an *M*-dimensional array by means of the Fast Fourier Transform (FFT). By default, the transform is computed over the last two axes of the input array, i.e., a 2-dimensional FFT. Parameters ---------- a : array_like Input array, can be complex s : sequence of ints, optional Shape (length of each transformed axis) of the output (``s[0]`` refers to axis 0, ``s[1]`` to axis 1, etc.). This corresponds to ``n`` for ``fft(x, n)``. Along each axis, if the given shape is smaller than that of the input, the input is "
+      },
+      {
+        "id": 203,
+        "api": "numpy/fft/_pocketfft.py#fftn",
+        "is_target": false,
+        "doc": "This function computes the *N*-dimensional discrete Fourier Transform over any number of axes in an *M*-dimensional array by means of the Fast Fourier Transform (FFT). Parameters ---------- a : array_like Input array, can be complex. s : sequence of ints, optional Shape (length of each transformed axis) of the output (``s[0]`` refers to axis 0, ``s[1]`` to axis 1, etc.). This corresponds to ``n`` for ``fft(x, n)``. Along any axis, if the given shape is smaller than that of the input, the input is cropped. If it is larger, the input is padded with zeros. .. versionchanged:: 2.0 If it is ``-1``,"
+      },
+      {
+        "id": 708,
+        "api": "scipy/fft/_basic.py#hfftn",
+        "is_target": false,
+        "doc": "This function computes the N-D discrete Fourier Transform for a Hermitian symmetric complex input over any number of axes in an M-D array by means of the Fast Fourier Transform (FFT). In other words, ``ihfftn(hfftn(x, s)) == x`` to within numerical accuracy. (``s`` here is ``x.shape`` with ``s[-1] = x.shape[-1] * 2 - 1``, this is necessary for the same reason ``x.shape`` would be necessary for `irfft`.) Parameters ---------- x : array_like Input array. s : sequence of ints, optional Shape (length of each transformed axis) of the output (``s[0]`` refers to axis 0, ``s[1]`` to axis 1, etc.). `s`"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1001,
+    "step": 2,
+    "qid": 1910,
+    "query": "Solve a dictionary learning matrix factorization problem online.",
+    "target_id": 1910,
+    "target_api": "sklearn/decomposition/_dict_learning.py#dict_learning_online",
+    "exact_hit": false,
+    "oracle_hit": true,
+    "edits": 12,
+    "suffix": 186,
+    "jump_reranks": 20,
+    "jump_scanned": 51,
+    "exact_top4": [
+      {
+        "id": 2274,
+        "api": "sklearn/utils/extmath.py#randomized_svd",
+        "is_target": false,
+        "doc": "This method solves the fixed-rank approximation problem described in [1]_ (problem (1.5), p5). Refer to :ref:`sphx_glr_auto_examples_applications_wikipedia_principal_eigenvector.py` for a typical example where the power iteration algorithm is used to rank web pages. This algorithm is also known to be used as a building block in Google's PageRank algorithm. Parameters ---------- M : {array-like, sparse matrix} of shape (n_samples, n_features) Matrix to decompose. n_components : int Number of singular values and vectors to extract. n_oversamples : int, default=10 Additional number of random vect"
+      },
+      {
+        "id": 2034,
+        "api": "sklearn/linear_model/_stochastic_gradient.py#SGDClassifier",
+        "is_target": false,
+        "doc": "This estimator implements regularized linear models with stochastic gradient descent (SGD) learning: the gradient of the loss is estimated each sample at a time and the model is updated along the way with a decreasing strength schedule (aka learning rate). SGD allows minibatch (online/out-of-core) learning via the `partial_fit` method. For best results using the default learning rate schedule, the data should have zero mean and unit variance. This implementation works with data represented as dense or sparse arrays of floating point values for the features. The model it fits can be controlled "
+      },
+      {
+        "id": 900,
+        "api": "scipy/linalg/_procrustes.py#orthogonal_procrustes",
+        "is_target": false,
+        "doc": "Given matrices `A` and `B` of the same shape, find an orthogonal (or unitary in the case of complex input) matrix `R` that most closely maps `A` to `B` using the algorithm given in [1]_. Parameters ---------- A : (M, N) array_like Matrix to be mapped. B : (M, N) array_like Target matrix. check_finite : bool, optional Whether to check that the input matrices contain only finite numbers. Disabling may give a performance gain, but may result in problems (crashes, non-termination) if the inputs do contain infinities or NaNs. Returns ------- R : (N, N) ndarray The matrix solution of the orthogonal "
+      },
+      {
+        "id": 1911,
+        "api": "sklearn/decomposition/_dict_learning.py#dict_learning",
+        "is_target": false,
+        "doc": "Finds the best dictionary and the corresponding sparse code for approximating the data matrix X by solving:: (U^*, V^*) = argmin 0.5 || X - U V ||_Fro^2 + alpha * || U ||_1,1 (U,V) with || V_k ||_2 = 1 for all 0 <= k < n_components where V is the dictionary and U is the sparse code. ||.||_Fro stands for the Frobenius norm and ||.||_1,1 stands for the entry-wise matrix norm which is the sum of the absolute values of all the entries in the matrix. Read more in the :ref:`User Guide <DictionaryLearning>`. Parameters ---------- X : array-like of shape (n_samples, n_features) Data matrix. n_componen"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 2274,
+        "api": "sklearn/utils/extmath.py#randomized_svd",
+        "is_target": false,
+        "doc": "This method solves the fixed-rank approximation problem described in [1]_ (problem (1.5), p5). Refer to :ref:`sphx_glr_auto_examples_applications_wikipedia_principal_eigenvector.py` for a typical example where the power iteration algorithm is used to rank web pages. This algorithm is also known to be used as a building block in Google's PageRank algorithm. Parameters ---------- M : {array-like, sparse matrix} of shape (n_samples, n_features) Matrix to decompose. n_components : int Number of singular values and vectors to extract. n_oversamples : int, default=10 Additional number of random vect"
+      },
+      {
+        "id": 900,
+        "api": "scipy/linalg/_procrustes.py#orthogonal_procrustes",
+        "is_target": false,
+        "doc": "Given matrices `A` and `B` of the same shape, find an orthogonal (or unitary in the case of complex input) matrix `R` that most closely maps `A` to `B` using the algorithm given in [1]_. Parameters ---------- A : (M, N) array_like Matrix to be mapped. B : (M, N) array_like Target matrix. check_finite : bool, optional Whether to check that the input matrices contain only finite numbers. Disabling may give a performance gain, but may result in problems (crashes, non-termination) if the inputs do contain infinities or NaNs. Returns ------- R : (N, N) ndarray The matrix solution of the orthogonal "
+      },
+      {
+        "id": 1911,
+        "api": "sklearn/decomposition/_dict_learning.py#dict_learning",
+        "is_target": false,
+        "doc": "Finds the best dictionary and the corresponding sparse code for approximating the data matrix X by solving:: (U^*, V^*) = argmin 0.5 || X - U V ||_Fro^2 + alpha * || U ||_1,1 (U,V) with || V_k ||_2 = 1 for all 0 <= k < n_components where V is the dictionary and U is the sparse code. ||.||_Fro stands for the Frobenius norm and ||.||_1,1 stands for the entry-wise matrix norm which is the sum of the absolute values of all the entries in the matrix. Read more in the :ref:`User Guide <DictionaryLearning>`. Parameters ---------- X : array-like of shape (n_samples, n_features) Data matrix. n_componen"
+      },
+      {
+        "id": 1910,
+        "api": "sklearn/decomposition/_dict_learning.py#dict_learning_online",
+        "is_target": true,
+        "doc": "Finds the best dictionary and the corresponding sparse code for approximating the data matrix X by solving:: (U^*, V^*) = argmin 0.5 || X - U V ||_Fro^2 + alpha * || U ||_1,1 (U,V) with || V_k ||_2 = 1 for all 0 <= k < n_components where V is the dictionary and U is the sparse code. ||.||_Fro stands for the Frobenius norm and ||.||_1,1 stands for the entry-wise matrix norm which is the sum of the absolute values of all the entries in the matrix. This is accomplished by repeatedly iterating over mini-batches by slicing the input data. Read more in the :ref:`User Guide <DictionaryLearning>`. Par"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1001,
+    "step": 3,
+    "qid": 2311,
+    "query": "Validate scalar parameters type and value.",
+    "target_id": 2311,
+    "target_api": "sklearn/utils/validation.py#check_scalar",
+    "exact_hit": true,
+    "oracle_hit": true,
+    "edits": 5,
+    "suffix": 50,
+    "jump_reranks": 7,
+    "jump_scanned": 25,
+    "exact_top4": [
+      {
+        "id": 2311,
+        "api": "sklearn/utils/validation.py#check_scalar",
+        "is_target": true,
+        "doc": "Parameters ---------- x : object The scalar parameter to validate. name : str The name of the parameter to be printed in error messages. target_type : type or tuple Acceptable data types for the parameter. min_val : float or int, default=None The minimum valid value the parameter can take. If None (default) it is implied that the parameter does not have a lower bound. max_val : float or int, default=None The maximum valid value the parameter can take. If None (default) it is implied that the parameter does not have an upper bound. include_boundaries : {\"left\", \"right\", \"both\", \"neither\"}, defa"
+      },
+      {
+        "id": 2677,
+        "api": "pandas/util/_validators.py#validate_fillna_kwargs",
+        "is_target": false,
+        "doc": "This checks that exactly one of 'value' and 'method' is specified. If 'method' is specified, this validates that it's a valid method. Parameters ---------- value, method : object The 'value' and 'method' keyword arguments for 'fillna'. validate_scalar_dict_value : bool, default True Whether to validate that 'value' is a scalar or dict. Specifically, validate that it is not a list or tuple. Returns ------- value, method : object"
+      },
+      {
+        "id": 98,
+        "api": "numpy/_core/numeric.py#isscalar",
+        "is_target": false,
+        "doc": "Parameters ---------- element : any Input argument, can be of any type and shape. Returns ------- val : bool True if `element` is a scalar type, False if it is not. See Also -------- ndim : Get the number of dimensions of an array Notes ----- If you need a stricter way to identify a *numerical* scalar, use ``isinstance(x, numbers.Number)``, as that returns ``False`` for most non-numerical elements such as strings. In most cases ``np.ndim(x) == 0`` should be used instead of this function, as that will also return true for 0d arrays. This is how numpy overloads functions in the style of the ``dx"
+      },
+      {
+        "id": 2451,
+        "api": "pandas/core/dtypes/missing.py#notna",
+        "is_target": false,
+        "doc": "This function takes a scalar or array-like object and indicates whether values are valid (not missing, which is ``NaN`` in numeric arrays, ``None`` or ``NaN`` in object arrays, ``NaT`` in datetimelike). Parameters ---------- obj : array-like or object value Object to check for *not* null or *non*-missing values. Returns ------- bool or array-like of bool For scalar input, returns a scalar boolean. For array input, returns an array of boolean indicating whether each corresponding element is valid. See Also -------- isna : Boolean inverse of pandas.notna. Series.notna : Detect valid values in a "
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 2311,
+        "api": "sklearn/utils/validation.py#check_scalar",
+        "is_target": true,
+        "doc": "Parameters ---------- x : object The scalar parameter to validate. name : str The name of the parameter to be printed in error messages. target_type : type or tuple Acceptable data types for the parameter. min_val : float or int, default=None The minimum valid value the parameter can take. If None (default) it is implied that the parameter does not have a lower bound. max_val : float or int, default=None The maximum valid value the parameter can take. If None (default) it is implied that the parameter does not have an upper bound. include_boundaries : {\"left\", \"right\", \"both\", \"neither\"}, defa"
+      },
+      {
+        "id": 2677,
+        "api": "pandas/util/_validators.py#validate_fillna_kwargs",
+        "is_target": false,
+        "doc": "This checks that exactly one of 'value' and 'method' is specified. If 'method' is specified, this validates that it's a valid method. Parameters ---------- value, method : object The 'value' and 'method' keyword arguments for 'fillna'. validate_scalar_dict_value : bool, default True Whether to validate that 'value' is a scalar or dict. Specifically, validate that it is not a list or tuple. Returns ------- value, method : object"
+      },
+      {
+        "id": 2451,
+        "api": "pandas/core/dtypes/missing.py#notna",
+        "is_target": false,
+        "doc": "This function takes a scalar or array-like object and indicates whether values are valid (not missing, which is ``NaN`` in numeric arrays, ``None`` or ``NaN`` in object arrays, ``NaT`` in datetimelike). Parameters ---------- obj : array-like or object value Object to check for *not* null or *non*-missing values. Returns ------- bool or array-like of bool For scalar input, returns a scalar boolean. For array input, returns an array of boolean indicating whether each corresponding element is valid. See Also -------- isna : Boolean inverse of pandas.notna. Series.notna : Detect valid values in a "
+      },
+      {
+        "id": 2425,
+        "api": "pandas/core/dtypes/common.py#is_numeric_v_string_like",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array-like, scalar The first object to check. b : array-like, scalar The second object to check. Returns ------- boolean Whether we return a comparing a string-like object to a numeric array. Examples -------- >>> is_numeric_v_string_like(np.array([1]), \"foo\") True >>> is_numeric_v_string_like(np.array([1, 2]), np.array([\"foo\"])) True >>> is_numeric_v_string_like(np.array([\"foo\"]), np.array([1, 2])) True >>> is_numeric_v_string_like(np.array([1]), np.array([2])) False >>> is_numeric_v_string_like(np.array([\"foo\"]), np.array([\"foo\"])) False"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1001,
+    "step": 7,
+    "qid": 530,
+    "query": "Hermite series whose graph is a straight line.",
+    "target_id": 530,
+    "target_api": "numpy/polynomial/hermite.py#hermline",
+    "exact_hit": false,
+    "oracle_hit": true,
+    "edits": 9,
+    "suffix": 109,
+    "jump_reranks": 16,
+    "jump_scanned": 41,
+    "exact_top4": [
+      {
+        "id": 534,
+        "api": "numpy/polynomial/hermite.py#hermmulx",
+        "is_target": false,
+        "doc": "Multiply the Hermite series `c` by x, where x is the independent variable. Parameters ---------- c : array_like 1-D array of Hermite series coefficients ordered from low to high. Returns ------- out : ndarray Array representing the result of the multiplication. See Also -------- hermadd, hermsub, hermmul, hermdiv, hermpow Notes ----- The multiplication uses the recursion relationship for Hermite polynomials in the form .. math:: xP_i(x) = (P_{i + 1}(x)/2 + i*P_{i - 1}(x)) Examples -------- >>> from numpy.polynomial.hermite import hermmulx >>> hermmulx([1, 2, 3]) array([2. , 6.5, 1. , 1.5])"
+      },
+      {
+        "id": 529,
+        "api": "numpy/polynomial/hermite.py#herm2poly",
+        "is_target": false,
+        "doc": "Convert an array representing the coefficients of a Hermite series, ordered from lowest degree to highest, to an array of the coefficients of the equivalent polynomial (relative to the \"standard\" basis) ordered from lowest to highest degree. Parameters ---------- c : array_like 1-D array containing the Hermite series coefficients, ordered from lowest order term to highest. Returns ------- pol : ndarray 1-D array containing the coefficients of the equivalent polynomial (relative to the \"standard\" basis) ordered from lowest order term to highest. See Also -------- poly2herm Notes ----- The easy "
+      },
+      {
+        "id": 546,
+        "api": "numpy/polynomial/hermite_e.py#hermefromroots",
+        "is_target": false,
+        "doc": "The function returns the coefficients of the polynomial .. math:: p(x) = (x - r_0) * (x - r_1) * ... * (x - r_n), in HermiteE form, where the :math:`r_n` are the roots specified in `roots`. If a zero has multiplicity n, then it must appear in `roots` n times. For instance, if 2 is a root of multiplicity three and 3 is a root of multiplicity 2, then `roots` looks something like [2, 2, 2, 3, 3]. The roots can appear in any order. If the returned coefficients are `c`, then .. math:: p(x) = c_0 + c_1 * He_1(x) + ... + c_n * He_n(x) The coefficient of the last term is not generally 1 for monic poly"
+      },
+      {
+        "id": 531,
+        "api": "numpy/polynomial/hermite.py#hermfromroots",
+        "is_target": false,
+        "doc": "The function returns the coefficients of the polynomial .. math:: p(x) = (x - r_0) * (x - r_1) * ... * (x - r_n), in Hermite form, where the :math:`r_n` are the roots specified in `roots`. If a zero has multiplicity n, then it must appear in `roots` n times. For instance, if 2 is a root of multiplicity three and 3 is a root of multiplicity 2, then `roots` looks something like [2, 2, 2, 3, 3]. The roots can appear in any order. If the returned coefficients are `c`, then .. math:: p(x) = c_0 + c_1 * H_1(x) + ... + c_n * H_n(x) The coefficient of the last term is not generally 1 for monic polynom"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 534,
+        "api": "numpy/polynomial/hermite.py#hermmulx",
+        "is_target": false,
+        "doc": "Multiply the Hermite series `c` by x, where x is the independent variable. Parameters ---------- c : array_like 1-D array of Hermite series coefficients ordered from low to high. Returns ------- out : ndarray Array representing the result of the multiplication. See Also -------- hermadd, hermsub, hermmul, hermdiv, hermpow Notes ----- The multiplication uses the recursion relationship for Hermite polynomials in the form .. math:: xP_i(x) = (P_{i + 1}(x)/2 + i*P_{i - 1}(x)) Examples -------- >>> from numpy.polynomial.hermite import hermmulx >>> hermmulx([1, 2, 3]) array([2. , 6.5, 1. , 1.5])"
+      },
+      {
+        "id": 546,
+        "api": "numpy/polynomial/hermite_e.py#hermefromroots",
+        "is_target": false,
+        "doc": "The function returns the coefficients of the polynomial .. math:: p(x) = (x - r_0) * (x - r_1) * ... * (x - r_n), in HermiteE form, where the :math:`r_n` are the roots specified in `roots`. If a zero has multiplicity n, then it must appear in `roots` n times. For instance, if 2 is a root of multiplicity three and 3 is a root of multiplicity 2, then `roots` looks something like [2, 2, 2, 3, 3]. The roots can appear in any order. If the returned coefficients are `c`, then .. math:: p(x) = c_0 + c_1 * He_1(x) + ... + c_n * He_n(x) The coefficient of the last term is not generally 1 for monic poly"
+      },
+      {
+        "id": 531,
+        "api": "numpy/polynomial/hermite.py#hermfromroots",
+        "is_target": false,
+        "doc": "The function returns the coefficients of the polynomial .. math:: p(x) = (x - r_0) * (x - r_1) * ... * (x - r_n), in Hermite form, where the :math:`r_n` are the roots specified in `roots`. If a zero has multiplicity n, then it must appear in `roots` n times. For instance, if 2 is a root of multiplicity three and 3 is a root of multiplicity 2, then `roots` looks something like [2, 2, 2, 3, 3]. The roots can appear in any order. If the returned coefficients are `c`, then .. math:: p(x) = c_0 + c_1 * H_1(x) + ... + c_n * H_n(x) The coefficient of the last term is not generally 1 for monic polynom"
+      },
+      {
+        "id": 530,
+        "api": "numpy/polynomial/hermite.py#hermline",
+        "is_target": true,
+        "doc": "Parameters ---------- off, scl : scalars The specified line is given by ``off + scl*x``. Returns ------- y : ndarray This module's representation of the Hermite series for ``off + scl*x``. See Also -------- numpy.polynomial.polynomial.polyline numpy.polynomial.chebyshev.chebline numpy.polynomial.legendre.legline numpy.polynomial.laguerre.lagline numpy.polynomial.hermite_e.hermeline Examples -------- >>> from numpy.polynomial.hermite import hermline, hermval >>> hermval(0,hermline(3, 2)) 3.0 >>> hermval(1,hermline(3, 2)) 5.0"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1002,
+    "step": 1,
+    "qid": 1761,
+    "query": "Calculate the T-test for the means of *two independent* samples of scores.",
+    "target_id": 1761,
+    "target_api": "scipy/stats/_stats_py.py#ttest_ind",
+    "exact_hit": true,
+    "oracle_hit": false,
+    "edits": 4,
+    "suffix": 110,
+    "jump_reranks": 8,
+    "jump_scanned": 35,
+    "exact_top4": [
+      {
+        "id": 1760,
+        "api": "scipy/stats/_stats_py.py#ttest_ind_from_stats",
+        "is_target": false,
+        "doc": "This is a test for the null hypothesis that two independent samples have identical average (expected) values. Parameters ---------- mean1 : array_like The mean(s) of sample 1. std1 : array_like The corrected sample standard deviation of sample 1 (i.e. ``ddof=1``). nobs1 : array_like The number(s) of observations of sample 1. mean2 : array_like The mean(s) of sample 2. std2 : array_like The corrected sample standard deviation of sample 2 (i.e. ``ddof=1``). nobs2 : array_like The number(s) of observations of sample 2. equal_var : bool, optional If True (default), perform a standard independent 2"
+      },
+      {
+        "id": 1761,
+        "api": "scipy/stats/_stats_py.py#ttest_ind",
+        "is_target": true,
+        "doc": "This is a test for the null hypothesis that 2 independent samples have identical average (expected) values. This test assumes that the populations have identical variances by default. Parameters ---------- a, b : array_like The arrays must have the same shape, except in the dimension corresponding to `axis` (the first, by default). axis : int or None, optional Axis along which to compute test. If None, compute over the whole arrays, `a`, and `b`. equal_var : bool, optional If True (default), perform a standard independent 2 sample test that assumes equal population variances [1]_. If False, pe"
+      },
+      {
+        "id": 1648,
+        "api": "scipy/stats/_mstats_basic.py#ttest_ind",
+        "is_target": false,
+        "doc": "Parameters ---------- a, b : array_like The arrays must have the same shape, except in the dimension corresponding to `axis` (the first, by default). axis : int or None, optional Axis along which to compute test. If None, compute over the whole arrays, `a`, and `b`. equal_var : bool, optional If True, perform a standard independent 2 sample test that assumes equal population variances. If False, perform Welch's t-test, which does not assume equal population variance. .. versionadded:: 0.17.0 alternative : {'two-sided', 'less', 'greater'}, optional Defines the alternative hypothesis. The follow"
+      },
+      {
+        "id": 1628,
+        "api": "scipy/stats/_morestats.py#median_test",
+        "is_target": false,
+        "doc": "Test that two or more samples come from populations with the same median. Let ``n = len(samples)`` be the number of samples. The \"grand median\" of all the data is computed, and a contingency table is formed by classifying the values in each sample as being above or below the grand median. The contingency table, along with `correction` and `lambda_`, are passed to `scipy.stats.chi2_contingency` to compute the test statistic and p-value. Parameters ---------- sample1, sample2, ... : array_like The set of samples. There must be at least two samples. Each sample must be a one-dimensional sequence "
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 1760,
+        "api": "scipy/stats/_stats_py.py#ttest_ind_from_stats",
+        "is_target": false,
+        "doc": "This is a test for the null hypothesis that two independent samples have identical average (expected) values. Parameters ---------- mean1 : array_like The mean(s) of sample 1. std1 : array_like The corrected sample standard deviation of sample 1 (i.e. ``ddof=1``). nobs1 : array_like The number(s) of observations of sample 1. mean2 : array_like The mean(s) of sample 2. std2 : array_like The corrected sample standard deviation of sample 2 (i.e. ``ddof=1``). nobs2 : array_like The number(s) of observations of sample 2. equal_var : bool, optional If True (default), perform a standard independent 2"
+      },
+      {
+        "id": 1648,
+        "api": "scipy/stats/_mstats_basic.py#ttest_ind",
+        "is_target": false,
+        "doc": "Parameters ---------- a, b : array_like The arrays must have the same shape, except in the dimension corresponding to `axis` (the first, by default). axis : int or None, optional Axis along which to compute test. If None, compute over the whole arrays, `a`, and `b`. equal_var : bool, optional If True, perform a standard independent 2 sample test that assumes equal population variances. If False, perform Welch's t-test, which does not assume equal population variance. .. versionadded:: 0.17.0 alternative : {'two-sided', 'less', 'greater'}, optional Defines the alternative hypothesis. The follow"
+      },
+      {
+        "id": 1628,
+        "api": "scipy/stats/_morestats.py#median_test",
+        "is_target": false,
+        "doc": "Test that two or more samples come from populations with the same median. Let ``n = len(samples)`` be the number of samples. The \"grand median\" of all the data is computed, and a contingency table is formed by classifying the values in each sample as being above or below the grand median. The contingency table, along with `correction` and `lambda_`, are passed to `scipy.stats.chi2_contingency` to compute the test statistic and p-value. Parameters ---------- sample1, sample2, ... : array_like The set of samples. There must be at least two samples. Each sample must be a one-dimensional sequence "
+      },
+      {
+        "id": 1717,
+        "api": "scipy/stats/_resampling.py#permutation_test",
+        "is_target": false,
+        "doc": "For independent sample statistics, the null hypothesis is that the data are randomly sampled from the same distribution. For paired sample statistics, two null hypothesis can be tested: that the data are paired at random or that the data are assigned to samples at random. Parameters ---------- data : iterable of array-like Contains the samples, each of which is an array of observations. Dimensions of sample arrays must be compatible for broadcasting except along `axis`. statistic : callable Statistic for which the p-value of the hypothesis test is to be calculated. `statistic` must be a callab"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1002,
+    "step": 2,
+    "qid": 542,
+    "query": "Evaluate a 3-D Hermite series on the Cartesian product of x, y, and z.",
+    "target_id": 542,
+    "target_api": "numpy/polynomial/hermite.py#hermgrid3d",
+    "exact_hit": false,
+    "oracle_hit": false,
+    "edits": 10,
+    "suffix": 143,
+    "jump_reranks": 14,
+    "jump_scanned": 36,
+    "exact_top4": [
+      {
+        "id": 535,
+        "api": "numpy/polynomial/hermite.py#hermmul",
+        "is_target": false,
+        "doc": "Returns the product of two Hermite series `c1` * `c2`. The arguments are sequences of coefficients, from lowest order \"term\" to highest, e.g., [1,2,3] represents the series ``P_0 + 2*P_1 + 3*P_2``. Parameters ---------- c1, c2 : array_like 1-D arrays of Hermite series coefficients ordered from low to high. Returns ------- out : ndarray Of Hermite series coefficients representing their product. See Also -------- hermadd, hermsub, hermmulx, hermdiv, hermpow Notes ----- In general, the (polynomial) product of two C-series results in terms that are not in the Hermite polynomial basis set. Thus, to"
+      },
+      {
+        "id": 603,
+        "api": "numpy/polynomial/polynomial.py#polygrid3d",
+        "is_target": false,
+        "doc": "This function returns the values: .. math:: p(a,b,c) = \\sum_{i,j,k} c_{i,j,k} * a^i * b^j * c^k where the points ``(a, b, c)`` consist of all triples formed by taking `a` from `x`, `b` from `y`, and `c` from `z`. The resulting points form a grid with `x` in the first dimension, `y` in the second, and `z` in the third. The parameters `x`, `y`, and `z` are converted to arrays only if they are tuples or a lists, otherwise they are treated as a scalars. In either case, either `x`, `y`, and `z` or their elements must support multiplication and addition both with themselves and with the elements of "
+      },
+      {
+        "id": 551,
+        "api": "numpy/polynomial/hermite_e.py#hermegrid3d",
+        "is_target": false,
+        "doc": "This function returns the values: .. math:: p(a,b,c) = \\sum_{i,j,k} c_{i,j,k} * He_i(a) * He_j(b) * He_k(c) where the points ``(a, b, c)`` consist of all triples formed by taking `a` from `x`, `b` from `y`, and `c` from `z`. The resulting points form a grid with `x` in the first dimension, `y` in the second, and `z` in the third. The parameters `x`, `y`, and `z` are converted to arrays only if they are tuples or a lists, otherwise they are treated as a scalars. In either case, either `x`, `y`, and `z` or their elements must support multiplication and addition both with themselves and with the "
+      },
+      {
+        "id": 540,
+        "api": "numpy/polynomial/hermite.py#hermgrid2d",
+        "is_target": false,
+        "doc": "This function returns the values: .. math:: p(a,b) = \\sum_{i,j} c_{i,j} * H_i(a) * H_j(b) where the points ``(a, b)`` consist of all pairs formed by taking `a` from `x` and `b` from `y`. The resulting points form a grid with `x` in the first dimension and `y` in the second. The parameters `x` and `y` are converted to arrays only if they are tuples or a lists, otherwise they are treated as a scalars. In either case, either `x` and `y` or their elements must support multiplication and addition both with themselves and with the elements of `c`. If `c` has fewer than two dimensions, ones are impli"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 535,
+        "api": "numpy/polynomial/hermite.py#hermmul",
+        "is_target": false,
+        "doc": "Returns the product of two Hermite series `c1` * `c2`. The arguments are sequences of coefficients, from lowest order \"term\" to highest, e.g., [1,2,3] represents the series ``P_0 + 2*P_1 + 3*P_2``. Parameters ---------- c1, c2 : array_like 1-D arrays of Hermite series coefficients ordered from low to high. Returns ------- out : ndarray Of Hermite series coefficients representing their product. See Also -------- hermadd, hermsub, hermmulx, hermdiv, hermpow Notes ----- In general, the (polynomial) product of two C-series results in terms that are not in the Hermite polynomial basis set. Thus, to"
+      },
+      {
+        "id": 603,
+        "api": "numpy/polynomial/polynomial.py#polygrid3d",
+        "is_target": false,
+        "doc": "This function returns the values: .. math:: p(a,b,c) = \\sum_{i,j,k} c_{i,j,k} * a^i * b^j * c^k where the points ``(a, b, c)`` consist of all triples formed by taking `a` from `x`, `b` from `y`, and `c` from `z`. The resulting points form a grid with `x` in the first dimension, `y` in the second, and `z` in the third. The parameters `x`, `y`, and `z` are converted to arrays only if they are tuples or a lists, otherwise they are treated as a scalars. In either case, either `x`, `y`, and `z` or their elements must support multiplication and addition both with themselves and with the elements of "
+      },
+      {
+        "id": 551,
+        "api": "numpy/polynomial/hermite_e.py#hermegrid3d",
+        "is_target": false,
+        "doc": "This function returns the values: .. math:: p(a,b,c) = \\sum_{i,j,k} c_{i,j,k} * He_i(a) * He_j(b) * He_k(c) where the points ``(a, b, c)`` consist of all triples formed by taking `a` from `x`, `b` from `y`, and `c` from `z`. The resulting points form a grid with `x` in the first dimension, `y` in the second, and `z` in the third. The parameters `x`, `y`, and `z` are converted to arrays only if they are tuples or a lists, otherwise they are treated as a scalars. In either case, either `x`, `y`, and `z` or their elements must support multiplication and addition both with themselves and with the "
+      },
+      {
+        "id": 531,
+        "api": "numpy/polynomial/hermite.py#hermfromroots",
+        "is_target": false,
+        "doc": "The function returns the coefficients of the polynomial .. math:: p(x) = (x - r_0) * (x - r_1) * ... * (x - r_n), in Hermite form, where the :math:`r_n` are the roots specified in `roots`. If a zero has multiplicity n, then it must appear in `roots` n times. For instance, if 2 is a root of multiplicity three and 3 is a root of multiplicity 2, then `roots` looks something like [2, 2, 2, 3, 3]. The roots can appear in any order. If the returned coefficients are `c`, then .. math:: p(x) = c_0 + c_1 * H_1(x) + ... + c_n * H_n(x) The coefficient of the last term is not generally 1 for monic polynom"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1002,
+    "step": 4,
+    "qid": 2388,
+    "query": "Reconstruct an object given its type, raw value, and possibly empty (None) axes.",
+    "target_id": 2388,
+    "target_api": "pandas/core/computation/align.py#reconstruct_object",
+    "exact_hit": false,
+    "oracle_hit": false,
+    "edits": 15,
+    "suffix": 204,
+    "jump_reranks": 19,
+    "jump_scanned": 67,
+    "exact_top4": [
+      {
+        "id": 54,
+        "api": "numpy/_core/fromnumeric.py#all",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input array or object that can be converted to an array. axis : None or int or tuple of ints, optional Axis or axes along which a logical AND reduction is performed. The default (``axis=None``) is to perform a logical AND over all the dimensions of the input array. `axis` may be negative, in which case it counts from the last to the first axis. If this is a tuple of ints, a reduction is performed on multiple axes, instead of a single axis or all the axes as before. out : ndarray, optional Alternate output array in which to place the result. It must have the"
+      },
+      {
+        "id": 60,
+        "api": "numpy/_core/fromnumeric.py#prod",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input data. axis : None or int or tuple of ints, optional Axis or axes along which a product is performed. The default, axis=None, will calculate the product of all the elements in the input array. If axis is negative it counts from the last to the first axis. If axis is a tuple of ints, a product is performed on all of the axes specified in the tuple instead of a single axis or all the axes as before. dtype : dtype, optional The type of the returned array, as well as of the accumulator in which the elements are multiplied. The dtype of `a` is used by defau"
+      },
+      {
+        "id": 53,
+        "api": "numpy/_core/fromnumeric.py#any",
+        "is_target": false,
+        "doc": "Returns single boolean if `axis` is ``None`` Parameters ---------- a : array_like Input array or object that can be converted to an array. axis : None or int or tuple of ints, optional Axis or axes along which a logical OR reduction is performed. The default (``axis=None``) is to perform a logical OR over all the dimensions of the input array. `axis` may be negative, in which case it counts from the last to the first axis. If this is a tuple of ints, a reduction is performed on multiple axes, instead of a single axis or all the axes as before. out : ndarray, optional Alternate output array in "
+      },
+      {
+        "id": 277,
+        "api": "numpy/lib/_nanfunctions_impl.py#nanprod",
+        "is_target": false,
+        "doc": "One is returned for slices that are all-NaN or empty. Parameters ---------- a : array_like Array containing numbers whose product is desired. If `a` is not an array, a conversion is attempted. axis : {int, tuple of int, None}, optional Axis or axes along which the product is computed. The default is to compute the product of the flattened array. dtype : data-type, optional The type of the returned array and of the accumulator in which the elements are summed. By default, the dtype of `a` is used. An exception is when `a` has an integer type with less precision than the platform (u)intp. In tha"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 54,
+        "api": "numpy/_core/fromnumeric.py#all",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input array or object that can be converted to an array. axis : None or int or tuple of ints, optional Axis or axes along which a logical AND reduction is performed. The default (``axis=None``) is to perform a logical AND over all the dimensions of the input array. `axis` may be negative, in which case it counts from the last to the first axis. If this is a tuple of ints, a reduction is performed on multiple axes, instead of a single axis or all the axes as before. out : ndarray, optional Alternate output array in which to place the result. It must have the"
+      },
+      {
+        "id": 60,
+        "api": "numpy/_core/fromnumeric.py#prod",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input data. axis : None or int or tuple of ints, optional Axis or axes along which a product is performed. The default, axis=None, will calculate the product of all the elements in the input array. If axis is negative it counts from the last to the first axis. If axis is a tuple of ints, a product is performed on all of the axes specified in the tuple instead of a single axis or all the axes as before. dtype : dtype, optional The type of the returned array, as well as of the accumulator in which the elements are multiplied. The dtype of `a` is used by defau"
+      },
+      {
+        "id": 277,
+        "api": "numpy/lib/_nanfunctions_impl.py#nanprod",
+        "is_target": false,
+        "doc": "One is returned for slices that are all-NaN or empty. Parameters ---------- a : array_like Array containing numbers whose product is desired. If `a` is not an array, a conversion is attempted. axis : {int, tuple of int, None}, optional Axis or axes along which the product is computed. The default is to compute the product of the flattened array. dtype : data-type, optional The type of the returned array and of the accumulator in which the elements are summed. By default, the dtype of `a` is used. An exception is when `a` has an integer type with less precision than the platform (u)intp. In tha"
+      },
+      {
+        "id": 226,
+        "api": "numpy/lib/_function_base_impl.py#flip",
+        "is_target": false,
+        "doc": "The shape of the array is preserved, but the elements are reordered. Parameters ---------- m : array_like Input array. axis : None or int or tuple of ints, optional Axis or axes along which to flip over. The default, axis=None, will flip over all of the axes of the input array. If axis is negative it counts from the last to the first axis. If axis is a tuple of ints, flipping is performed on all of the axes specified in the tuple. Returns ------- out : array_like A view of `m` with the entries of axis reversed. Since a view is returned, this operation is done in constant time. See Also -------"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1003,
+    "step": 3,
+    "qid": 1849,
+    "query": "Sparse inverse covariance estimation with an l1-penalized estimator.",
+    "target_id": 1849,
+    "target_api": "sklearn/covariance/_graph_lasso.py#GraphicalLasso",
+    "exact_hit": false,
+    "oracle_hit": true,
+    "edits": 20,
+    "suffix": 188,
+    "jump_reranks": 31,
+    "jump_scanned": 77,
+    "exact_top4": [
+      {
+        "id": 1850,
+        "api": "sklearn/covariance/_graph_lasso.py#graphical_lasso_path",
+        "is_target": false,
+        "doc": "Read more in the :ref:`User Guide <sparse_inverse_covariance>`. Parameters ---------- X : ndarray of shape (n_samples, n_features) Data from which to compute the covariance estimate. alphas : array-like of shape (n_alphas,) The list of regularization parameters, decreasing order. cov_init : array of shape (n_features, n_features), default=None The initial guess for the covariance. X_test : array of shape (n_test_samples, n_features), default=None Optional test matrix to measure generalisation error. mode : {'cd', 'lars'}, default='cd' The Lasso solver to use: coordinate descent or LARS. Use LA"
+      },
+      {
+        "id": 2205,
+        "api": "sklearn/random_projection.py#SparseRandomProjection",
+        "is_target": false,
+        "doc": "Sparse random matrix is an alternative to dense random projection matrix that guarantees similar embedding quality while being much more memory efficient and allowing faster computation of the projected data. If we note `s = 1 / density` the components of the random matrix are drawn from: .. code-block:: text -sqrt(s) / sqrt(n_components) with probability 1 / 2s 0 with probability 1 - 1 / s +sqrt(s) / sqrt(n_components) with probability 1 / 2s Read more in the :ref:`User Guide <sparse_random_matrix>`. .. versionadded:: 0.13 Parameters ---------- n_components : int or 'auto', default='auto' Dim"
+      },
+      {
+        "id": 1855,
+        "api": "sklearn/covariance/_robust_covariance.py#MinCovDet",
+        "is_target": false,
+        "doc": "The Minimum Covariance Determinant covariance estimator is to be applied on Gaussian-distributed data, but could still be relevant on data drawn from a unimodal, symmetric distribution. It is not meant to be used with multi-modal data (the algorithm used to fit a MinCovDet object is likely to fail in such a case). One should consider projection pursuit methods to deal with multi-modal datasets. Read more in the :ref:`User Guide <robust_covariance>`. Parameters ---------- store_precision : bool, default=True Specify if the estimated precision is stored. assume_centered : bool, default=False If "
+      },
+      {
+        "id": 1853,
+        "api": "sklearn/covariance/_robust_covariance.py#select_candidates",
+        "is_target": false,
+        "doc": "The purpose of this function is to find the best sets of n_support observations with respect to a minimization of their covariance matrix determinant. Equivalently, it removes n_samples-n_support observations to construct what we call a pure data set (i.e. not containing outliers). The list of the observations of the pure data set is referred to as the `support`. Starting from a random support, the pure data set is found by the c_step procedure introduced by Rousseeuw and Van Driessen in [RV]_. Parameters ---------- X : array-like of shape (n_samples, n_features) Data (sub)set in which we look"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 1850,
+        "api": "sklearn/covariance/_graph_lasso.py#graphical_lasso_path",
+        "is_target": false,
+        "doc": "Read more in the :ref:`User Guide <sparse_inverse_covariance>`. Parameters ---------- X : ndarray of shape (n_samples, n_features) Data from which to compute the covariance estimate. alphas : array-like of shape (n_alphas,) The list of regularization parameters, decreasing order. cov_init : array of shape (n_features, n_features), default=None The initial guess for the covariance. X_test : array of shape (n_test_samples, n_features), default=None Optional test matrix to measure generalisation error. mode : {'cd', 'lars'}, default='cd' The Lasso solver to use: coordinate descent or LARS. Use LA"
+      },
+      {
+        "id": 1855,
+        "api": "sklearn/covariance/_robust_covariance.py#MinCovDet",
+        "is_target": false,
+        "doc": "The Minimum Covariance Determinant covariance estimator is to be applied on Gaussian-distributed data, but could still be relevant on data drawn from a unimodal, symmetric distribution. It is not meant to be used with multi-modal data (the algorithm used to fit a MinCovDet object is likely to fail in such a case). One should consider projection pursuit methods to deal with multi-modal datasets. Read more in the :ref:`User Guide <robust_covariance>`. Parameters ---------- store_precision : bool, default=True Specify if the estimated precision is stored. assume_centered : bool, default=False If "
+      },
+      {
+        "id": 1853,
+        "api": "sklearn/covariance/_robust_covariance.py#select_candidates",
+        "is_target": false,
+        "doc": "The purpose of this function is to find the best sets of n_support observations with respect to a minimization of their covariance matrix determinant. Equivalently, it removes n_samples-n_support observations to construct what we call a pure data set (i.e. not containing outliers). The list of the observations of the pure data set is referred to as the `support`. Starting from a random support, the pure data set is found by the c_step procedure introduced by Rousseeuw and Van Driessen in [RV]_. Parameters ---------- X : array-like of shape (n_samples, n_features) Data (sub)set in which we look"
+      },
+      {
+        "id": 1849,
+        "api": "sklearn/covariance/_graph_lasso.py#GraphicalLasso",
+        "is_target": true,
+        "doc": "For a usage example see :ref:`sphx_glr_auto_examples_applications_plot_stock_market.py`. Read more in the :ref:`User Guide <sparse_inverse_covariance>`. .. versionchanged:: v0.20 GraphLasso has been renamed to GraphicalLasso Parameters ---------- alpha : float, default=0.01 The regularization parameter: the higher alpha, the more regularization, the sparser the inverse covariance. Range is (0, inf]. mode : {'cd', 'lars'}, default='cd' The Lasso solver to use: coordinate descent or LARS. Use LARS for very sparse underlying graphs, where p > n. Elsewhere prefer cd which is more numerically stabl"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1003,
+    "step": 5,
+    "qid": 1825,
+    "query": "Linkage agglomerative clustering based on a Feature matrix.",
+    "target_id": 1825,
+    "target_api": "sklearn/cluster/_agglomerative.py#linkage_tree",
+    "exact_hit": true,
+    "oracle_hit": false,
+    "edits": 57,
+    "suffix": 211,
+    "jump_reranks": 77,
+    "jump_scanned": 101,
+    "exact_top4": [
+      {
+        "id": 652,
+        "api": "scipy/cluster/hierarchy.py#cut_tree",
+        "is_target": false,
+        "doc": "Parameters ---------- Z : scipy.cluster.linkage array The linkage matrix. n_clusters : array_like, optional Number of clusters in the tree at the cut point. height : array_like, optional The height at which to cut the tree. Only possible for ultrametric trees. Returns ------- cutree : array An array indicating group membership at each agglomeration step. I.e., for a full cut tree, in the first column each data point is in its own cluster. At the next step, two nodes are merged. Finally, all singleton and non-singleton clusters are in one group. If `n_clusters` or `height` are given, the column"
+      },
+      {
+        "id": 665,
+        "api": "scipy/cluster/hierarchy.py#fclusterdata",
+        "is_target": false,
+        "doc": "Clusters the original observations in the n-by-m data matrix X (n observations in m dimensions), using the euclidean distance metric to calculate distances between original observations, performs hierarchical clustering using the single linkage algorithm, and forms flat clusters using the inconsistency method with `t` as the cut-off threshold. A 1-D array ``T`` of length ``n`` is returned. ``T[i]`` is the index of the flat cluster to which the original observation ``i`` belongs. Parameters ---------- X : (N, M) ndarray N by M data matrix with N observations in M dimensions. t : scalar For crit"
+      },
+      {
+        "id": 666,
+        "api": "scipy/cluster/hierarchy.py#leaves_list",
+        "is_target": false,
+        "doc": "The return corresponds to the observation vector index as it appears in the tree from left to right. Z is a linkage matrix. Parameters ---------- Z : ndarray The hierarchical clustering encoded as a matrix. `Z` is a linkage matrix. See `linkage` for more information. Returns ------- leaves_list : ndarray The list of leaf node ids. See Also -------- dendrogram : for information about dendrogram structure. Examples -------- >>> from scipy.cluster.hierarchy import ward, dendrogram, leaves_list >>> from scipy.spatial.distance import pdist >>> from matplotlib import pyplot as plt >>> X = [[0, 0], ["
+      },
+      {
+        "id": 1825,
+        "api": "sklearn/cluster/_agglomerative.py#linkage_tree",
+        "is_target": true,
+        "doc": "The inertia matrix uses a Heapq-based representation. This is the structured version, that takes into account some topological structure between samples. Read more in the :ref:`User Guide <hierarchical_clustering>`. Parameters ---------- X : array-like of shape (n_samples, n_features) Feature matrix representing `n_samples` samples to be clustered. connectivity : sparse matrix, default=None Connectivity matrix. Defines for each sample the neighboring samples following a given structure of the data. The matrix is assumed to be symmetric and only the upper triangular half is used. Default is `No"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 652,
+        "api": "scipy/cluster/hierarchy.py#cut_tree",
+        "is_target": false,
+        "doc": "Parameters ---------- Z : scipy.cluster.linkage array The linkage matrix. n_clusters : array_like, optional Number of clusters in the tree at the cut point. height : array_like, optional The height at which to cut the tree. Only possible for ultrametric trees. Returns ------- cutree : array An array indicating group membership at each agglomeration step. I.e., for a full cut tree, in the first column each data point is in its own cluster. At the next step, two nodes are merged. Finally, all singleton and non-singleton clusters are in one group. If `n_clusters` or `height` are given, the column"
+      },
+      {
+        "id": 665,
+        "api": "scipy/cluster/hierarchy.py#fclusterdata",
+        "is_target": false,
+        "doc": "Clusters the original observations in the n-by-m data matrix X (n observations in m dimensions), using the euclidean distance metric to calculate distances between original observations, performs hierarchical clustering using the single linkage algorithm, and forms flat clusters using the inconsistency method with `t` as the cut-off threshold. A 1-D array ``T`` of length ``n`` is returned. ``T[i]`` is the index of the flat cluster to which the original observation ``i`` belongs. Parameters ---------- X : (N, M) ndarray N by M data matrix with N observations in M dimensions. t : scalar For crit"
+      },
+      {
+        "id": 1840,
+        "api": "sklearn/cluster/_spectral.py#spectral_clustering",
+        "is_target": false,
+        "doc": "In practice Spectral Clustering is very useful when the structure of the individual clusters is highly non-convex or more generally when a measure of the center and spread of the cluster is not a suitable description of the complete cluster. For instance, when clusters are nested circles on the 2D plane. If affinity is the adjacency matrix of a graph, this method can be used to find normalized graph cuts [1]_, [2]_. Read more in the :ref:`User Guide <spectral_clustering>`. Parameters ---------- affinity : {array-like, sparse matrix} of shape (n_samples, n_samples) The affinity matrix describin"
+      },
+      {
+        "id": 666,
+        "api": "scipy/cluster/hierarchy.py#leaves_list",
+        "is_target": false,
+        "doc": "The return corresponds to the observation vector index as it appears in the tree from left to right. Z is a linkage matrix. Parameters ---------- Z : ndarray The hierarchical clustering encoded as a matrix. `Z` is a linkage matrix. See `linkage` for more information. Returns ------- leaves_list : ndarray The list of leaf node ids. See Also -------- dendrogram : for information about dendrogram structure. Examples -------- >>> from scipy.cluster.hierarchy import ward, dendrogram, leaves_list >>> from scipy.spatial.distance import pdist >>> from matplotlib import pyplot as plt >>> X = [[0, 0], ["
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1003,
+    "step": 5,
+    "qid": 1295,
+    "query": "Based on input (integer) arrays `a`, determine a suitable index data type that can hold the data in the arrays.",
+    "target_id": 1295,
+    "target_api": "scipy/sparse/_sputils.py#get_index_dtype",
+    "exact_hit": false,
+    "oracle_hit": true,
+    "edits": 57,
+    "suffix": 211,
+    "jump_reranks": 77,
+    "jump_scanned": 101,
+    "exact_top4": [
+      {
+        "id": 229,
+        "api": "numpy/lib/_function_base_impl.py#asarray_chkfinite",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input data, in any form that can be converted to an array. This includes lists, lists of tuples, tuples, tuples of tuples, tuples of lists and ndarrays. Success requires no NaNs or Infs. dtype : data-type, optional By default, the data-type is inferred from the input data. order : {'C', 'F', 'A', 'K'}, optional Memory layout. 'A' and 'K' depend on the order of input array a. 'C' row-major (C-style), 'F' column-major (Fortran-style) memory representation. 'A' (any) means 'F' if `a` is Fortran contiguous, 'C' otherwise 'K' (keep) preserve input order Defaults"
+      },
+      {
+        "id": 43,
+        "api": "numpy/_core/fromnumeric.py#searchsorted",
+        "is_target": false,
+        "doc": "Find the indices into a sorted array `a` such that, if the corresponding elements in `v` were inserted before the indices, the order of `a` would be preserved. Assuming that `a` is sorted: ====== ============================ `side` returned index `i` satisfies ====== ============================ left ``a[i-1] < v <= a[i]`` right ``a[i-1] <= v < a[i]`` ====== ============================ Parameters ---------- a : 1-D array_like Input array. If `sorter` is None, then it must be sorted in ascending order, otherwise `sorter` must be an array of indices that sort it. v : array_like Values to insert"
+      },
+      {
+        "id": 850,
+        "api": "scipy/linalg/_basic.py#solve",
+        "is_target": false,
+        "doc": "If the data matrix is known to be a particular type then supplying the corresponding string to ``assume_a`` key chooses the dedicated solver. The available options are =================== ================================ diagonal 'diagonal' tridiagonal 'tridiagonal' banded 'banded' upper triangular 'upper triangular' lower triangular 'lower triangular' symmetric 'symmetric' (or 'sym') hermitian 'hermitian' (or 'her') positive definite 'positive definite' (or 'pos') general 'general' (or 'gen') =================== ================================ Parameters ---------- a : (N, N) array_like Squa"
+      },
+      {
+        "id": 133,
+        "api": "numpy/_core/strings.py#index",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype sub : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype start, end : array_like, with any integer dtype, optional Returns ------- out : ndarray Output array of ints. See Also -------- find, str.index Examples -------- >>> import numpy as np >>> a = np.array([\"Computer Science\"]) >>> np.strings.index(a, \"Science\", start=0, end=None) array([9])"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 229,
+        "api": "numpy/lib/_function_base_impl.py#asarray_chkfinite",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input data, in any form that can be converted to an array. This includes lists, lists of tuples, tuples, tuples of tuples, tuples of lists and ndarrays. Success requires no NaNs or Infs. dtype : data-type, optional By default, the data-type is inferred from the input data. order : {'C', 'F', 'A', 'K'}, optional Memory layout. 'A' and 'K' depend on the order of input array a. 'C' row-major (C-style), 'F' column-major (Fortran-style) memory representation. 'A' (any) means 'F' if `a` is Fortran contiguous, 'C' otherwise 'K' (keep) preserve input order Defaults"
+      },
+      {
+        "id": 43,
+        "api": "numpy/_core/fromnumeric.py#searchsorted",
+        "is_target": false,
+        "doc": "Find the indices into a sorted array `a` such that, if the corresponding elements in `v` were inserted before the indices, the order of `a` would be preserved. Assuming that `a` is sorted: ====== ============================ `side` returned index `i` satisfies ====== ============================ left ``a[i-1] < v <= a[i]`` right ``a[i-1] <= v < a[i]`` ====== ============================ Parameters ---------- a : 1-D array_like Input array. If `sorter` is None, then it must be sorted in ascending order, otherwise `sorter` must be an array of indices that sort it. v : array_like Values to insert"
+      },
+      {
+        "id": 850,
+        "api": "scipy/linalg/_basic.py#solve",
+        "is_target": false,
+        "doc": "If the data matrix is known to be a particular type then supplying the corresponding string to ``assume_a`` key chooses the dedicated solver. The available options are =================== ================================ diagonal 'diagonal' tridiagonal 'tridiagonal' banded 'banded' upper triangular 'upper triangular' lower triangular 'lower triangular' symmetric 'symmetric' (or 'sym') hermitian 'hermitian' (or 'her') positive definite 'positive definite' (or 'pos') general 'general' (or 'gen') =================== ================================ Parameters ---------- a : (N, N) array_like Squa"
+      },
+      {
+        "id": 1295,
+        "api": "scipy/sparse/_sputils.py#get_index_dtype",
+        "is_target": true,
+        "doc": "Parameters ---------- arrays : tuple of array_like Input arrays whose types/contents to check maxval : float, optional Maximum value needed check_contents : bool, optional Whether to check the values in the arrays and not just their types. Default: False (check only the types) Returns ------- dtype : dtype Suitable index data type (int32 or int64) Examples -------- >>> import numpy as np >>> from scipy import sparse >>> # select index dtype based on shape >>> shape = (3, 3) >>> idx_dtype = sparse.get_index_dtype(maxval=max(shape)) >>> data = [1.1, 3.0, 1.5] >>> indices = np.array([0, 1, 0], dt"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "contig8",
+    "seed": 1003,
+    "step": 6,
+    "qid": 2543,
+    "query": "Intended to be a drop-in replacement for np.argsort which handles NaNs.",
+    "target_id": 2543,
+    "target_api": "pandas/core/sorting.py#nargsort",
+    "exact_hit": false,
+    "oracle_hit": false,
+    "edits": 11,
+    "suffix": 103,
+    "jump_reranks": 15,
+    "jump_scanned": 35,
+    "exact_top4": [
+      {
+        "id": 2342,
+        "api": "pandas/core/algorithms.py#factorize_array",
+        "is_target": false,
+        "doc": "This doesn't do any coercion of types or unboxing before factorization. Parameters ---------- values : ndarray use_na_sentinel : bool, default True If True, the sentinel -1 will be used for NaN values. If False, NaN values will be encoded as non-negative integers and will not drop the NaN from the uniques of the values. size_hint : int, optional Passed through to the hashtable's 'get_labels' method na_value : object, optional A value in `values` to consider missing. Note: only use this parameter when you know that you don't have any values pandas would consider missing in the array (NaN for fl"
+      },
+      {
+        "id": 43,
+        "api": "numpy/_core/fromnumeric.py#searchsorted",
+        "is_target": false,
+        "doc": "Find the indices into a sorted array `a` such that, if the corresponding elements in `v` were inserted before the indices, the order of `a` would be preserved. Assuming that `a` is sorted: ====== ============================ `side` returned index `i` satisfies ====== ============================ left ``a[i-1] < v <= a[i]`` right ``a[i-1] <= v < a[i]`` ====== ============================ Parameters ---------- a : 1-D array_like Input array. If `sorter` is None, then it must be sorted in ascending order, otherwise `sorter` must be an array of indices that sort it. v : array_like Values to insert"
+      },
+      {
+        "id": 2362,
+        "api": "pandas/core/arrays/base.py#ExtensionArray",
+        "is_target": false,
+        "doc": "pandas will recognize instances of this class as proper arrays with a custom type and will not attempt to coerce them to objects. They may be stored directly inside a :class:`DataFrame` or :class:`Series`. Attributes ---------- dtype nbytes ndim shape Methods ------- argsort astype copy dropna duplicated factorize fillna equals insert interpolate isin isna ravel repeat searchsorted shift take tolist unique view _accumulate _concat_same_type _explode _formatter _from_factorized _from_sequence _from_sequence_of_strings _hash_pandas_object _pad_or_backfill _reduce _values_for_argsort _values_for_"
+      },
+      {
+        "id": 1720,
+        "api": "scipy/stats/_resampling.py#PermutationMethod",
+        "is_target": false,
+        "doc": "Instances of this class can be passed into the `method` parameter of some hypothesis test functions to perform a permutation version of the hypothesis tests. Attributes ---------- n_resamples : int, optional The number of resamples to perform. Default is 9999. batch : int, optional The number of resamples to process in each vectorized call to the statistic. Batch sizes >>1 tend to be faster when the statistic is vectorized, but memory usage scales linearly with the batch size. Default is ``None``, which processes all resamples in a single batch. rng : `numpy.random.Generator`, optional Pseudor"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 2342,
+        "api": "pandas/core/algorithms.py#factorize_array",
+        "is_target": false,
+        "doc": "This doesn't do any coercion of types or unboxing before factorization. Parameters ---------- values : ndarray use_na_sentinel : bool, default True If True, the sentinel -1 will be used for NaN values. If False, NaN values will be encoded as non-negative integers and will not drop the NaN from the uniques of the values. size_hint : int, optional Passed through to the hashtable's 'get_labels' method na_value : object, optional A value in `values` to consider missing. Note: only use this parameter when you know that you don't have any values pandas would consider missing in the array (NaN for fl"
+      },
+      {
+        "id": 43,
+        "api": "numpy/_core/fromnumeric.py#searchsorted",
+        "is_target": false,
+        "doc": "Find the indices into a sorted array `a` such that, if the corresponding elements in `v` were inserted before the indices, the order of `a` would be preserved. Assuming that `a` is sorted: ====== ============================ `side` returned index `i` satisfies ====== ============================ left ``a[i-1] < v <= a[i]`` right ``a[i-1] <= v < a[i]`` ====== ============================ Parameters ---------- a : 1-D array_like Input array. If `sorter` is None, then it must be sorted in ascending order, otherwise `sorter` must be an array of indices that sort it. v : array_like Values to insert"
+      },
+      {
+        "id": 1720,
+        "api": "scipy/stats/_resampling.py#PermutationMethod",
+        "is_target": false,
+        "doc": "Instances of this class can be passed into the `method` parameter of some hypothesis test functions to perform a permutation version of the hypothesis tests. Attributes ---------- n_resamples : int, optional The number of resamples to perform. Default is 9999. batch : int, optional The number of resamples to process in each vectorized call to the statistic. Batch sizes >>1 tend to be faster when the statistic is vectorized, but memory usage scales linearly with the batch size. Default is ``None``, which processes all resamples in a single batch. rng : `numpy.random.Generator`, optional Pseudor"
+      },
+      {
+        "id": 229,
+        "api": "numpy/lib/_function_base_impl.py#asarray_chkfinite",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array_like Input data, in any form that can be converted to an array. This includes lists, lists of tuples, tuples, tuples of tuples, tuples of lists and ndarrays. Success requires no NaNs or Infs. dtype : data-type, optional By default, the data-type is inferred from the input data. order : {'C', 'F', 'A', 'K'}, optional Memory layout. 'A' and 'K' depend on the order of input array a. 'C' row-major (C-style), 'F' column-major (Fortran-style) memory representation. 'A' (any) means 'F' if `a` is Fortran contiguous, 'C' otherwise 'K' (keep) preserve input order Defaults"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1001,
+    "step": 0,
+    "qid": 1285,
+    "query": "Return the lower triangular portion of a sparse array or matrix",
+    "target_id": 1285,
+    "target_api": "scipy/sparse/_extract.py#tril",
+    "exact_hit": true,
+    "oracle_hit": true,
+    "edits": 5,
+    "suffix": 231,
+    "jump_reranks": 12,
+    "jump_scanned": 38,
+    "exact_top4": [
+      {
+        "id": 1285,
+        "api": "scipy/sparse/_extract.py#tril",
+        "is_target": true,
+        "doc": "Returns the elements on or below the k-th diagonal of A. - k = 0 corresponds to the main diagonal - k > 0 is above the main diagonal - k < 0 is below the main diagonal Parameters ---------- A : dense or sparse array or matrix Matrix whose lower trianglar portion is desired. k : integer : optional The top-most diagonal of the lower triangle. format : string Sparse format of the result, e.g. format=\"csr\", etc. Returns ------- L : sparse matrix Lower triangular portion of A in sparse format. See Also -------- triu : upper triangle in sparse format Examples -------- >>> from scipy.sparse import cs"
+      },
+      {
+        "id": 1286,
+        "api": "scipy/sparse/_extract.py#triu",
+        "is_target": false,
+        "doc": "Returns the elements on or above the k-th diagonal of A. - k = 0 corresponds to the main diagonal - k > 0 is above the main diagonal - k < 0 is below the main diagonal Parameters ---------- A : dense or sparse array or matrix Matrix whose upper trianglar portion is desired. k : integer : optional The bottom-most diagonal of the upper triangle. format : string Sparse format of the result, e.g. format=\"csr\", etc. Returns ------- L : sparse array or matrix Upper triangular portion of A in sparse format. Sparse array if A is a sparse array, otherwise matrix. See Also -------- tril : lower triangle"
+      },
+      {
+        "id": 1306,
+        "api": "scipy/sparse/linalg/_dsolve/linsolve.py#is_sptriangular",
+        "is_target": false,
+        "doc": "Checks for triangular structure in ``A``. The result is summarized in two boolean values ``lower`` and ``upper`` to designate whether ``A`` is lower triangular or upper triangular respectively. Diagonal ``A`` will result in both being True. Non-triangular structure results in False for both. Only the sparse structure is used here. Values are not checked for zeros. This function will convert a copy of ``A`` to CSC format if it is not already CSR or CSC format. So it may be more efficient to convert it yourself if you have other uses for the CSR/CSC version. If ``A`` is not square, the portions "
+      },
+      {
+        "id": 1259,
+        "api": "scipy/sparse/_construct.py#diags",
+        "is_target": false,
+        "doc": ".. warning:: This function returns a sparse matrix -- not a sparse array. You are encouraged to use ``diags_array`` to take advantage of the sparse array functionality. Parameters ---------- diagonals : sequence of array_like Sequence of arrays containing the matrix diagonals, corresponding to `offsets`. offsets : sequence of int or an int, optional Diagonals to set (repeated offsets are not allowed): - k = 0 the main diagonal (default) - k > 0 the kth upper diagonal - k < 0 the kth lower diagonal shape : tuple of int, optional Shape of the result. If omitted, a square matrix large enough to c"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 1285,
+        "api": "scipy/sparse/_extract.py#tril",
+        "is_target": true,
+        "doc": "Returns the elements on or below the k-th diagonal of A. - k = 0 corresponds to the main diagonal - k > 0 is above the main diagonal - k < 0 is below the main diagonal Parameters ---------- A : dense or sparse array or matrix Matrix whose lower trianglar portion is desired. k : integer : optional The top-most diagonal of the lower triangle. format : string Sparse format of the result, e.g. format=\"csr\", etc. Returns ------- L : sparse matrix Lower triangular portion of A in sparse format. See Also -------- triu : upper triangle in sparse format Examples -------- >>> from scipy.sparse import cs"
+      },
+      {
+        "id": 1286,
+        "api": "scipy/sparse/_extract.py#triu",
+        "is_target": false,
+        "doc": "Returns the elements on or above the k-th diagonal of A. - k = 0 corresponds to the main diagonal - k > 0 is above the main diagonal - k < 0 is below the main diagonal Parameters ---------- A : dense or sparse array or matrix Matrix whose upper trianglar portion is desired. k : integer : optional The bottom-most diagonal of the upper triangle. format : string Sparse format of the result, e.g. format=\"csr\", etc. Returns ------- L : sparse array or matrix Upper triangular portion of A in sparse format. Sparse array if A is a sparse array, otherwise matrix. See Also -------- tril : lower triangle"
+      },
+      {
+        "id": 1306,
+        "api": "scipy/sparse/linalg/_dsolve/linsolve.py#is_sptriangular",
+        "is_target": false,
+        "doc": "Checks for triangular structure in ``A``. The result is summarized in two boolean values ``lower`` and ``upper`` to designate whether ``A`` is lower triangular or upper triangular respectively. Diagonal ``A`` will result in both being True. Non-triangular structure results in False for both. Only the sparse structure is used here. Values are not checked for zeros. This function will convert a copy of ``A`` to CSC format if it is not already CSR or CSC format. So it may be more efficient to convert it yourself if you have other uses for the CSR/CSC version. If ``A`` is not square, the portions "
+      },
+      {
+        "id": 1305,
+        "api": "scipy/sparse/linalg/_dsolve/linsolve.py#spsolve_triangular",
+        "is_target": false,
+        "doc": "Parameters ---------- A : (M, M) sparse array or matrix A sparse square triangular matrix. Should be in CSR or CSC format. b : (M,) or (M, N) array_like Right-hand side matrix in ``A x = b`` lower : bool, optional Whether `A` is a lower or upper triangular matrix. Default is lower triangular matrix. overwrite_A : bool, optional Allow changing `A`. Enabling gives a performance gain. Default is False. overwrite_b : bool, optional Allow overwriting data in `b`. Enabling gives a performance gain. Default is False. If `overwrite_b` is True, it should be ensured that `b` has an appropriate dtype to "
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1001,
+    "step": 1,
+    "qid": 1381,
+    "query": "Compute zeros of integer-order Bessel function derivatives Jn'.",
+    "target_id": 1381,
+    "target_api": "scipy/special/_basic.py#jnp_zeros",
+    "exact_hit": false,
+    "oracle_hit": false,
+    "edits": 10,
+    "suffix": 235,
+    "jump_reranks": 15,
+    "jump_scanned": 40,
+    "exact_top4": [
+      {
+        "id": 1387,
+        "api": "scipy/special/_basic.py#jvp",
+        "is_target": false,
+        "doc": "Compute the nth derivative of the Bessel function `Jv` with respect to `z`. Parameters ---------- v : array_like or float Order of Bessel function z : complex Argument at which to evaluate the derivative; can be real or complex. n : int, default 1 Order of derivative. For 0 returns the Bessel function `jv` itself. Returns ------- scalar or ndarray Values of the derivative of the Bessel function. Notes ----- The derivative is computed using the relation DLFM 10.6.7 [2]_. References ---------- .. [1] Zhang, Shanjie and Jin, Jianming. \"Computation of Special Functions\", John Wiley and Sons, 1996,"
+      },
+      {
+        "id": 1383,
+        "api": "scipy/special/_basic.py#ynp_zeros",
+        "is_target": false,
+        "doc": "Compute `nt` zeros of the functions :math:`Y_n'(x)` on the interval :math:`(0, \\infty)`. The zeros are returned in ascending order. Parameters ---------- n : int Order of Bessel function nt : int Number of zeros to return Returns ------- ndarray First `nt` zeros of the Bessel derivative function. See Also -------- yvp References ---------- .. [1] Zhang, Shanjie and Jin, Jianming. \"Computation of Special Functions\", John Wiley and Sons, 1996, chapter 5. https://people.sc.fsu.edu/~jburkardt/f77_src/special_functions/special_functions.html Examples -------- Compute the first four roots of the fir"
+      },
+      {
+        "id": 1380,
+        "api": "scipy/special/_basic.py#jn_zeros",
+        "is_target": false,
+        "doc": "Compute `nt` zeros of the Bessel functions :math:`J_n(x)` on the interval :math:`(0, \\infty)`. The zeros are returned in ascending order. Note that this interval excludes the zero at :math:`x = 0` that exists for :math:`n > 0`. Parameters ---------- n : int Order of Bessel function nt : int Number of zeros to return Returns ------- ndarray First `nt` zeros of the Bessel function. See Also -------- jv: Real-order Bessel functions of the first kind jnp_zeros: Zeros of :math:`Jn'` References ---------- .. [1] Zhang, Shanjie and Jin, Jianming. \"Computation of Special Functions\", John Wiley and Son"
+      },
+      {
+        "id": 1388,
+        "api": "scipy/special/_basic.py#yvp",
+        "is_target": false,
+        "doc": "Compute the nth derivative of the Bessel function `Yv` with respect to `z`. Parameters ---------- v : array_like of float Order of Bessel function z : complex Argument at which to evaluate the derivative n : int, default 1 Order of derivative. For 0 returns the BEssel function `yv` Returns ------- scalar or ndarray nth derivative of the Bessel function. See Also -------- yv : Bessel functions of the second kind Notes ----- The derivative is computed using the relation DLFM 10.6.7 [2]_. References ---------- .. [1] Zhang, Shanjie and Jin, Jianming. \"Computation of Special Functions\", John Wiley"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 1383,
+        "api": "scipy/special/_basic.py#ynp_zeros",
+        "is_target": false,
+        "doc": "Compute `nt` zeros of the functions :math:`Y_n'(x)` on the interval :math:`(0, \\infty)`. The zeros are returned in ascending order. Parameters ---------- n : int Order of Bessel function nt : int Number of zeros to return Returns ------- ndarray First `nt` zeros of the Bessel derivative function. See Also -------- yvp References ---------- .. [1] Zhang, Shanjie and Jin, Jianming. \"Computation of Special Functions\", John Wiley and Sons, 1996, chapter 5. https://people.sc.fsu.edu/~jburkardt/f77_src/special_functions/special_functions.html Examples -------- Compute the first four roots of the fir"
+      },
+      {
+        "id": 1382,
+        "api": "scipy/special/_basic.py#yn_zeros",
+        "is_target": false,
+        "doc": "Compute `nt` zeros of the functions :math:`Y_n(x)` on the interval :math:`(0, \\infty)`. The zeros are returned in ascending order. Parameters ---------- n : int Order of Bessel function nt : int Number of zeros to return Returns ------- ndarray First `nt` zeros of the Bessel function. See Also -------- yn: Bessel function of the second kind for integer order yv: Bessel function of the second kind for real order References ---------- .. [1] Zhang, Shanjie and Jin, Jianming. \"Computation of Special Functions\", John Wiley and Sons, 1996, chapter 5. https://people.sc.fsu.edu/~jburkardt/f77_src/spe"
+      },
+      {
+        "id": 1380,
+        "api": "scipy/special/_basic.py#jn_zeros",
+        "is_target": false,
+        "doc": "Compute `nt` zeros of the Bessel functions :math:`J_n(x)` on the interval :math:`(0, \\infty)`. The zeros are returned in ascending order. Note that this interval excludes the zero at :math:`x = 0` that exists for :math:`n > 0`. Parameters ---------- n : int Order of Bessel function nt : int Number of zeros to return Returns ------- ndarray First `nt` zeros of the Bessel function. See Also -------- jv: Real-order Bessel functions of the first kind jnp_zeros: Zeros of :math:`Jn'` References ---------- .. [1] Zhang, Shanjie and Jin, Jianming. \"Computation of Special Functions\", John Wiley and Son"
+      },
+      {
+        "id": 1388,
+        "api": "scipy/special/_basic.py#yvp",
+        "is_target": false,
+        "doc": "Compute the nth derivative of the Bessel function `Yv` with respect to `z`. Parameters ---------- v : array_like of float Order of Bessel function z : complex Argument at which to evaluate the derivative n : int, default 1 Order of derivative. For 0 returns the BEssel function `yv` Returns ------- scalar or ndarray nth derivative of the Bessel function. See Also -------- yv : Bessel functions of the second kind Notes ----- The derivative is computed using the relation DLFM 10.6.7 [2]_. References ---------- .. [1] Zhang, Shanjie and Jin, Jianming. \"Computation of Special Functions\", John Wiley"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1001,
+    "step": 2,
+    "qid": 299,
+    "query": "Find the sum of two polynomials.",
+    "target_id": 299,
+    "target_api": "numpy/lib/_polynomial_impl.py#polyadd",
+    "exact_hit": false,
+    "oracle_hit": true,
+    "edits": 19,
+    "suffix": 222,
+    "jump_reranks": 24,
+    "jump_scanned": 50,
+    "exact_top4": [
+      {
+        "id": 592,
+        "api": "numpy/polynomial/polynomial.py#polyadd",
+        "is_target": false,
+        "doc": "Returns the sum of two polynomials `c1` + `c2`. The arguments are sequences of coefficients from lowest order term to highest, i.e., [1,2,3] represents the polynomial ``1 + 2*x + 3*x**2``. Parameters ---------- c1, c2 : array_like 1-D arrays of polynomial coefficients ordered from low to high. Returns ------- out : ndarray The coefficient array representing their sum. See Also -------- polysub, polymulx, polymul, polydiv, polypow Examples -------- >>> from numpy.polynomial import polynomial as P >>> c1 = (1, 2, 3) >>> c2 = (3, 2, 1) >>> sum = P.polyadd(c1,c2); sum array([4., 4., 4.]) >>> P.pol"
+      },
+      {
+        "id": 300,
+        "api": "numpy/lib/_polynomial_impl.py#polysub",
+        "is_target": false,
+        "doc": ".. note:: This forms part of the old polynomial API. Since version 1.4, the new polynomial API defined in `numpy.polynomial` is preferred. A summary of the differences can be found in the :doc:`transition guide </reference/routines.polynomials>`. Given two polynomials `a1` and `a2`, returns ``a1 - a2``. `a1` and `a2` can be either array_like sequences of the polynomials' coefficients (including coefficients equal to zero), or `poly1d` objects. Parameters ---------- a1, a2 : array_like or poly1d Minuend and subtrahend polynomials, respectively. Returns ------- out : ndarray or poly1d Array or `"
+      },
+      {
+        "id": 595,
+        "api": "numpy/polynomial/polynomial.py#polymul",
+        "is_target": false,
+        "doc": "Returns the product of two polynomials `c1` * `c2`. The arguments are sequences of coefficients, from lowest order term to highest, e.g., [1,2,3] represents the polynomial ``1 + 2*x + 3*x**2.`` Parameters ---------- c1, c2 : array_like 1-D arrays of coefficients representing a polynomial, relative to the \"standard\" basis, and ordered from lowest order term to highest. Returns ------- out : ndarray Of the coefficients of their product. See Also -------- polyadd, polysub, polymulx, polydiv, polypow Examples -------- >>> from numpy.polynomial import polynomial as P >>> c1 = (1, 2, 3) >>> c2 = (3,"
+      },
+      {
+        "id": 606,
+        "api": "numpy/polynomial/polynomial.py#polyroots",
+        "is_target": false,
+        "doc": "Return the roots (a.k.a. \"zeros\") of the polynomial .. math:: p(x) = \\sum_i c[i] * x^i. Parameters ---------- c : 1-D array_like 1-D array of polynomial coefficients. Returns ------- out : ndarray Array of the roots of the polynomial. If all the roots are real, then `out` is also real, otherwise it is complex. See Also -------- numpy.polynomial.chebyshev.chebroots numpy.polynomial.legendre.legroots numpy.polynomial.laguerre.lagroots numpy.polynomial.hermite.hermroots numpy.polynomial.hermite_e.hermeroots Notes ----- The root estimates are obtained as the eigenvalues of the companion matrix, Ro"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 592,
+        "api": "numpy/polynomial/polynomial.py#polyadd",
+        "is_target": false,
+        "doc": "Returns the sum of two polynomials `c1` + `c2`. The arguments are sequences of coefficients from lowest order term to highest, i.e., [1,2,3] represents the polynomial ``1 + 2*x + 3*x**2``. Parameters ---------- c1, c2 : array_like 1-D arrays of polynomial coefficients ordered from low to high. Returns ------- out : ndarray The coefficient array representing their sum. See Also -------- polysub, polymulx, polymul, polydiv, polypow Examples -------- >>> from numpy.polynomial import polynomial as P >>> c1 = (1, 2, 3) >>> c2 = (3, 2, 1) >>> sum = P.polyadd(c1,c2); sum array([4., 4., 4.]) >>> P.pol"
+      },
+      {
+        "id": 300,
+        "api": "numpy/lib/_polynomial_impl.py#polysub",
+        "is_target": false,
+        "doc": ".. note:: This forms part of the old polynomial API. Since version 1.4, the new polynomial API defined in `numpy.polynomial` is preferred. A summary of the differences can be found in the :doc:`transition guide </reference/routines.polynomials>`. Given two polynomials `a1` and `a2`, returns ``a1 - a2``. `a1` and `a2` can be either array_like sequences of the polynomials' coefficients (including coefficients equal to zero), or `poly1d` objects. Parameters ---------- a1, a2 : array_like or poly1d Minuend and subtrahend polynomials, respectively. Returns ------- out : ndarray or poly1d Array or `"
+      },
+      {
+        "id": 595,
+        "api": "numpy/polynomial/polynomial.py#polymul",
+        "is_target": false,
+        "doc": "Returns the product of two polynomials `c1` * `c2`. The arguments are sequences of coefficients, from lowest order term to highest, e.g., [1,2,3] represents the polynomial ``1 + 2*x + 3*x**2.`` Parameters ---------- c1, c2 : array_like 1-D arrays of coefficients representing a polynomial, relative to the \"standard\" basis, and ordered from lowest order term to highest. Returns ------- out : ndarray Of the coefficients of their product. See Also -------- polyadd, polysub, polymulx, polydiv, polypow Examples -------- >>> from numpy.polynomial import polynomial as P >>> c1 = (1, 2, 3) >>> c2 = (3,"
+      },
+      {
+        "id": 299,
+        "api": "numpy/lib/_polynomial_impl.py#polyadd",
+        "is_target": true,
+        "doc": ".. note:: This forms part of the old polynomial API. Since version 1.4, the new polynomial API defined in `numpy.polynomial` is preferred. A summary of the differences can be found in the :doc:`transition guide </reference/routines.polynomials>`. Returns the polynomial resulting from the sum of two input polynomials. Each input must be either a poly1d object or a 1D sequence of polynomial coefficients, from highest to lowest degree. Parameters ---------- a1, a2 : array_like or poly1d object Input polynomials. Returns ------- out : ndarray or poly1d object The sum of the inputs. If either input"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1001,
+    "step": 4,
+    "qid": 1545,
+    "query": "A generalized normal continuous random variable.",
+    "target_id": 1545,
+    "target_api": "scipy/stats/_continuous_distns.py#gennorm_gen",
+    "exact_hit": false,
+    "oracle_hit": false,
+    "edits": 26,
+    "suffix": 217,
+    "jump_reranks": 30,
+    "jump_scanned": 56,
+    "exact_top4": [
+      {
+        "id": 1584,
+        "api": "scipy/stats/_distribution_infrastructure.py#exp",
+        "is_target": false,
+        "doc": "Parameters ---------- X : `ContinuousDistribution` The random variable :math:`X`. Returns ------- Y : `ContinuousDistribution` A random variable :math:`Y = \\exp(X)`. Examples -------- Suppose we have a normally distributed random variable :math:`X`: >>> import numpy as np >>> from scipy import stats >>> X = stats.Normal() We wish to have a lognormally distributed random variable :math:`Y`, a random variable whose natural logarithm is :math:`X`. If :math:`X` is to be the natural logarithm of :math:`Y`, then we must take :math:`Y` to be the natural exponential of :math:`X`. >>> Y = stats.exp(X) "
+      },
+      {
+        "id": 1582,
+        "api": "scipy/stats/_distribution_infrastructure.py#FoldedDistribution",
+        "is_target": false,
+        "doc": "Given a random variable :math:`X`; define the distribution underlying the random variable :math:`Y = |X|`. Parameters ---------- X : `ContinuousDistribution` The random variable :math:`X`. Returns ------- Y : `ContinuousDistribution` The random variable :math:`Y = |X|`"
+      },
+      {
+        "id": 1585,
+        "api": "scipy/stats/_distribution_infrastructure.py#log",
+        "is_target": false,
+        "doc": "Parameters ---------- X : `ContinuousDistribution` The random variable :math:`X` with positive support. Returns ------- Y : `ContinuousDistribution` A random variable :math:`Y = \\exp(X)`. Examples -------- Suppose we have a gamma distributed random variable :math:`X`: >>> import numpy as np >>> from scipy import stats >>> Gamma = stats.make_distribution(stats.gamma) >>> X = Gamma(a=1.0) We wish to have a exp-gamma distributed random variable :math:`Y`, a random variable whose natural exponential is :math:`X`. If :math:`X` is to be the natural exponential of :math:`Y`, then we must take :math:`"
+      },
+      {
+        "id": 1573,
+        "api": "scipy/stats/_distn_infrastructure.py#rv_continuous",
+        "is_target": false,
+        "doc": "`rv_continuous` is a base class to construct specific distribution classes and instances for continuous random variables. It cannot be used directly as a distribution. Parameters ---------- momtype : int, optional The type of generic moment calculation to use: 0 for pdf, 1 (default) for ppf. a : float, optional Lower bound of the support of the distribution, default is minus infinity. b : float, optional Upper bound of the support of the distribution, default is plus infinity. xtol : float, optional The tolerance for fixed point calculation for generic ppf. badvalue : float, optional The value"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 1584,
+        "api": "scipy/stats/_distribution_infrastructure.py#exp",
+        "is_target": false,
+        "doc": "Parameters ---------- X : `ContinuousDistribution` The random variable :math:`X`. Returns ------- Y : `ContinuousDistribution` A random variable :math:`Y = \\exp(X)`. Examples -------- Suppose we have a normally distributed random variable :math:`X`: >>> import numpy as np >>> from scipy import stats >>> X = stats.Normal() We wish to have a lognormally distributed random variable :math:`Y`, a random variable whose natural logarithm is :math:`X`. If :math:`X` is to be the natural logarithm of :math:`Y`, then we must take :math:`Y` to be the natural exponential of :math:`X`. >>> Y = stats.exp(X) "
+      },
+      {
+        "id": 1582,
+        "api": "scipy/stats/_distribution_infrastructure.py#FoldedDistribution",
+        "is_target": false,
+        "doc": "Given a random variable :math:`X`; define the distribution underlying the random variable :math:`Y = |X|`. Parameters ---------- X : `ContinuousDistribution` The random variable :math:`X`. Returns ------- Y : `ContinuousDistribution` The random variable :math:`Y = |X|`"
+      },
+      {
+        "id": 1573,
+        "api": "scipy/stats/_distn_infrastructure.py#rv_continuous",
+        "is_target": false,
+        "doc": "`rv_continuous` is a base class to construct specific distribution classes and instances for continuous random variables. It cannot be used directly as a distribution. Parameters ---------- momtype : int, optional The type of generic moment calculation to use: 0 for pdf, 1 (default) for ppf. a : float, optional Lower bound of the support of the distribution, default is minus infinity. b : float, optional Upper bound of the support of the distribution, default is plus infinity. xtol : float, optional The tolerance for fixed point calculation for generic ppf. badvalue : float, optional The value"
+      },
+      {
+        "id": 1583,
+        "api": "scipy/stats/_distribution_infrastructure.py#abs",
+        "is_target": false,
+        "doc": "Parameters ---------- X : `ContinuousDistribution` The random variable :math:`X`. Returns ------- Y : `ContinuousDistribution` A random variable :math:`Y = |X|`. Examples -------- Suppose we have a normally distributed random variable :math:`X`: >>> import numpy as np >>> from scipy import stats >>> X = stats.Normal() We wish to have a random variable :math:`Y` distributed according to the folded normal distribution; that is, a random variable :math:`|X|`. >>> Y = stats.abs(X) The PDF of the distribution in the left half plane is \"folded\" over to the right half plane. Because the normal PDF is"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1002,
+    "step": 2,
+    "qid": 1977,
+    "query": "Kernel which is composed of a set of other kernels.",
+    "target_id": 1977,
+    "target_api": "sklearn/gaussian_process/kernels.py#CompoundKernel",
+    "exact_hit": false,
+    "oracle_hit": true,
+    "edits": 4,
+    "suffix": 209,
+    "jump_reranks": 9,
+    "jump_scanned": 37,
+    "exact_top4": [
+      {
+        "id": 2119,
+        "api": "sklearn/metrics/pairwise.py#laplacian_kernel",
+        "is_target": false,
+        "doc": "The laplacian kernel is defined as: .. code-block:: text K(x, y) = exp(-gamma ||x-y||_1) for each pair of rows x in X and y in Y. Read more in the :ref:`User Guide <laplacian_kernel>`. .. versionadded:: 0.17 Parameters ---------- X : {array-like, sparse matrix} of shape (n_samples_X, n_features) A feature array. Y : {array-like, sparse matrix} of shape (n_samples_Y, n_features), default=None An optional second feature array. If `None`, uses `Y=X`. gamma : float, default=None If None, defaults to 1.0 / n_features. Otherwise it should be strictly positive. Returns ------- kernel : ndarray of sha"
+      },
+      {
+        "id": 2125,
+        "api": "sklearn/metrics/pairwise.py#pairwise_kernels",
+        "is_target": false,
+        "doc": "This function takes one or two feature arrays or a kernel matrix, and returns a kernel matrix. - If `X` is a feature array, of shape (n_samples_X, n_features), and: - `Y` is `None` and `metric` is not 'precomputed', the pairwise kernels between `X` and itself are returned. - `Y` is a feature array of shape (n_samples_Y, n_features), the pairwise kernels between `X` and `Y` is returned. - If `X` is a kernel matrix, of shape (n_samples_X, n_samples_X), `metric` should be 'precomputed'. `Y` is thus ignored and `X` is returned as is. This method provides a safe way to take a kernel matrix as input"
+      },
+      {
+        "id": 2118,
+        "api": "sklearn/metrics/pairwise.py#rbf_kernel",
+        "is_target": false,
+        "doc": ".. code-block:: text K(x, y) = exp(-gamma ||x-y||^2) for each pair of rows x in X and y in Y. Read more in the :ref:`User Guide <rbf_kernel>`. Parameters ---------- X : {array-like, sparse matrix} of shape (n_samples_X, n_features) A feature array. Y : {array-like, sparse matrix} of shape (n_samples_Y, n_features), default=None An optional second feature array. If `None`, uses `Y=X`. gamma : float, default=None If None, defaults to 1.0 / n_features. Returns ------- kernel : ndarray of shape (n_samples_X, n_samples_Y) The RBF kernel. Examples -------- >>> from sklearn.metrics.pairwise import rb"
+      },
+      {
+        "id": 2115,
+        "api": "sklearn/metrics/pairwise.py#linear_kernel",
+        "is_target": false,
+        "doc": "Read more in the :ref:`User Guide <linear_kernel>`. Parameters ---------- X : {array-like, sparse matrix} of shape (n_samples_X, n_features) A feature array. Y : {array-like, sparse matrix} of shape (n_samples_Y, n_features), default=None An optional second feature array. If `None`, uses `Y=X`. dense_output : bool, default=True Whether to return dense output even when the input is sparse. If ``False``, the output is sparse if both input arrays are sparse. .. versionadded:: 0.20 Returns ------- kernel : ndarray of shape (n_samples_X, n_samples_Y) The Gram matrix of the linear kernel, i.e. `X @ "
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 2119,
+        "api": "sklearn/metrics/pairwise.py#laplacian_kernel",
+        "is_target": false,
+        "doc": "The laplacian kernel is defined as: .. code-block:: text K(x, y) = exp(-gamma ||x-y||_1) for each pair of rows x in X and y in Y. Read more in the :ref:`User Guide <laplacian_kernel>`. .. versionadded:: 0.17 Parameters ---------- X : {array-like, sparse matrix} of shape (n_samples_X, n_features) A feature array. Y : {array-like, sparse matrix} of shape (n_samples_Y, n_features), default=None An optional second feature array. If `None`, uses `Y=X`. gamma : float, default=None If None, defaults to 1.0 / n_features. Otherwise it should be strictly positive. Returns ------- kernel : ndarray of sha"
+      },
+      {
+        "id": 2125,
+        "api": "sklearn/metrics/pairwise.py#pairwise_kernels",
+        "is_target": false,
+        "doc": "This function takes one or two feature arrays or a kernel matrix, and returns a kernel matrix. - If `X` is a feature array, of shape (n_samples_X, n_features), and: - `Y` is `None` and `metric` is not 'precomputed', the pairwise kernels between `X` and itself are returned. - `Y` is a feature array of shape (n_samples_Y, n_features), the pairwise kernels between `X` and `Y` is returned. - If `X` is a kernel matrix, of shape (n_samples_X, n_samples_X), `metric` should be 'precomputed'. `Y` is thus ignored and `X` is returned as is. This method provides a safe way to take a kernel matrix as input"
+      },
+      {
+        "id": 2115,
+        "api": "sklearn/metrics/pairwise.py#linear_kernel",
+        "is_target": false,
+        "doc": "Read more in the :ref:`User Guide <linear_kernel>`. Parameters ---------- X : {array-like, sparse matrix} of shape (n_samples_X, n_features) A feature array. Y : {array-like, sparse matrix} of shape (n_samples_Y, n_features), default=None An optional second feature array. If `None`, uses `Y=X`. dense_output : bool, default=True Whether to return dense output even when the input is sparse. If ``False``, the output is sparse if both input arrays are sparse. .. versionadded:: 0.20 Returns ------- kernel : ndarray of shape (n_samples_X, n_samples_Y) The Gram matrix of the linear kernel, i.e. `X @ "
+      },
+      {
+        "id": 1977,
+        "api": "sklearn/gaussian_process/kernels.py#CompoundKernel",
+        "is_target": true,
+        "doc": ".. versionadded:: 0.18 Parameters ---------- kernels : list of Kernels The other kernels Examples -------- >>> from sklearn.gaussian_process.kernels import WhiteKernel >>> from sklearn.gaussian_process.kernels import RBF >>> from sklearn.gaussian_process.kernels import CompoundKernel >>> kernel = CompoundKernel( ... [WhiteKernel(noise_level=3.0), RBF(length_scale=2.0)]) >>> print(kernel.bounds) [[-11.51292546 11.51292546] [-11.51292546 11.51292546]] >>> print(kernel.n_dims) 2 >>> print(kernel.theta) [1.09861229 0.69314718]"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1002,
+    "step": 4,
+    "qid": 1982,
+    "query": "Exp-Sine-Squared kernel (aka periodic kernel).",
+    "target_id": 1982,
+    "target_api": "sklearn/gaussian_process/kernels.py#ExpSineSquared",
+    "exact_hit": true,
+    "oracle_hit": true,
+    "edits": 12,
+    "suffix": 217,
+    "jump_reranks": 29,
+    "jump_scanned": 50,
+    "exact_top4": [
+      {
+        "id": 1982,
+        "api": "sklearn/gaussian_process/kernels.py#ExpSineSquared",
+        "is_target": true,
+        "doc": "The ExpSineSquared kernel allows one to model functions which repeat themselves exactly. It is parameterized by a length scale parameter :math:`l>0` and a periodicity parameter :math:`p>0`. Only the isotropic variant where :math:`l` is a scalar is supported at the moment. The kernel is given by: .. math:: k(x_i, x_j) = \\text{exp}\\left(- \\frac{ 2\\sin^2(\\pi d(x_i, x_j)/p) }{ l^ 2} \\right) where :math:`l` is the length scale of the kernel, :math:`p` the periodicity of the kernel and :math:`d(\\cdot,\\cdot)` is the Euclidean distance. Read more in the :ref:`User Guide <gp_kernels>`. .. versionadded:"
+      },
+      {
+        "id": 741,
+        "api": "scipy/fftpack/_pseudo_diffs.py#shift",
+        "is_target": false,
+        "doc": "If x_j and y_j are Fourier coefficients of periodic functions x and y, respectively, then:: y_j = exp(j*a*2*pi/period*sqrt(-1)) * x_f Parameters ---------- x : array_like The array to take the pseudo-derivative from. a : float Defines the parameters of the sinh/sinh pseudo-differential period : float, optional The period of the sequences x and y. Default period is ``2*pi``."
+      },
+      {
+        "id": 739,
+        "api": "scipy/fftpack/_pseudo_diffs.py#ss_diff",
+        "is_target": false,
+        "doc": "If x_j and y_j are Fourier coefficients of periodic functions x and y, respectively, then:: y_j = sinh(j*a*2*pi/period)/sinh(j*b*2*pi/period) * x_j y_0 = a/b * x_0 Parameters ---------- x : array_like The array to take the pseudo-derivative from. a,b Defines the parameters of the sinh/sinh pseudo-differential operator. period : float, optional The period of the sequence x. Default is ``2*pi``. Notes ----- ``ss_diff(ss_diff(x,a,b),b,a) == x``"
+      },
+      {
+        "id": 738,
+        "api": "scipy/fftpack/_pseudo_diffs.py#sc_diff",
+        "is_target": false,
+        "doc": "If x_j and y_j are Fourier coefficients of periodic functions x and y, respectively, then:: y_j = sqrt(-1)*sinh(j*a*2*pi/period)/cosh(j*b*2*pi/period) * x_j y_0 = 0 Parameters ---------- x : array_like Input array. a,b : float Defines the parameters of the sinh/cosh pseudo-differential operator. period : float, optional The period of the sequence x. Default is 2*pi. Notes ----- ``sc_diff(cs_diff(x,a,b),b,a) == x`` For even ``len(x)``, the Nyquist mode of x is taken as zero."
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 1982,
+        "api": "sklearn/gaussian_process/kernels.py#ExpSineSquared",
+        "is_target": true,
+        "doc": "The ExpSineSquared kernel allows one to model functions which repeat themselves exactly. It is parameterized by a length scale parameter :math:`l>0` and a periodicity parameter :math:`p>0`. Only the isotropic variant where :math:`l` is a scalar is supported at the moment. The kernel is given by: .. math:: k(x_i, x_j) = \\text{exp}\\left(- \\frac{ 2\\sin^2(\\pi d(x_i, x_j)/p) }{ l^ 2} \\right) where :math:`l` is the length scale of the kernel, :math:`p` the periodicity of the kernel and :math:`d(\\cdot,\\cdot)` is the Euclidean distance. Read more in the :ref:`User Guide <gp_kernels>`. .. versionadded:"
+      },
+      {
+        "id": 741,
+        "api": "scipy/fftpack/_pseudo_diffs.py#shift",
+        "is_target": false,
+        "doc": "If x_j and y_j are Fourier coefficients of periodic functions x and y, respectively, then:: y_j = exp(j*a*2*pi/period*sqrt(-1)) * x_f Parameters ---------- x : array_like The array to take the pseudo-derivative from. a : float Defines the parameters of the sinh/sinh pseudo-differential period : float, optional The period of the sequences x and y. Default period is ``2*pi``."
+      },
+      {
+        "id": 739,
+        "api": "scipy/fftpack/_pseudo_diffs.py#ss_diff",
+        "is_target": false,
+        "doc": "If x_j and y_j are Fourier coefficients of periodic functions x and y, respectively, then:: y_j = sinh(j*a*2*pi/period)/sinh(j*b*2*pi/period) * x_j y_0 = a/b * x_0 Parameters ---------- x : array_like The array to take the pseudo-derivative from. a,b Defines the parameters of the sinh/sinh pseudo-differential operator. period : float, optional The period of the sequence x. Default is ``2*pi``. Notes ----- ``ss_diff(ss_diff(x,a,b),b,a) == x``"
+      },
+      {
+        "id": 740,
+        "api": "scipy/fftpack/_pseudo_diffs.py#cc_diff",
+        "is_target": false,
+        "doc": "If x_j and y_j are Fourier coefficients of periodic functions x and y, respectively, then:: y_j = cosh(j*a*2*pi/period)/cosh(j*b*2*pi/period) * x_j Parameters ---------- x : array_like The array to take the pseudo-derivative from. a,b : float Defines the parameters of the sinh/sinh pseudo-differential operator. period : float, optional The period of the sequence x. Default is ``2*pi``. Returns ------- cc_diff : ndarray Pseudo-derivative of periodic sequence `x`. Notes ----- ``cc_diff(cc_diff(x,a,b),b,a) == x``"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1002,
+    "step": 6,
+    "qid": 414,
+    "query": "Computes the vector dot product.",
+    "target_id": 414,
+    "target_api": "numpy/linalg/_linalg.py#vecdot",
+    "exact_hit": true,
+    "oracle_hit": true,
+    "edits": 3,
+    "suffix": 169,
+    "jump_reranks": 7,
+    "jump_scanned": 36,
+    "exact_top4": [
+      {
+        "id": 414,
+        "api": "numpy/linalg/_linalg.py#vecdot",
+        "is_target": true,
+        "doc": "This function is restricted to arguments compatible with the Array API, contrary to :func:`numpy.vecdot`. Let :math:`\\mathbf{a}` be a vector in ``x1`` and :math:`\\mathbf{b}` be a corresponding vector in ``x2``. The dot product is defined as: .. math:: \\mathbf{a} \\cdot \\mathbf{b} = \\sum_{i=0}^{n-1} \\overline{a_i}b_i over the dimension specified by ``axis`` and where :math:`\\overline{a_i}` denotes the complex conjugate if :math:`a_i` is complex and the identity otherwise. Parameters ---------- x1 : array_like First input array. x2 : array_like Second input array. axis : int, optional Axis over w"
+      },
+      {
+        "id": 90,
+        "api": "numpy/_core/numeric.py#tensordot",
+        "is_target": false,
+        "doc": "Given two tensors, `a` and `b`, and an array_like object containing two array_like objects, ``(a_axes, b_axes)``, sum the products of `a`'s and `b`'s elements (components) over the axes specified by ``a_axes`` and ``b_axes``. The third argument can be a single non-negative integer_like scalar, ``N``; if it is such, then the last ``N`` dimensions of `a` and the first ``N`` dimensions of `b` are summed over. Parameters ---------- a, b : array_like Tensors to \"dot\". axes : int or (2,) array_like * integer_like If an int N, sum over the last N axes of `a` and the first N axes of `b` in order. The "
+      },
+      {
+        "id": 2272,
+        "api": "sklearn/utils/extmath.py#safe_sparse_dot",
+        "is_target": false,
+        "doc": "Parameters ---------- a : {ndarray, sparse matrix} b : {ndarray, sparse matrix} dense_output : bool, default=False When False, ``a`` and ``b`` both being sparse will yield sparse output. When True, output will always be a dense array. Returns ------- dot_product : {ndarray, sparse matrix} Sparse if ``a`` and ``b`` are sparse and ``dense_output=False``. Examples -------- >>> from scipy.sparse import csr_matrix >>> from sklearn.utils.extmath import safe_sparse_dot >>> X = csr_matrix([[1, 2], [3, 4], [5, 6]]) >>> dot_product = safe_sparse_dot(X, X.T) >>> dot_product.toarray() array([[ 5, 11, 17],"
+      },
+      {
+        "id": 408,
+        "api": "numpy/linalg/_linalg.py#multi_dot",
+        "is_target": false,
+        "doc": "`multi_dot` chains `numpy.dot` and uses optimal parenthesization of the matrices [1]_ [2]_. Depending on the shapes of the matrices, this can speed up the multiplication a lot. If the first argument is 1-D it is treated as a row vector. If the last argument is 1-D it is treated as a column vector. The other arguments must be 2-D. Think of `multi_dot` as:: def multi_dot(arrays): return functools.reduce(np.dot, arrays) Parameters ---------- arrays : sequence of array_like If the first argument is 1-D it is treated as row vector. If the last argument is 1-D it is treated as column vector. The oth"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 414,
+        "api": "numpy/linalg/_linalg.py#vecdot",
+        "is_target": true,
+        "doc": "This function is restricted to arguments compatible with the Array API, contrary to :func:`numpy.vecdot`. Let :math:`\\mathbf{a}` be a vector in ``x1`` and :math:`\\mathbf{b}` be a corresponding vector in ``x2``. The dot product is defined as: .. math:: \\mathbf{a} \\cdot \\mathbf{b} = \\sum_{i=0}^{n-1} \\overline{a_i}b_i over the dimension specified by ``axis`` and where :math:`\\overline{a_i}` denotes the complex conjugate if :math:`a_i` is complex and the identity otherwise. Parameters ---------- x1 : array_like First input array. x2 : array_like Second input array. axis : int, optional Axis over w"
+      },
+      {
+        "id": 90,
+        "api": "numpy/_core/numeric.py#tensordot",
+        "is_target": false,
+        "doc": "Given two tensors, `a` and `b`, and an array_like object containing two array_like objects, ``(a_axes, b_axes)``, sum the products of `a`'s and `b`'s elements (components) over the axes specified by ``a_axes`` and ``b_axes``. The third argument can be a single non-negative integer_like scalar, ``N``; if it is such, then the last ``N`` dimensions of `a` and the first ``N`` dimensions of `b` are summed over. Parameters ---------- a, b : array_like Tensors to \"dot\". axes : int or (2,) array_like * integer_like If an int N, sum over the last N axes of `a` and the first N axes of `b` in order. The "
+      },
+      {
+        "id": 408,
+        "api": "numpy/linalg/_linalg.py#multi_dot",
+        "is_target": false,
+        "doc": "`multi_dot` chains `numpy.dot` and uses optimal parenthesization of the matrices [1]_ [2]_. Depending on the shapes of the matrices, this can speed up the multiplication a lot. If the first argument is 1-D it is treated as a row vector. If the last argument is 1-D it is treated as a column vector. The other arguments must be 2-D. Think of `multi_dot` as:: def multi_dot(arrays): return functools.reduce(np.dot, arrays) Parameters ---------- arrays : sequence of array_like If the first argument is 1-D it is treated as row vector. If the last argument is 1-D it is treated as column vector. The oth"
+      },
+      {
+        "id": 639,
+        "api": "scipy/_lib/cobyqa/subsolvers/optim.py#constrained_tangential_byrd_omojokun",
+        "is_target": false,
+        "doc": "This function solves approximately .. math:: \\min_{s \\in \\mathbb{R}^n} \\quad g^{\\mathsf{T}} s + \\frac{1}{2} s^{\\mathsf{T}} H s \\quad \\text{s.t.} \\quad \\left\\{ \\begin{array}{l} l \\le s \\le u,\\\\ A_{\\scriptscriptstyle I} s \\le b_{\\scriptscriptstyle I},\\\\ A_{\\scriptscriptstyle E} s = 0,\\\\ \\lVert s \\rVert \\le \\Delta, \\end{array} \\right. using an active-set variation of the truncated conjugate gradient method. Parameters ---------- grad : `numpy.ndarray`, shape (n,) Gradient :math:`g` as shown above. hess_prod : callable Product of the Hessian matrix :math:`H` with any vector. ``hess_prod(s) -> `num"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1003,
+    "step": 2,
+    "qid": 2381,
+    "query": "Extension array for string data in a ``pyarrow.ChunkedArray``.",
+    "target_id": 2381,
+    "target_api": "pandas/core/arrays/string_arrow.py#ArrowStringArray",
+    "exact_hit": true,
+    "oracle_hit": true,
+    "edits": 12,
+    "suffix": 232,
+    "jump_reranks": 20,
+    "jump_scanned": 45,
+    "exact_top4": [
+      {
+        "id": 2361,
+        "api": "pandas/core/arrays/arrow/array.py#ArrowExtensionArray",
+        "is_target": false,
+        "doc": ".. warning:: ArrowExtensionArray is considered experimental. The implementation and parts of the API may change without warning. Parameters ---------- values : pyarrow.Array or pyarrow.ChunkedArray Attributes ---------- None Methods ------- None Returns ------- ArrowExtensionArray Notes ----- Most methods are implemented using `pyarrow compute functions. <https://arrow.apache.org/docs/python/api/compute.html>`__ Some methods may either raise an exception or raise a ``PerformanceWarning`` if an associated compute function is not available based on the installed version of PyArrow. Please instal"
+      },
+      {
+        "id": 2398,
+        "api": "pandas/core/construction.py#sanitize_array",
+        "is_target": false,
+        "doc": "Parameters ---------- data : Any index : Index or None, default None dtype : np.dtype, ExtensionDtype, or None, default None copy : bool, default False allow_2d : bool, default False If False, raise if we have a 2D Arraylike. Returns ------- np.ndarray or ExtensionArray"
+      },
+      {
+        "id": 133,
+        "api": "numpy/_core/strings.py#index",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype sub : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype start, end : array_like, with any integer dtype, optional Returns ------- out : ndarray Output array of ints. See Also -------- find, str.index Examples -------- >>> import numpy as np >>> a = np.array([\"Computer Science\"]) >>> np.strings.index(a, \"Science\", start=0, end=None) array([9])"
+      },
+      {
+        "id": 2381,
+        "api": "pandas/core/arrays/string_arrow.py#ArrowStringArray",
+        "is_target": true,
+        "doc": ".. warning:: ArrowStringArray is considered experimental. The implementation and parts of the API may change without warning. Parameters ---------- values : pyarrow.Array or pyarrow.ChunkedArray The array of data. Attributes ---------- None Methods ------- None See Also -------- :func:`pandas.array` The recommended function for creating a ArrowStringArray. Series.str The string methods are available on Series backed by a ArrowStringArray. Notes ----- ArrowStringArray returns a BooleanArray for comparison methods. Examples -------- >>> pd.array(['This is', 'some text', None, 'data.'], dtype=\"st"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 2361,
+        "api": "pandas/core/arrays/arrow/array.py#ArrowExtensionArray",
+        "is_target": false,
+        "doc": ".. warning:: ArrowExtensionArray is considered experimental. The implementation and parts of the API may change without warning. Parameters ---------- values : pyarrow.Array or pyarrow.ChunkedArray Attributes ---------- None Methods ------- None Returns ------- ArrowExtensionArray Notes ----- Most methods are implemented using `pyarrow compute functions. <https://arrow.apache.org/docs/python/api/compute.html>`__ Some methods may either raise an exception or raise a ``PerformanceWarning`` if an associated compute function is not available based on the installed version of PyArrow. Please instal"
+      },
+      {
+        "id": 2398,
+        "api": "pandas/core/construction.py#sanitize_array",
+        "is_target": false,
+        "doc": "Parameters ---------- data : Any index : Index or None, default None dtype : np.dtype, ExtensionDtype, or None, default None copy : bool, default False allow_2d : bool, default False If False, raise if we have a 2D Arraylike. Returns ------- np.ndarray or ExtensionArray"
+      },
+      {
+        "id": 2381,
+        "api": "pandas/core/arrays/string_arrow.py#ArrowStringArray",
+        "is_target": true,
+        "doc": ".. warning:: ArrowStringArray is considered experimental. The implementation and parts of the API may change without warning. Parameters ---------- values : pyarrow.Array or pyarrow.ChunkedArray The array of data. Attributes ---------- None Methods ------- None See Also -------- :func:`pandas.array` The recommended function for creating a ArrowStringArray. Series.str The string methods are available on Series backed by a ArrowStringArray. Notes ----- ArrowStringArray returns a BooleanArray for comparison methods. Examples -------- >>> pd.array(['This is', 'some text', None, 'data.'], dtype=\"st"
+      },
+      {
+        "id": 141,
+        "api": "numpy/_core/strings.py#rjust",
+        "is_target": false,
+        "doc": "Parameters ---------- a : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype width : array_like, with any integer dtype The length of the resulting strings, unless ``width < str_len(a)``. fillchar : array-like, with ``StringDType``, ``bytes_``, or ``str_`` dtype Optional padding character to use (default is space). Returns ------- out : ndarray Output array of ``StringDType``, ``bytes_`` or ``str_`` dtype, depending on input types See Also -------- str.rjust Notes ----- While it is possible for ``a`` and ``fillchar`` to have different dtypes, passing a non-ASCII character in ``fil"
+      }
+    ]
+  },
+  {
+    "corpus": "api_bge",
+    "policy": "freq_cap_h1",
+    "T": 256,
+    "style": "uniform",
+    "del_kind": "scattered8",
+    "seed": 1003,
+    "step": 3,
+    "qid": 2204,
+    "query": "Reduce dimensionality through Gaussian random projection.",
+    "target_id": 2204,
+    "target_api": "sklearn/random_projection.py#GaussianRandomProjection",
+    "exact_hit": false,
+    "oracle_hit": true,
+    "edits": 10,
+    "suffix": 227,
+    "jump_reranks": 21,
+    "jump_scanned": 44,
+    "exact_top4": [
+      {
+        "id": 1938,
+        "api": "sklearn/exceptions.py#DataDimensionalityWarning",
+        "is_target": false,
+        "doc": "For example, in random projection, this warning is raised when the number of components, which quantifies the dimensionality of the target projection space, is higher than the number of features, which quantifies the dimensionality of the original source space, to imply that the dimensionality of the problem will not be reduced. .. versionchanged:: 0.18 Moved from sklearn.utils."
+      },
+      {
+        "id": 2171,
+        "api": "sklearn/neural_network/_rbm.py#BernoulliRBM",
+        "is_target": false,
+        "doc": "A Restricted Boltzmann Machine with binary visible units and binary hidden units. Parameters are estimated using Stochastic Maximum Likelihood (SML), also known as Persistent Contrastive Divergence (PCD) [2]. The time complexity of this implementation is ``O(d ** 2)`` assuming d ~ n_features ~ n_components. Read more in the :ref:`User Guide <rbm>`. Parameters ---------- n_components : int, default=256 Number of binary hidden units. learning_rate : float, default=0.1 The learning rate for weight updates. It is *highly* recommended to tune this hyper-parameter. Reasonable values are in the 10**["
+      },
+      {
+        "id": 2205,
+        "api": "sklearn/random_projection.py#SparseRandomProjection",
+        "is_target": false,
+        "doc": "Sparse random matrix is an alternative to dense random projection matrix that guarantees similar embedding quality while being much more memory efficient and allowing faster computation of the projected data. If we note `s = 1 / density` the components of the random matrix are drawn from: .. code-block:: text -sqrt(s) / sqrt(n_components) with probability 1 / 2s 0 with probability 1 - 1 / s +sqrt(s) / sqrt(n_components) with probability 1 / 2s Read more in the :ref:`User Guide <sparse_random_matrix>`. .. versionadded:: 0.13 Parameters ---------- n_components : int or 'auto', default='auto' Dim"
+      },
+      {
+        "id": 2273,
+        "api": "sklearn/utils/extmath.py#randomized_range_finder",
+        "is_target": false,
+        "doc": "Parameters ---------- A : {array-like, sparse matrix} of shape (n_samples, n_features) The input data matrix. size : int Size of the return array. n_iter : int Number of power iterations used to stabilize the result. power_iteration_normalizer : {'auto', 'QR', 'LU', 'none'}, default='auto' Whether the power iterations are normalized with step-by-step QR factorization (the slowest but most accurate), 'none' (the fastest but numerically unstable when `n_iter` is large, e.g. typically 5 or larger), or 'LU' factorization (numerically stable but can lose slightly in accuracy). The 'auto' mode appli"
+      }
+    ],
+    "oracle_top4": [
+      {
+        "id": 1938,
+        "api": "sklearn/exceptions.py#DataDimensionalityWarning",
+        "is_target": false,
+        "doc": "For example, in random projection, this warning is raised when the number of components, which quantifies the dimensionality of the target projection space, is higher than the number of features, which quantifies the dimensionality of the original source space, to imply that the dimensionality of the problem will not be reduced. .. versionchanged:: 0.18 Moved from sklearn.utils."
+      },
+      {
+        "id": 2171,
+        "api": "sklearn/neural_network/_rbm.py#BernoulliRBM",
+        "is_target": false,
+        "doc": "A Restricted Boltzmann Machine with binary visible units and binary hidden units. Parameters are estimated using Stochastic Maximum Likelihood (SML), also known as Persistent Contrastive Divergence (PCD) [2]. The time complexity of this implementation is ``O(d ** 2)`` assuming d ~ n_features ~ n_components. Read more in the :ref:`User Guide <rbm>`. Parameters ---------- n_components : int, default=256 Number of binary hidden units. learning_rate : float, default=0.1 The learning rate for weight updates. It is *highly* recommended to tune this hyper-parameter. Reasonable values are in the 10**["
+      },
+      {
+        "id": 2205,
+        "api": "sklearn/random_projection.py#SparseRandomProjection",
+        "is_target": false,
+        "doc": "Sparse random matrix is an alternative to dense random projection matrix that guarantees similar embedding quality while being much more memory efficient and allowing faster computation of the projected data. If we note `s = 1 / density` the components of the random matrix are drawn from: .. code-block:: text -sqrt(s) / sqrt(n_components) with probability 1 / 2s 0 with probability 1 - 1 / s +sqrt(s) / sqrt(n_components) with probability 1 / 2s Read more in the :ref:`User Guide <sparse_random_matrix>`. .. versionadded:: 0.13 Parameters ---------- n_components : int or 'auto', default='auto' Dim"
+      },
+      {
+        "id": 2204,
+        "api": "sklearn/random_projection.py#GaussianRandomProjection",
+        "is_target": true,
+        "doc": "The components of the random matrix are drawn from N(0, 1 / n_components). Read more in the :ref:`User Guide <gaussian_random_matrix>`. .. versionadded:: 0.13 Parameters ---------- n_components : int or 'auto', default='auto' Dimensionality of the target projection space. n_components can be automatically adjusted according to the number of samples in the dataset and the bound given by the Johnson-Lindenstrauss lemma. In that case the quality of the embedding is controlled by the ``eps`` parameter. It should be noted that Johnson-Lindenstrauss lemma can yield very conservative estimated of the"
+      }
+    ]
+  }
+]

@@ -1,0 +1,50 @@
+{
+  "rollback_checks_passed": 48,
+  "concurrency": {
+    "reader_threads": 4,
+    "deleter_ops": 25,
+    "errors": [],
+    "reader_queries": 12927,
+    "reader_ms": {
+      "n": 12927,
+      "p50": 1.033,
+      "p95": 1.3804,
+      "p99": 1.6417,
+      "mean": 0.9731
+    },
+    "delete_jump_ms": {
+      "n": 25,
+      "p50": 60.3497,
+      "p95": 114.8201,
+      "p99": 124.3018,
+      "mean": 61.5716
+    },
+    "final_state_exact": true
+  },
+  "erasure_audit": {
+    "secure_delete_OFF": {
+      "before_hits": 1,
+      "after_db_hits": 1,
+      "after_wal_hits": 0,
+      "residual_log_rows": 0,
+      "residual_watch_rows": 0,
+      "residual_winners_rows": 0
+    },
+    "secure_delete_ON": {
+      "before_hits": 1,
+      "after_db_hits": 0,
+      "after_wal_hits": 0,
+      "residual_log_rows": 0,
+      "residual_watch_rows": 0,
+      "residual_winners_rows": 0
+    },
+    "secure_delete_ON_plus_VACUUM": {
+      "before_hits": 1,
+      "after_db_hits": 0,
+      "after_wal_hits": 0,
+      "residual_log_rows": 0,
+      "residual_watch_rows": 0,
+      "residual_winners_rows": 0
+    }
+  }
+}
